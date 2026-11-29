@@ -279,7 +279,8 @@
 
   // ---- Projects (src/pages/projects/index.astro, featured cards from src/pages/index.astro)
 
-  function ProjectsPreview({ entry }) {
+  function ProjectsPreview({ entry, getAsset: asset }) {
+    const getAsset = (path) => str(asset(path) || path);
     const projects = (read(entry, 'projects') || []).filter(Boolean);
     const featured = list(read(entry, 'featured'));
 
@@ -304,12 +305,19 @@
         h('h1', { className: 'page-title' }, 'Projects'),
         h('ul', { className: 'project-list' },
           projects.map((project, index) => h('li', { key: index, className: 'project-card', id: project.id || undefined },
+            h('div', { className: 'project-photo' },
+              project.image
+                ? h('img', { src: getAsset(project.image), alt: str(project.imageAlt) })
+                : h('span', { className: 'taped-photo taped-photo-alone project-photo-blank', style: { '--photo-tilt': `${index % 2 ? '' : '-'}0.9deg` } },
+                  h('span', { className: 'taped-print' }, h('span', null, str(project.title))))),
             h('h2', null, str(project.title) || empty('Untitled project'),
               project.id && h('span', { className: 'cms-anchor' }, `#${project.id}`)),
             h('p', null, str(project.description)),
             h('ul', { className: 'project-stack', 'aria-label': 'Technologies' },
               list(project.stack).map((tech, i) => h('li', { key: i }, tech))),
             h('div', { className: 'project-links' },
+              list(project.articles).map((name, i) => h('a', { key: `article-${i}`, className: 'project-article', href: `/${name}/` },
+                'Read the article ', h('span', { 'aria-hidden': 'true' }, '→'))),
               list(project.links).map((link, i) => h('a', {
                 key: i,
                 href: str(link.href),

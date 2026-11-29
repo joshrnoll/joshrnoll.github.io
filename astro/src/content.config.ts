@@ -123,12 +123,17 @@ const projects = defineCollection({
       id: z.string().regex(/^[a-z0-9-]+$/),
       title: z.string(),
       description: z.string(),
+      // Featured photo: a site path such as /uploads/projects/<id>.webp. Unset shows a blank print.
+      image: optional(z.string()),
+      imageAlt: optional(z.string()),
       stack: z.array(z.string()).default([]),
       links: z.array(z.object({
         label: z.string(),
         href: z.string(),
         external: optional(z.boolean()),
       })).default([]),
+      // Blog post file names (without .md) about this project, shown as "Read the article" links.
+      articles: optional(z.array(z.string())),
     })),
   }),
 });

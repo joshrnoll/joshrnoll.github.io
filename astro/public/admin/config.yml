@@ -282,6 +282,14 @@ collections:
                 pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers, and dashes.']
                 hint: "For links like /projects/#homelab-as-code. Changing it breaks those links, a featured pick, and scrap arrows that use it."
               - { name: description, label: Description, widget: text }
+              - name: image
+                label: Featured photo
+                widget: image
+                required: false
+                media_folder: /astro/public/uploads/projects
+                public_folder: /uploads/projects
+                hint: A screenshot or a picture from the repo or a post. Leave empty for a blank print.
+              - { name: imageAlt, label: Photo description, widget: string, required: false, hint: For screen readers. }
               - { name: stack, label: Tech stack, widget: tags, required: false, hint: Comma separated. }
               - name: links
                 label: Links
@@ -293,3 +301,13 @@ collections:
                   - { name: label, label: Label, widget: string }
                   - { name: href, label: URL, widget: string }
                   - { name: external, label: Opens in a new tab, widget: boolean, default: true, required: false }
+              - name: articles
+                label: Related articles
+                widget: relation
+                collection: blog
+                value_field: "{{slug}}"
+                search_fields: [title]
+                display_fields: [title]
+                multiple: true
+                required: false
+                hint: Posts about this project. Each shows as a "Read the article" link on its card.
