@@ -7,6 +7,8 @@ projects:
     title: Black Relay
     description: An IOT data platform built in a 100 day engineering sprint
       organized by Arrowhead Research.
+    image: /uploads/projects/black-relay.webp
+    imageAlt: "Black Relay dashboard with a sensor map and a live event feed"
     stack:
       - MongoDB
       - MQTT
@@ -21,13 +23,14 @@ projects:
       - label: LinkedIn
         href: https://www.linkedin.com/posts/arrowhead-research_black-relay-activity-7396365923583971328-s-q-?utm_source=share&utm_medium=member_desktop&rcm=ACoAADQ4hdQB1l090rq_JdRTVJdZ1AtdRdGiRe8
         external: true
-      - label: Website
-        href: https://softunlocked.com
-        external: true
+    articles:
+      - black-relay-2025
   - id: convoy-connect
     title: Convoy Connect
     description: Galvanize Software Development Immersive (SDI) Cohort 31 Capstone
       Project. An app designed to streamline the vehicle dispatch process.
+    image: /uploads/projects/convoy-connect.webp
+    imageAlt: "Convoy Connect pending dispatch requests with approve and deny buttons"
     stack:
       - Postgres
       - Express
@@ -43,6 +46,8 @@ projects:
     title: pi-teach
     description: A Pi extension that turns an agent session into an interactive HTML
       classroom you can interrupt.
+    image: /uploads/projects/pi-teach.webp
+    imageAlt: "A pi-teach lesson with a highlighted sentence and an Ask button"
     stack:
       - TypeScript
       - Node
@@ -55,6 +60,8 @@ projects:
     title: Tailscale in my Homelab
     description: How I actually use Tailscale at home, written up so other people
       can copy it.
+    image: /uploads/projects/tailscale-in-my-homelab.webp
+    imageAlt: "Noll Homelab and Tailscale logos"
     stack:
       - Tailscale
       - Ansible
@@ -66,6 +73,8 @@ projects:
   - id: homelab-as-code
     title: Homelab-as-Code
     description: Migrating my homelab to Kubernetes using GitOps.
+    image: /uploads/projects/homelab-as-code.webp
+    imageAlt: "Homelab as Code banner: a home server and a Git repo linked in a loop"
     stack:
       - Kubernetes
       - Flux
@@ -75,6 +84,8 @@ projects:
       - label: GitHub
         href: https://github.com/joshrnoll/homelab-as-code
         external: true
+    articles:
+      - my-plan-for-homelab-as-code
   - id: homelab-ansible-galaxy-collection
     title: Homelab Ansible Galaxy Collection
     description: An Ansible Galaxy collection for automating my homelab.
@@ -86,9 +97,13 @@ projects:
       - label: GitHub
         href: https://github.com/joshrnoll/ansible-collection-homelab
         external: true
+    articles:
+      - how-i-deploy-services-in-my-homelab
   - id: homelab-ansible-playbook
     title: Homelab Ansible Playbook
     description: An Ansible playbook that uses the roles from joshrnoll.homelab.
+    image: /uploads/projects/homelab-ansible-playbook.webp
+    imageAlt: "Hand-drawn diagram of the playbook calling a role from Ansible Galaxy"
     stack:
       - Ansible
       - Linux
@@ -97,9 +112,13 @@ projects:
       - label: GitHub
         href: https://github.com/joshrnoll/ansible-playbook-homelab
         external: true
+    articles:
+      - how-i-deploy-services-in-my-homelab
   - id: traefik-automation-playbook
     title: Traefik Automation Playbook
     description: An automation playbook for installing Traefik and traefik-kop on Tailscale.
+    image: /uploads/projects/traefik-automation-playbook.webp
+    imageAlt: "Tailscale and Traefik logos"
     stack:
       - Ansible
       - Linux
@@ -112,6 +131,8 @@ projects:
     title: Bastogne Automation Tool
     description: A custom PowerShell module for automating user creation and
       compliance checking.
+    image: /uploads/projects/bastogne-automation-tool.webp
+    imageAlt: "Bastogne Automation Tool logo"
     stack:
       - PowerShell
       - Active Directory

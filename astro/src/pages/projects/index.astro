@@ -1,21 +1,40 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getEntry } from 'astro:content';
+import { getWriting } from '../../lib/writing';
+import '../../styles/project-photo.css';
 
 const { projects } = (await getEntry('projects', 'projects'))!.data;
+// Published posts by file name, for each project's related articles. Drafts and unknown names are skipped.
+const posts = new Map((await getWriting('blog')).map(post => [post.name, post]));
+const articlesFor = (names: string[] = []) => names.flatMap(name => posts.get(name) ?? []);
 ---
 <BaseLayout title="Projects">
   <div class="container projects">
     <h1 class="page-title">Projects</h1>
     <ul class="project-list">
-      {projects.map(project => (
+      {projects.map((project, index) => (
         <li class="project-card" id={project.id}>
+          <div class="project-photo">
+            {project.image
+              ? <img src={project.image} alt={project.imageAlt ?? `${project.title} screenshot`} loading="lazy" decoding="async" />
+              : (
+                <span class="taped-photo taped-photo-alone project-photo-blank" style={`--photo-tilt: ${index % 2 ? '' : '-'}0.9deg`}>
+                  <span class="taped-print" aria-hidden="true"><span>{project.title}</span></span>
+                </span>
+              )}
+          </div>
           <h2>{project.title}</h2>
           <p>{project.description}</p>
           <ul class="project-stack" aria-label="Technologies">
             {project.stack.map(tech => <li>{tech}</li>)}
           </ul>
           <div class="project-links">
+            {articlesFor(project.articles).map((post, _, all) => (
+              <a href={post.href} class="project-article" title={post.title}>
+                Read the article{all.length > 1 && `: ${post.title}`} <span aria-hidden="true">→</span>
+              </a>
+            ))}
             {project.links.map(link => (
               <a
                 href={link.href}
