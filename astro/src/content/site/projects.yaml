@@ -56,6 +56,32 @@ projects:
       - label: GitHub
         href: https://github.com/joshrnoll/pi-teach
         external: true
+  - id: clippystack
+    title: Clippystack
+    description: My clippy working mode for coding agents, plus the engineering
+      and writing skills it leans on.
+    image: /uploads/projects/clippystack.webp
+    imageAlt: "Clippystack logo: a paperclip in Army uniform, saluting"
+    stack:
+      - Agent Skills
+      - Python
+      - Markdown
+    links:
+      - label: GitHub
+        href: https://github.com/joshrnoll/clippystack
+        external: true
+  - id: agentic-gtd
+    title: Agentic GTD
+    description: Skills that let a coding agent run Getting Things Done in Notion,
+      with setup, capture, and a guided weekly review.
+    stack:
+      - Agent Skills
+      - Notion
+      - MCP
+    links:
+      - label: GitHub
+        href: https://github.com/joshrnoll/agentic-gtd
+        external: true
   - id: tailscale-in-my-homelab
     title: Tailscale in my Homelab
     description: How I actually use Tailscale at home, written up so other people
