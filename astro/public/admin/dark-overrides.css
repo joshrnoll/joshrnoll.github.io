@@ -31,4 +31,24 @@
     background: var(--surface);
     border-color: var(--line);
   }
+
+  /* Media Library renders in a dialog outside #nc-root. */
+  [role='dialog']:has(> [class*='-LibraryTop']) :is(button[class*='-ActionButton'], .nc-fileUploadButton) {
+    background-color: var(--btn-gray-default-bg);
+    color: var(--fg);
+    border-color: var(--btn-gray-default-border);
+  }
+
+  [role='dialog']:has(> [class*='-LibraryTop']) :is(button[class*='-ActionButton'], button[aria-label='Close'], .nc-fileUploadButton):not(:disabled):is(:hover, :focus-visible),
+  #nc-root button:is([title='Toggle preview'], [title='Sync scrolling']):not(:disabled):is(:hover, :focus-visible) {
+    background-color: var(--btn-gray-hover-bg);
+    border-color: var(--btn-gray-hover-border);
+  }
+
+  [role='dialog']:has(> [class*='-LibraryTop']) button:disabled,
+  #nc-root [class*='-EditorContainer'] [class*='-ToolbarContainer'] :is(button:disabled, [role='button'][aria-disabled='true']) {
+    background-color: var(--btn-gray-disabled-bg);
+    color: var(--comment);
+    border-color: var(--btn-gray-disabled-border);
+  }
 }
