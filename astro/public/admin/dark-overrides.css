@@ -1,0 +1,34 @@
+@media (prefers-color-scheme: dark) {
+  /* Match the site admin theme's colors to the vendored dark palette. */
+  :root {
+    color-scheme: dark;
+    --bg: var(--body-bg-color);
+    --bg-dark: var(--header-bg);
+    --surface: var(--dropdownlist-bg);
+    --fg: var(--primary-text-color);
+    --comment: var(--secondary-text-color);
+    --line: var(--card-border);
+    --blue: var(--url-text-color);
+    --green: #238636;
+    --orange: #e3b341;
+    --card-shadow: 0 2px 5px #0004;
+  }
+
+  #nc-root [aria-label$=' field']:not([aria-label='object field'], [aria-label='list field']):focus-within > div > label {
+    color: var(--bg);
+  }
+
+  #nc-root [class*='-TopBarContainer'] > button {
+    color: var(--success-text-color);
+  }
+
+  #nc-root [class*='-NetlifyCreditIcon'] path[fill='#000'] {
+    fill: var(--fg);
+  }
+
+  #nc-root [aria-label='datetime field'] [class*='-DateTimeControl'],
+  #nc-root .cms-editor-visual div:has(> [data-slate-editor]) {
+    background: var(--surface);
+    border-color: var(--line);
+  }
+}
