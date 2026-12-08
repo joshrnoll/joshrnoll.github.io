@@ -1,0 +1,54 @@
+@media (prefers-color-scheme: dark) {
+  /* Match the site admin theme's colors to the vendored dark palette. */
+  :root {
+    color-scheme: dark;
+    --bg: var(--body-bg-color);
+    --bg-dark: var(--header-bg);
+    --surface: var(--dropdownlist-bg);
+    --fg: var(--primary-text-color);
+    --comment: var(--secondary-text-color);
+    --line: var(--card-border);
+    --blue: var(--url-text-color);
+    --green: #238636;
+    --orange: #e3b341;
+    --card-shadow: 0 2px 5px #0004;
+  }
+
+  #nc-root [aria-label$=' field']:not([aria-label='object field'], [aria-label='list field']):focus-within > div > label {
+    color: var(--bg);
+  }
+
+  #nc-root [class*='-TopBarContainer'] > button {
+    color: var(--success-text-color);
+  }
+
+  #nc-root [class*='-NetlifyCreditIcon'] path[fill='#000'] {
+    fill: var(--fg);
+  }
+
+  #nc-root [aria-label='datetime field'] [class*='-DateTimeControl'],
+  #nc-root .cms-editor-visual div:has(> [data-slate-editor]) {
+    background: var(--surface);
+    border-color: var(--line);
+  }
+
+  /* Media Library renders in a dialog outside #nc-root. */
+  [role='dialog']:has(> [class*='-LibraryTop']) :is(button[class*='-ActionButton'], .nc-fileUploadButton) {
+    background-color: var(--btn-gray-default-bg);
+    color: var(--fg);
+    border-color: var(--btn-gray-default-border);
+  }
+
+  [role='dialog']:has(> [class*='-LibraryTop']) :is(button[class*='-ActionButton'], button[aria-label='Close'], .nc-fileUploadButton):not(:disabled):is(:hover, :focus-visible),
+  #nc-root button:is([title='Toggle preview'], [title='Sync scrolling']):not(:disabled):is(:hover, :focus-visible) {
+    background-color: var(--btn-gray-hover-bg);
+    border-color: var(--btn-gray-hover-border);
+  }
+
+  [role='dialog']:has(> [class*='-LibraryTop']) button:disabled,
+  #nc-root [class*='-EditorContainer'] [class*='-ToolbarContainer'] :is(button:disabled, [role='button'][aria-disabled='true']) {
+    background-color: var(--btn-gray-disabled-bg);
+    color: var(--comment);
+    border-color: var(--btn-gray-disabled-border);
+  }
+}
