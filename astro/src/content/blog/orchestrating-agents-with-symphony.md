@@ -5,7 +5,8 @@ draft: true
 author: Josh Noll
 tags:
   - AI
-description: How I went from babysitting one Claude at a time to filing issues and letting headless agents open the PRs.
+description: How I went from babysitting one Claude at a time to filing issues
+  and letting headless agents open the PRs.
 toc: false
 ---
 When I started my SkillBridge as an Infrastructure engineer with [Unstructured](https://unstructured.io), I knew I was going to be drinking from a firehose.
@@ -40,6 +41,14 @@ Ultimately, I realized there were two major ways I interacted with claude:
 2. Making the code change and opening a PR
 
 Symphony is meant to automate the second part entirely. All of your interactions with claude become conversational. Scoping out changes and deciding *how they should be done*. Then you simply tell claude to “file a symphony issue”. The issue (or ticket) goes into your system and headless agents pick them up and work on them. You just wait for the PRs to roll in.
+
+### Why not just "say go"?
+
+This begs the question: why do I need to file an issue and have a headless agent write the code? Why don't I, in the same thread that I did the planning, just tell the agent to go build it?\
+\
+The answer is entirely based on the concept of a context window, and what everyone on X calls "the dumb zone".\
+\
+Every model has a 
 
 ## How it actually works
 
