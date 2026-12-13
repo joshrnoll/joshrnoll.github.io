@@ -118,7 +118,7 @@
         {% for edu in cv.sections.education %}
         <li>
           <h3>{{ edu.label }}</h3>
-          <h4>{{ edu.details }}</h4>
+          <h4>{{ edu.details | md_emphasis }}</h4>
         </li>
         {% endfor %}
       </ul>
