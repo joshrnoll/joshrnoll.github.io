@@ -31,21 +31,56 @@ const formattedDate = date.toLocaleDateString('en-US', {
 
 <style>
 .blog-card {
+  --card-rule: color-mix(in srgb, var(--blue) 62%, var(--surface));
+  --tag-badge-background: color-mix(in srgb, var(--blue) 8%, var(--surface));
+  --tag-badge-border: var(--line);
+  position: relative;
   grid-column: 1 / -1;
   padding: clamp(1rem, 2.5vw, 1.6rem);
   border: 1px solid var(--line);
-  border-radius: 0.7rem;
-  background: var(--surface);
-  box-shadow: 0 2px 5px #202a2809;
-  transition: border-color 0.15s;
+  border-inline-start: 3px solid var(--card-rule);
+  border-radius: 2px 6px 4px 3px;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--blue) 9%, var(--surface)), var(--surface) 82%);
+  box-shadow: 1px 3px 6px light-dark(#28362112, #0003);
 }
 
-.blog-card:hover, .blog-card:focus-within { border-color: var(--blue); }
+.blog-card::before {
+  content: '';
+  position: absolute;
+  inset-block-start: .6rem;
+  inset-inline-end: .7rem;
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: var(--card-rule);
+  box-shadow: inset 0 1px 1px #fff6, 0 1px 2px #0005;
+  pointer-events: none;
+}
+
+.blog-card:focus-within { border-color: var(--blue); }
+@media (hover: hover) {
+  .blog-card:hover {
+    border-color: var(--blue);
+    box-shadow: 1px 5px 10px light-dark(#2836211f, #0005);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .blog-card { transition: translate .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .blog-card:hover { translate: 0 -2px; }
+}
 .card-title { font-size: 1.24rem; line-height: 1.2; letter-spacing: -0.025em; }
 .card-title a { color: var(--fg); }
 .card-title a:hover { color: var(--blue); }
 .card-desc { color: var(--comment); font-size: 0.91rem; margin-top: 0.4rem; }
-.card-meta { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; margin-bottom: .45rem; }
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  align-items: baseline;
+  margin-bottom: .6rem;
+  padding-bottom: .33rem;
+  border-bottom: 1px solid var(--line);
+}
 .card-kind { color: var(--blue); font: 700 1.03rem/1.2 var(--font-marker); }
 .card-date { color: var(--comment); font-size: .78rem; }
 .note-card {
@@ -53,11 +88,9 @@ const formattedDate = date.toLocaleDateString('en-US', {
   --comment: light-dark(#495444, #d7cfb9);
   --blue: light-dark(#295b43, #f4d992);
   --line: light-dark(#dfd2a0, #65563d);
-  --bg-dark: light-dark(#f0e4af, #4b4232);
+  --tag-badge-background: light-dark(#f0e4af, #4b4232);
   grid-column: auto;
   background: linear-gradient(164deg, light-dark(#fff2bf, #423725), light-dark(#fff8da, #332d22) 65%);
-  border-radius: 2px 5px 3px 6px;
-  box-shadow: 1px 4px 7px #151f1b22;
 }
 .note-card .card-title { font-size: 1.13rem; }
 .card-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.85rem; }
