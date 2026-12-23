@@ -6,6 +6,7 @@ import subprocess
 
 import yaml
 from jinja2 import Environment, FileSystemLoader
+from markupsafe import Markup, escape
 
 LIVE_HTML = "src/index.html"
 LIVE_PDF = "src/resume.pdf"
@@ -18,12 +19,18 @@ def markdown_link_to_html(text):
     return re.sub(pattern, r'<a href="\2">\1</a>', text)
 
 
+def markdown_emphasis_to_html(text):
+    """Render single-asterisk emphasis in education details."""
+    return Markup(re.sub(r"\*([^*]+)\*", r"<em>\1</em>", escape(text)))
+
+
 def render_html(dest):
     with open("resume.yaml", "r") as f:
         values = yaml.full_load(f)
 
     env = Environment(loader=FileSystemLoader("templates"))
     env.filters["md_link"] = markdown_link_to_html
+    env.filters["md_emphasis"] = markdown_emphasis_to_html
     template = env.get_template("resume.html.jinja")
     output = template.render(values)
 

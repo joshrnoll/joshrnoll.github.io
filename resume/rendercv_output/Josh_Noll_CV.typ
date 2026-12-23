@@ -8,8 +8,8 @@
   top-note: [ #emph[Last updated in Feb 2026] ],
   locale-catalog-language: "en",
   page-size: "us-letter",
-  page-top-margin: 0.15in,
-  page-bottom-margin: 0.15in,
+  page-top-margin: 0.5in,
+  page-bottom-margin: 0.5in,
   page-left-margin: 0.5in,
   page-right-margin: 0.5in,
   page-show-footer: false,
@@ -30,7 +30,7 @@
   typography-font-family-headline: "Courier New",
   typography-font-family-connections: "Courier New",
   typography-font-family-section-titles: "Courier New",
-  typography-font-size-body: 10.5pt,
+  typography-font-size-body: 11.5pt,
   typography-font-size-name: 25pt,
   typography-font-size-headline: 11pt,
   typography-font-size-connections: 11pt,
@@ -65,7 +65,7 @@
   entries-date-and-location-width: 4.15cm,
   entries-side-space: 0cm,
   entries-space-between-columns: 0.1cm,
-  entries-allow-page-break: false,
+  entries-allow-page-break: true,
   entries-short-second-row: false,
   entries-summary-space-left: 0cm,
   entries-summary-space-above: 0.08cm,
@@ -101,11 +101,11 @@ Cloud\/DevOps Engineer specializing in Kubernetes, infrastructure automation, an
 
 == Skills
 
-Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaScript | TypeScript | React | Vite | NextJS | Jest | Tailwind | Docker | Kubernetes | Helm | FluxCD | ArgoCD | VMWare | Proxmox | Wireguard | Tailscale | Nginx | Traefik
+Azure | AWS | Linux | PowerShell | Bash | Ansible | Pulumi | Python | HTML | CSS | JavaScript | TypeScript | React | Vite | NextJS | Jest | Tailwind | Docker | Kubernetes | Helm | FluxCD | ArgoCD | Temporal | VMWare | Proxmox | Wireguard | Tailscale | Nginx | Traefik
 
 == Certifications
 
-#link("https://www.credly.com/badges/4df1206d-dc14-4302-83f4-cc5f8e76e2dc/public_url")[CISSP] | #link("https://www.credly.com/badges/218f2074-76ba-4d60-b0d5-5bc83c515052/public_url")[CCNA] | #link("https://learn.microsoft.com/en-us/users/joshrnoll/credentials/A419160A7DC41331?ref=https%3A%2F%2Fjoshrnoll.com%2F")[Az-104] | #link("https://learn.microsoft.com/api/credentials/share/en-us/joshrnoll/B91E76B27D0D2605?sharingId=236C17A9E269164")[Az-900] | #link("https://www.credly.com/badges/ba45cd0c-fe71-4c6f-bfbf-9b8acdeeff9a/public_url")[SecurityX] | #link("https://www.credly.com/badges/76550d7d-a270-421c-8436-b0123897fdf8/public_url")[Security+] | #link("https://www.credly.com/badges/cf3b9100-9b51-488b-84d5-4beb661bee83/public_url")[Network+] | #link("https://www.credly.com/badges/e5ef6d2e-bedd-48c2-a1d0-7b750d418908/public_url")[Project+]
+#link("https://www.credly.com/badges/4df1206d-dc14-4302-83f4-cc5f8e76e2dc/public_url")[CISSP] | #link("https://www.credly.com/badges/218f2074-76ba-4d60-b0d5-5bc83c515052/public_url")[CCNA] | #link("https://learn.microsoft.com/en-us/users/joshrnoll/credentials/A419160A7DC41331?ref=https%3A%2F%2Fjoshrnoll.com%2F")[Az-104] | #link("https://learn.microsoft.com/api/credentials/share/en-us/joshrnoll/B91E76B27D0D2605?sharingId=236C17A9E269164")[Az-900] | #link("https://www.credly.com/badges/ba45cd0c-fe71-4c6f-bfbf-9b8acdeeff9a/public_url")[SecurityX] | #link("https://www.credly.com/badges/76550d7d-a270-421c-8436-b0123897fdf8/public_url")[Security+] | #link("https://www.credly.com/badges/cf3b9100-9b51-488b-84d5-4beb661bee83/public_url")[Network+] | #link("https://www.credly.com/badges/55af1db3-7fc7-46d2-bb42-7426ca70915e/public_url")[Project+]
 
 == Experience
 
@@ -117,16 +117,34 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
   [
   ],
   main-column-second-row: [
-    - Migrated 8 internal platform applications from Nginx ingress to Traefik, enforcing mTLS authentication across all services to prevent unauthorized cluster access.
+    - Designed and delivered versioned, immutable dedicated-instance infrastructure configuration using Kubernetes CRDs, Pulumi, Temporal, admission controls, and operator reconciliation; enabled teams to canary changes on individual instances before fleet-wide rollout.
 
-    - Prototyping an AI-driven internal documentation site using Docusaurus, FastAPI, ChromaDB and Anthropic\/OpenAI API integrations for RAG, receiving positive feedback from stakeholders in initial demos.
+    - Built and productionized an Internal Docs platform with Docusaurus, FastAPI, Helm, Docker, Okta OIDC, local search, CI\/CD, and an authenticated MCP server; migrated 189 pages to Git-backed durable storage and automated updates across 199 repository sessions.
+
+    - Diagnosed and fixed production-scale operator-console performance bottlenecks, reducing API payloads by 97.6\% and 91\% and bringing all seven tested navigations to 323 ms or less.
+
+    - Removed EKS upgrade blockers across 21 AWS clusters by making Kubernetes versions configurable, hardening cross-cloud validation, and pinning managed node groups to the control-plane version.
+
+    - Authored 162 pull requests across 11 repositories, with 140 merged, and reviewed at least 297 pull requests across infrastructure, release engineering, internal documentation, and developer tooling.
+
+    - Completed the infrastructure ingress migration from Nginx to Traefik, including removal of obsolete controllers and resources.
+
+    - Built and operationalized an AI engineering orchestrator with automated issue workers, CI\/PR monitoring, re-review after blocker fixes, an append-only event ledger, a live dashboard, and a terminal-native TUI; production validation included 321 passing tests.
+
+    - Led a platform release through late-stage failures, halted an unsafe promotion, corrected staging\/production plugin divergence, reran production promotion, and confirmed end-to-end validation before release.
+
+    - Assessed a 23-instance infrastructure fleet using live status and deployment previews, separating harmless refresh drift from material backlog and creating a risk-based maintenance and migration plan.
+
+    - Made infrastructure drift state self-healing after deployments by updating the operator to re-check and clear stale verdicts immediately rather than waiting up to 24 hours.
+
+    - Created authenticated, live documentation previews for every content pull request, removing the need for reviewers to run Docusaurus locally.
 
   ],
 )
 
   #regular-entry(
   [
-    #strong[Data and Information Systems Engineer], US Army (#emph[Jan 2021 – Jan 2026])
+    #strong[Data Systems Engineer], US Army (#emph[May 2023 – Feb 2026])
 
   ],
   [
@@ -134,9 +152,20 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
   main-column-second-row: [
     - Delivered an AI-powered search solution using Azure AI Search with cross-functional teams, improving accessibility of 22TB+ of data and cutting information retrieval time from 20+ minutes to under 10 seconds.
 
-    - Identified a chronic gap in user account management and built a custom PowerShell module from scratch, increasing service desk ticket closure speed by 100\%.
-
     - Authored an enterprise cybersecurity policy aligning technical controls with business priorities; secured C-suite buy-in and reduced violations by 75\%+.
+
+  ],
+)
+
+  #regular-entry(
+  [
+    #strong[Information Systems Engineer], US Army (#emph[Nov 2021 – May 2023])
+
+  ],
+  [
+  ],
+  main-column-second-row: [
+    - Identified a chronic gap in user account management and built a custom PowerShell module from scratch, increasing service desk ticket closure speed by 100\%.
 
     - Designed and presented a tactical network\/systems architecture to 5+ C-suite stakeholders, enabling buy-in for a training event supporting 50+ end users.
 
@@ -160,13 +189,13 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
 
   #regular-entry(
   [
-    #strong[Platoon Leader], US Army (#emph[Mar 2019 – Nov 2020])
+    #strong[Platoon Leader], US Army (#emph[Mar 2019 – Feb 2020])
 
   ],
   [
   ],
   main-column-second-row: [
-    - Commanded a 22-person Cavalry platoon through a successful combat training center rotation; rated \#1 of all platoon leaders in the squadron; accountable for \$1M+ in equipment.
+    - Commanded a 22-person Cavalry platoon through a successful combat training center rotation; rated \#1 of all platoon leaders in the squadron and accountable for \$1M+ in equipment.
 
   ],
 )
@@ -175,12 +204,16 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
 
   #regular-entry(
   [
-    #strong[Director of Programming], Arrowhead Research (#emph[Jan 2026 – present])
+    #strong[Programming Director], Arrowhead Research (#emph[Jan 2026 – present])
 
   ],
   [
   ],
   main-column-second-row: [
+    - Lead Black Relay 2026: Safehouse Systems, a four-month engineering initiative to build a portable, survivable operating stack for temporary sites across fabrication, detection, survivability, and TAK teams.
+
+    - Designed, built, and deployed the Arrowhead Research website and the Black Relay 2026 program site, translating the organization’s mission, programs, application flow, and field-event requirements into public-facing web experiences.
+
     - Delivered a presentation at a company-sponsored prototype showcase on open-source methodology to a panel of 5 industry experts and DoD leaders including the US Army CTO, demonstrating technical leadership and communication skills.
 
   ],
@@ -188,13 +221,13 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
 
   #regular-entry(
   [
-    #strong[Web Developer], Cybersecurity Canon (#emph[Nov 2025 – present])
+    #strong[Web Developer], Cybersecurity Canon (#emph[Nov 2025 – May 2026])
 
   ],
   [
   ],
   main-column-second-row: [
-    - Prototyping a modern platform to replace long-deferred WordPress infrastructure; communicating architectural trade-offs to leadership to enable enhanced extensibility.
+    - Prototyped a modern platform to replace long-deferred WordPress infrastructure; communicated architectural trade-offs to leadership to enable enhanced extensibility.
 
   ],
 )
@@ -203,13 +236,13 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
 
   #regular-entry(
   [
-    #strong[#link("https://github.com/joshrnoll/black-relay")[Black Relay]]
+    #strong[#link("https://arrowheadresearch.org/black-relay")[Black Relay 2026: Safehouse Systems]]
 
   ],
   [
   ],
   main-column-second-row: [
-    #summary[Full-stack IoT platform built with JavaScript, Express, MQTT, MongoDB. Collects and visualizes real-time sensor data in resource-constrained environments.]
+    #summary[Designed and deployed the public program site for a four-month field-engineering initiative building a portable, survivable safehouse operating stack for temporary sites.]
 
   ],
 )
@@ -222,7 +255,59 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
   [
   ],
   main-column-second-row: [
-    #summary[CD pipeline for homelab services; deploys to Kubernetes on Talos Linux supporting multiple active users via GitOps\/IaC.]
+    #summary[GitOps\/IaC platform deploying homelab services to Kubernetes on Talos Linux; uses FluxCD, Tailscale, SOPS, and age for secure multi-user operations and secret management.]
+
+  ],
+)
+
+  #regular-entry(
+  [
+    #strong[#link("https://github.com/joshrnoll/ansible-collection-homelab")[Homelab Ansible Collection]]
+
+  ],
+  [
+  ],
+  main-column-second-row: [
+    #summary[Published Ansible Galaxy roles that automate Linux server hardening, Docker installation, containerized service deployment, Tailscale networking, Traefik reverse proxying, and Cloudflare DNS records.]
+
+  ],
+)
+
+  #regular-entry(
+  [
+    #strong[#link("https://joshrnoll.com")[Personal Website]]
+
+  ],
+  [
+  ],
+  main-column-second-row: [
+    #summary[Astro-based personal site deployed through GitHub Actions to Azure Storage and secured behind Cloudflare HTTPS, with a technical blog and public notes.]
+
+  ],
+)
+
+  #regular-entry(
+  [
+    #strong[#link("https://github.com/joshrnoll/pi-teach")[pi-teach]]
+
+  ],
+  [
+  ],
+  main-column-second-row: [
+    #summary[Published Pi extension that turns agent sessions into interactive HTML classrooms with highlight-to-ask explanations, persistent contextual Q&A, and agent-graded quizzes.]
+
+  ],
+)
+
+  #regular-entry(
+  [
+    #strong[#link("https://github.com/joshrnoll/ansible-playbook-traefik-tailscale")[Traefik Install Playbook]]
+
+  ],
+  [
+  ],
+  main-column-second-row: [
+    #summary[Ansible playbook that automates Traefik deployment with Tailscale and Traefik Kop across multiple hosts.]
 
   ],
 )
