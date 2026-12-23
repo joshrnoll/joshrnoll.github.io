@@ -113,11 +113,15 @@ const links = [
   stroke: currentColor;
   stroke-width: 1.65;
   stroke-linecap: round;
-  visibility: hidden;
   pointer-events: none;
 }
 
-.nav-link[aria-current] svg { visibility: visible; }
+.nav-link:not([aria-current]) .chalk-stroke { clip-path: inset(0 100% 0 0); }
+.nav-link:not([aria-current]):is(:hover, :focus-visible) .chalk-stroke { clip-path: inset(0); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-link:not([aria-current]) .chalk-stroke { transition: clip-path 220ms ease-out; }
+}
 
 .menu-toggle { display: none; }
 
