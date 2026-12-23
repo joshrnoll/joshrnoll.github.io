@@ -55,6 +55,10 @@
   }
 }
 
+:root[data-board-ink="blue"] { --board-ink: var(--blue); }
+:root[data-board-ink="red"] { --board-ink: var(--red); }
+:root[data-board-ink="green"] { --board-ink: var(--green); }
+
 .chalk-stroke { filter: var(--chalk-stroke, none); }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -91,9 +95,9 @@ main {
 button, input { font: inherit; }
 code, kbd, pre { font-family: var(--font-mono); }
 
-a { color: var(--blue); text-decoration: none; }
-a:hover { color: var(--cyan); text-decoration: underline; }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+a { color: var(--board-ink, var(--blue)); text-decoration: none; }
+a:hover { color: var(--board-ink, var(--cyan)); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--board-ink, var(--blue)); outline-offset: 4px; }
 
 ::selection { background: var(--selected); color: var(--fg); }
 
