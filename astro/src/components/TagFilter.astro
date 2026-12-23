@@ -160,7 +160,9 @@ const { tags } = Astro.props;
 }
 
 .tag-pill {
-  min-height: 2rem;
+  position: relative;
+  isolation: isolate;
+  min-height: 2.25rem;
   padding: 0.25rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: 100px;
@@ -173,7 +175,18 @@ const { tags } = Astro.props;
 
 .tag-pill:hover,
 .tag-pill[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
-.tag-pill[aria-pressed="true"] { background: var(--selected); }
+.tag-pill[aria-pressed="true"] { border-color: transparent; }
+.tag-pill[aria-pressed="true"]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px -1px;
+  border: 2px solid currentColor;
+  border-radius: 52% 43% 47% 45% / 38% 51% 44% 56%;
+  background: var(--selected);
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
 
 .clear-btn {
   justify-self: start;
