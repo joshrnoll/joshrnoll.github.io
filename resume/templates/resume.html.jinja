@@ -53,7 +53,7 @@
       <h2>Technologies</h2>
       <div class="badges">
         {%- for skill in cv.sections.skills -%}
-        {%- for tech in skill.split('|') %}
+        {%- for tech in (skill.details.split(',') if skill is mapping else skill.split('|')) %}
         <span class="stack-badge">{{ tech | trim }}</span>
         {%- endfor -%}
         {%- endfor %}

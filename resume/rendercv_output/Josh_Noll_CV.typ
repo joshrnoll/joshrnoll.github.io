@@ -101,7 +101,15 @@ Infrastructure Engineer specializing in Kubernetes platforms, infrastructure as 
 
 == Skills
 
-Cloud & Platforms: AWS, Azure, Kubernetes, Docker, Helm | IaC & GitOps: Pulumi, Ansible, FluxCD, ArgoCD | Automation: Python, PowerShell, Bash, Temporal | Networking & Access: Traefik, Nginx, Tailscale, WireGuard | Systems: Linux, VMware, Proxmox
+#strong[Cloud & Platforms:] AWS, Azure, Kubernetes, Docker, Helm
+
+#strong[IaC & GitOps:] Pulumi, Ansible, FluxCD, ArgoCD
+
+#strong[Automation:] Python, PowerShell, Bash, Temporal
+
+#strong[Networking & Access:] Traefik, Nginx, Tailscale, WireGuard
+
+#strong[Systems:] Linux, VMware, Proxmox
 
 == Certifications
 
