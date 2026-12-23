@@ -8,8 +8,8 @@
   top-note: [ #emph[Last updated in Feb 2026] ],
   locale-catalog-language: "en",
   page-size: "us-letter",
-  page-top-margin: 0.15in,
-  page-bottom-margin: 0.15in,
+  page-top-margin: 0.5in,
+  page-bottom-margin: 0.5in,
   page-left-margin: 0.5in,
   page-right-margin: 0.5in,
   page-show-footer: false,
@@ -30,7 +30,7 @@
   typography-font-family-headline: "Courier New",
   typography-font-family-connections: "Courier New",
   typography-font-family-section-titles: "Courier New",
-  typography-font-size-body: 10.5pt,
+  typography-font-size-body: 11.5pt,
   typography-font-size-name: 25pt,
   typography-font-size-headline: 11pt,
   typography-font-size-connections: 11pt,
@@ -65,7 +65,7 @@
   entries-date-and-location-width: 4.15cm,
   entries-side-space: 0cm,
   entries-space-between-columns: 0.1cm,
-  entries-allow-page-break: false,
+  entries-allow-page-break: true,
   entries-short-second-row: false,
   entries-summary-space-left: 0cm,
   entries-summary-space-above: 0.08cm,
@@ -97,15 +97,15 @@
 
 == Summary
 
-Cloud\/DevOps Engineer specializing in Kubernetes, infrastructure automation, and secure cloud platforms supporting enterprise and mission environments. Active TS\/SCI clearance; MA in IT Management; CISSP, SecurityX, CCNA certified. Driven to build durable solutions to long-standing pain points, bridging engineering and leadership to deliver measurable outcomes.
+Infrastructure Engineer specializing in Kubernetes platforms, infrastructure as code, and secure cloud operations across AWS, Azure, and GCP. Builds versioned, canary-safe fleet configuration, unblocks cluster upgrades at scale, and leads production releases and reliability fixes. CISSP, SecurityX, AZ-104, and CCNA certified; MA in IT Management.
 
 == Skills
 
-Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaScript | TypeScript | React | Vite | NextJS | Jest | Tailwind | Docker | Kubernetes | Helm | FluxCD | ArgoCD | VMWare | Proxmox | Wireguard | Tailscale | Nginx | Traefik
+Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temporal, Python, PowerShell, Bash, Traefik, Nginx, Tailscale, WireGuard, Linux, VMware, Proxmox
 
 == Certifications
 
-#link("https://www.credly.com/badges/4df1206d-dc14-4302-83f4-cc5f8e76e2dc/public_url")[CISSP] | #link("https://www.credly.com/badges/218f2074-76ba-4d60-b0d5-5bc83c515052/public_url")[CCNA] | #link("https://learn.microsoft.com/en-us/users/joshrnoll/credentials/A419160A7DC41331?ref=https%3A%2F%2Fjoshrnoll.com%2F")[Az-104] | #link("https://learn.microsoft.com/api/credentials/share/en-us/joshrnoll/B91E76B27D0D2605?sharingId=236C17A9E269164")[Az-900] | #link("https://www.credly.com/badges/ba45cd0c-fe71-4c6f-bfbf-9b8acdeeff9a/public_url")[SecurityX] | #link("https://www.credly.com/badges/76550d7d-a270-421c-8436-b0123897fdf8/public_url")[Security+] | #link("https://www.credly.com/badges/cf3b9100-9b51-488b-84d5-4beb661bee83/public_url")[Network+] | #link("https://www.credly.com/badges/e5ef6d2e-bedd-48c2-a1d0-7b750d418908/public_url")[Project+]
+#link("https://www.credly.com/badges/4df1206d-dc14-4302-83f4-cc5f8e76e2dc/public_url")[CISSP] | #link("https://www.credly.com/badges/ba45cd0c-fe71-4c6f-bfbf-9b8acdeeff9a/public_url")[SecurityX] | #link("https://learn.microsoft.com/en-us/users/joshrnoll/credentials/A419160A7DC41331?ref=https%3A%2F%2Fjoshrnoll.com%2F")[AZ-104] | #link("https://www.credly.com/badges/218f2074-76ba-4d60-b0d5-5bc83c515052/public_url")[CCNA]
 
 == Experience
 
@@ -117,9 +117,19 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
   [
   ],
   main-column-second-row: [
-    - Migrated 8 internal platform applications from Nginx ingress to Traefik, enforcing mTLS authentication across all services to prevent unauthorized cluster access.
+    - Designed versioned, immutable instance configuration with Kubernetes CRDs, Pulumi, Temporal, admission controls, and operator reconciliation, enabling canary changes before fleet-wide rollout.
 
-    - Prototyping an AI-driven internal documentation site using Docusaurus, FastAPI, ChromaDB and Anthropic\/OpenAI API integrations for RAG, receiving positive feedback from stakeholders in initial demos.
+    - Extended dedicated-instance deployments beyond AWS and Azure to GCP by setting up Workload Identity Federation for the Temporal worker and refining the Pulumi stack until Temporal workflows provisioned working instances and passed acceptance tests.
+
+    - Unblocked Kubernetes upgrades across 21 AWS EKS clusters through configurable versions, cross-cloud validation, and managed node group version pinning.
+
+    - Led a platform release through late-stage failures, halting unsafe promotion, fixing staging\/production plugin divergence, and validating production promotion end to end.
+
+    - Assessed a 23-instance infrastructure fleet, distinguished refresh drift from material backlog, and produced a risk-based maintenance and migration plan.
+
+    - Made drift detection self-healing after deployments and fixed operator-console bottlenecks, reducing API payloads by 97.6\% and 91\%.
+
+    - Built an AI engineering orchestrator with automated issue workers, CI\/PR monitoring, re-review, and production validation.
 
   ],
 )
@@ -132,7 +142,7 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
   [
   ],
   main-column-second-row: [
-    - Delivered an AI-powered search solution using Azure AI Search with cross-functional teams, improving accessibility of 22TB+ of data and cutting information retrieval time from 20+ minutes to under 10 seconds.
+    - Architected enterprise search with Azure Web App Service, Azure AI Search, Azure Data Factory, and Gen2 Data Lake; indexed 22TB of raw data into 2TB, cutting retrieval from 20+ minutes to under 10 seconds.
 
     - Identified a chronic gap in user account management and built a custom PowerShell module from scratch, increasing service desk ticket closure speed by 100\%.
 
@@ -153,7 +163,7 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
   [
   ],
   main-column-second-row: [
-    - Bridged C-suite leadership and technical teams in drafting and publishing the U.S. Army Arctic Strategy, a foundational initiative driving the Army's return to Arctic dominance amid great power competition.
+    - Coordinated senior leaders and technical teams supporting the U.S. Army Arctic Strategy.
 
   ],
 )
@@ -166,7 +176,7 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
   [
   ],
   main-column-second-row: [
-    - Commanded a 22-person Cavalry platoon through a successful combat training center rotation; rated \#1 of all platoon leaders in the squadron; accountable for \$1M+ in equipment.
+    - Led a 22-person Cavalry platoon; ranked \#1 in the squadron and accountable for \$1M+ in equipment.
 
   ],
 )
@@ -175,26 +185,26 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
 
   #regular-entry(
   [
-    #strong[Director of Programming], Arrowhead Research (#emph[Jan 2026 – present])
+    #strong[Programming Director], Arrowhead Research (#emph[Jan 2026 – present])
 
   ],
   [
   ],
   main-column-second-row: [
-    - Delivered a presentation at a company-sponsored prototype showcase on open-source methodology to a panel of 5 industry experts and DoD leaders including the US Army CTO, demonstrating technical leadership and communication skills.
+    - Lead Black Relay 2026: Safehouse Systems, a four-month engineering initiative to build a portable, survivable operating stack for temporary sites across fabrication, detection, survivability, and TAK teams.
 
   ],
 )
 
   #regular-entry(
   [
-    #strong[Web Developer], Cybersecurity Canon (#emph[Nov 2025 – present])
+    #strong[Web Developer], Cybersecurity Canon (#emph[Nov 2025 – May 2026])
 
   ],
   [
   ],
   main-column-second-row: [
-    - Prototyping a modern platform to replace long-deferred WordPress infrastructure; communicating architectural trade-offs to leadership to enable enhanced extensibility.
+    - Prototyped a modern platform to replace long-deferred WordPress infrastructure; communicated architectural trade-offs to leadership to enable enhanced extensibility.
 
   ],
 )
@@ -203,13 +213,13 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
 
   #regular-entry(
   [
-    #strong[#link("https://github.com/joshrnoll/black-relay")[Black Relay]]
+    #strong[#link("https://arrowheadresearch.org/black-relay")[Black Relay 2026: Safehouse Systems]]
 
   ],
   [
   ],
   main-column-second-row: [
-    #summary[Full-stack IoT platform built with JavaScript, Express, MQTT, MongoDB. Collects and visualizes real-time sensor data in resource-constrained environments.]
+    #summary[Designed and deployed the public program site for a four-month field-engineering initiative building a portable, survivable safehouse operating stack for temporary sites.]
 
   ],
 )
@@ -222,7 +232,33 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
   [
   ],
   main-column-second-row: [
-    #summary[CD pipeline for homelab services; deploys to Kubernetes on Talos Linux supporting multiple active users via GitOps\/IaC.]
+    #summary[GitOps\/IaC platform deploying homelab services to Kubernetes on Talos Linux; uses FluxCD, Tailscale, SOPS, and age for secure multi-user operations and secret management.]
+
+  ],
+)
+
+  #regular-entry(
+  [
+    #strong[#link("https://github.com/joshrnoll/ansible-collection-homelab")[Homelab Ansible Collection]]
+
+  ],
+  [
+  ],
+  main-column-second-row: [
+    #summary[Published Ansible Galaxy roles that automate Linux server hardening, Docker installation, containerized service deployment, Tailscale networking, Traefik reverse proxying, and Cloudflare DNS records.]
+
+  ],
+)
+
+  #regular-entry(
+  [
+    #strong[#link("https://github.com/joshrnoll/ansible-playbook-traefik-tailscale")[Traefik Install Playbook]]
+
+  ],
+  [
+  ],
+  main-column-second-row: [
+    #summary[Ansible playbook that automates Traefik deployment with Tailscale and Traefik Kop across multiple hosts.]
 
   ],
 )
