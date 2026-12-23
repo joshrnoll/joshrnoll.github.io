@@ -24,7 +24,7 @@ cv:
         end_date: present
         highlights:
           - Designed versioned, immutable instance configuration with Kubernetes CRDs, Pulumi, Temporal, admission controls, and operator reconciliation, enabling canary changes before fleet-wide rollout.
-          - Collaborated with the team to add GCP support for dedicated instance deployments, expanding support beyond AWS and Azure to include GCP.
+          - Extended dedicated-instance deployments beyond AWS and Azure to GCP by setting up Workload Identity Federation for the Temporal worker and refining the Pulumi stack until Temporal workflows provisioned working instances and passed acceptance tests.
           - Unblocked Kubernetes upgrades across 21 AWS EKS clusters through configurable versions, cross-cloud validation, and managed node group version pinning.
           - Led a platform release through late-stage failures, halting unsafe promotion, fixing staging/production plugin divergence, and validating production promotion end to end.
           - Assessed a 23-instance infrastructure fleet, distinguished refresh drift from material backlog, and produced a risk-based maintenance and migration plan.

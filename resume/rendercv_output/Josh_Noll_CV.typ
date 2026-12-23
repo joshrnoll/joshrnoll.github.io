@@ -119,7 +119,7 @@ Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temp
   main-column-second-row: [
     - Designed versioned, immutable instance configuration with Kubernetes CRDs, Pulumi, Temporal, admission controls, and operator reconciliation, enabling canary changes before fleet-wide rollout.
 
-    - Collaborated with the team to add GCP support for dedicated instance deployments, expanding support beyond AWS and Azure to include GCP.
+    - Extended dedicated-instance deployments beyond AWS and Azure to GCP by setting up Workload Identity Federation for the Temporal worker and refining the Pulumi stack until Temporal workflows provisioned working instances and passed acceptance tests.
 
     - Unblocked Kubernetes upgrades across 21 AWS EKS clusters through configurable versions, cross-cloud validation, and managed node group version pinning.
 
