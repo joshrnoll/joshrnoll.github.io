@@ -97,11 +97,11 @@
 
 == Summary
 
-Infrastructure Engineer specializing in Kubernetes platforms, infrastructure as code, and secure cloud operations across AWS and Azure. Builds versioned, canary-safe fleet configuration, unblocks cluster upgrades at scale, and leads production releases and reliability fixes. CISSP, SecurityX, AZ-104, and CCNA certified; MA in IT Management.
+Infrastructure Engineer specializing in Kubernetes platforms, infrastructure as code, and secure cloud operations across AWS, Azure, and GCP. Builds versioned, canary-safe fleet configuration, unblocks cluster upgrades at scale, and leads production releases and reliability fixes. CISSP, SecurityX, AZ-104, and CCNA certified; MA in IT Management.
 
 == Skills
 
-Kubernetes, AWS, Azure, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temporal, Python, PowerShell, Bash, Traefik, Nginx, Tailscale, WireGuard, Linux, VMware, Proxmox
+Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temporal, Python, PowerShell, Bash, Traefik, Nginx, Tailscale, WireGuard, Linux, VMware, Proxmox
 
 == Certifications
 
@@ -118,6 +118,8 @@ Kubernetes, AWS, Azure, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temporal,
   ],
   main-column-second-row: [
     - Designed versioned, immutable instance configuration with Kubernetes CRDs, Pulumi, Temporal, admission controls, and operator reconciliation, enabling canary changes before fleet-wide rollout.
+
+    - Collaborated with the team to add GCP support for dedicated instance deployments, expanding support beyond AWS and Azure to include GCP.
 
     - Unblocked Kubernetes upgrades across 21 AWS EKS clusters through configurable versions, cross-cloud validation, and managed node group version pinning.
 
