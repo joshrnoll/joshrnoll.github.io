@@ -6,26 +6,34 @@
 
 
 # Summary
-Cloud/DevOps Engineer specializing in Kubernetes, infrastructure automation, and secure cloud platforms supporting enterprise and mission environments. Active TS/SCI clearance; MA in IT Management; CISSP, SecurityX, CCNA certified. Driven to build durable solutions to long-standing pain points, bridging engineering and leadership to deliver measurable outcomes.
+Infrastructure Engineer specializing in Kubernetes platforms, infrastructure as code, and secure cloud operations across AWS and Azure. Builds versioned, canary-safe fleet configuration, unblocks cluster upgrades at scale, and leads production releases and reliability fixes. CISSP, SecurityX, AZ-104, and CCNA certified; MA in IT Management.
 
 # Skills
-Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaScript | TypeScript | React | Vite | NextJS | Jest | Tailwind | Docker | Kubernetes | Helm | FluxCD | ArgoCD | VMWare | Proxmox | Wireguard | Tailscale | Nginx | Traefik
+Cloud & Platforms: AWS, Azure, Kubernetes, Docker, Helm | IaC & GitOps: Pulumi, Ansible, FluxCD, ArgoCD | Automation: Python, PowerShell, Bash, Temporal | Networking & Access: Traefik, Nginx, Tailscale, WireGuard | Systems: Linux, VMware, Proxmox
 
 # Certifications
-[CISSP](https://www.credly.com/badges/4df1206d-dc14-4302-83f4-cc5f8e76e2dc/public_url) | [CCNA](https://www.credly.com/badges/218f2074-76ba-4d60-b0d5-5bc83c515052/public_url) | [Az-104](https://learn.microsoft.com/en-us/users/joshrnoll/credentials/A419160A7DC41331?ref=https%3A%2F%2Fjoshrnoll.com%2F) | [Az-900](https://learn.microsoft.com/api/credentials/share/en-us/joshrnoll/B91E76B27D0D2605?sharingId=236C17A9E269164) | [SecurityX](https://www.credly.com/badges/ba45cd0c-fe71-4c6f-bfbf-9b8acdeeff9a/public_url) | [Security+](https://www.credly.com/badges/76550d7d-a270-421c-8436-b0123897fdf8/public_url) | [Network+](https://www.credly.com/badges/cf3b9100-9b51-488b-84d5-4beb661bee83/public_url) | [Project+](https://www.credly.com/badges/e5ef6d2e-bedd-48c2-a1d0-7b750d418908/public_url)
+[CISSP](https://www.credly.com/badges/4df1206d-dc14-4302-83f4-cc5f8e76e2dc/public_url) | [SecurityX](https://www.credly.com/badges/ba45cd0c-fe71-4c6f-bfbf-9b8acdeeff9a/public_url) | [AZ-104](https://learn.microsoft.com/en-us/users/joshrnoll/credentials/A419160A7DC41331?ref=https%3A%2F%2Fjoshrnoll.com%2F) | [CCNA](https://www.credly.com/badges/218f2074-76ba-4d60-b0d5-5bc83c515052/public_url)
 
 # Experience
 ## **Infrastructure Engineer**, Unstructured (*Feb 2026 – present*)
 
-- Migrated 8 internal platform applications from Nginx ingress to Traefik, enforcing mTLS authentication across all services to prevent unauthorized cluster access.
+- Designed versioned, immutable instance configuration with Kubernetes CRDs, Pulumi, Temporal, admission controls, and operator reconciliation, enabling canary changes before fleet-wide rollout.
 
-- Prototyping an AI-driven internal documentation site using Docusaurus, FastAPI, ChromaDB and Anthropic/OpenAI API integrations for RAG, receiving positive feedback from stakeholders in initial demos.
+- Unblocked Kubernetes upgrades across 21 AWS EKS clusters through configurable versions, cross-cloud validation, and managed node group version pinning.
+
+- Led a platform release through late-stage failures, halting unsafe promotion, fixing staging/production plugin divergence, and validating production promotion end to end.
+
+- Assessed a 23-instance infrastructure fleet, distinguished refresh drift from material backlog, and produced a risk-based maintenance and migration plan.
+
+- Made drift detection self-healing after deployments and fixed operator-console bottlenecks, reducing API payloads by 97.6% and 91%.
+
+- Built an AI engineering orchestrator with automated issue workers, CI/PR monitoring, re-review, and production validation.
 
 
 
 ## **Data and Information Systems Engineer**, US Army (*Jan 2021 – Jan 2026*)
 
-- Delivered an AI-powered search solution using Azure AI Search with cross-functional teams, improving accessibility of 22TB+ of data and cutting information retrieval time from 20+ minutes to under 10 seconds.
+- Architected enterprise search with Azure Web App Service, Azure AI Search, Azure Data Factory, and Gen2 Data Lake; indexed 22TB of raw data into 2TB, cutting retrieval from 20+ minutes to under 10 seconds.
 
 - Identified a chronic gap in user account management and built a custom PowerShell module from scratch, increasing service desk ticket closure speed by 100%.
 
@@ -39,39 +47,51 @@ Azure | AWS | Linux | PowerShell | Bash | Ansible | Python | HTML | CSS | JavaSc
 
 ## **Executive Assistant**, US Army (*Feb 2020 – Jan 2021*)
 
-- Bridged C-suite leadership and technical teams in drafting and publishing the U.S. Army Arctic Strategy, a foundational initiative driving the Army's return to Arctic dominance amid great power competition.
+- Coordinated senior leaders and technical teams supporting the U.S. Army Arctic Strategy.
 
 
 
 ## **Platoon Leader**, US Army (*Mar 2019 – Nov 2020*)
 
-- Commanded a 22-person Cavalry platoon through a successful combat training center rotation; rated #1 of all platoon leaders in the squadron; accountable for $1M+ in equipment.
+- Led a 22-person Cavalry platoon; ranked #1 in the squadron and accountable for $1M+ in equipment.
 
 
 
 # Volunteering
-## **Director of Programming**, Arrowhead Research (*Jan 2026 – present*)
+## **Programming Director**, Arrowhead Research (*Jan 2026 – present*)
 
-- Delivered a presentation at a company-sponsored prototype showcase on open-source methodology to a panel of 5 industry experts and DoD leaders including the US Army CTO, demonstrating technical leadership and communication skills.
+- Lead Black Relay 2026: Safehouse Systems, a four-month engineering initiative to build a portable, survivable operating stack for temporary sites across fabrication, detection, survivability, and TAK teams.
 
 
 
-## **Web Developer**, Cybersecurity Canon (*Nov 2025 – present*)
+## **Web Developer**, Cybersecurity Canon (*Nov 2025 – May 2026*)
 
-- Prototyping a modern platform to replace long-deferred WordPress infrastructure; communicating architectural trade-offs to leadership to enable enhanced extensibility.
+- Prototyped a modern platform to replace long-deferred WordPress infrastructure; communicated architectural trade-offs to leadership to enable enhanced extensibility.
 
 
 
 # Projects
-## **[Black Relay](https://github.com/joshrnoll/black-relay)**
+## **[Black Relay 2026: Safehouse Systems](https://arrowheadresearch.org/black-relay)**
 
-Full-stack IoT platform built with JavaScript, Express, MQTT, MongoDB. Collects and visualizes real-time sensor data in resource-constrained environments.
+Designed and deployed the public program site for a four-month field-engineering initiative building a portable, survivable safehouse operating stack for temporary sites.
 
 
 
 ## **[Homelab as Code](https://github.com/joshrnoll/homelab-as-code)**
 
-CD pipeline for homelab services; deploys to Kubernetes on Talos Linux supporting multiple active users via GitOps/IaC.
+GitOps/IaC platform deploying homelab services to Kubernetes on Talos Linux; uses FluxCD, Tailscale, SOPS, and age for secure multi-user operations and secret management.
+
+
+
+## **[Homelab Ansible Collection](https://github.com/joshrnoll/ansible-collection-homelab)**
+
+Published Ansible Galaxy roles that automate Linux server hardening, Docker installation, containerized service deployment, Tailscale networking, Traefik reverse proxying, and Cloudflare DNS records.
+
+
+
+## **[Traefik Install Playbook](https://github.com/joshrnoll/ansible-playbook-traefik-tailscale)**
+
+Ansible playbook that automates Traefik deployment with Tailscale and Traefik Kop across multiple hosts.
 
 
 
