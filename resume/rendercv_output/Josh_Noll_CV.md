@@ -9,15 +9,7 @@
 Infrastructure Engineer specializing in Kubernetes platforms, infrastructure as code, and secure cloud operations across AWS and Azure. Builds versioned, canary-safe fleet configuration, unblocks cluster upgrades at scale, and leads production releases and reliability fixes. CISSP, SecurityX, AZ-104, and CCNA certified; MA in IT Management.
 
 # Skills
-**Cloud & Platforms:** AWS, Azure, Kubernetes, Docker, Helm
-
-**IaC & GitOps:** Pulumi, Ansible, FluxCD, ArgoCD
-
-**Automation:** Python, PowerShell, Bash, Temporal
-
-**Networking & Access:** Traefik, Nginx, Tailscale, WireGuard
-
-**Systems:** Linux, VMware, Proxmox
+Kubernetes, AWS, Azure, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temporal, Python, PowerShell, Bash, Traefik, Nginx, Tailscale, WireGuard, Linux, VMware, Proxmox
 
 # Certifications
 [CISSP](https://www.credly.com/badges/4df1206d-dc14-4302-83f4-cc5f8e76e2dc/public_url) | [SecurityX](https://www.credly.com/badges/ba45cd0c-fe71-4c6f-bfbf-9b8acdeeff9a/public_url) | [AZ-104](https://learn.microsoft.com/en-us/users/joshrnoll/credentials/A419160A7DC41331?ref=https%3A%2F%2Fjoshrnoll.com%2F) | [CCNA](https://www.credly.com/badges/218f2074-76ba-4d60-b0d5-5bc83c515052/public_url)
