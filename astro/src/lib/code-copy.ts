@@ -32,10 +32,11 @@ export function mountCodeCopy() {
     const code = pre.querySelector('code');
     if (!code || pre.parentElement?.classList.contains('code-block')) continue;
 
+    const article = pre.closest('.article-prose');
     const block = document.createElement('div');
     block.className = 'code-block';
     const rail = document.createElement('div');
-    rail.className = 'code-copy-rail';
+    rail.className = article ? 'code-header' : 'code-copy-rail';
 
     const button = document.createElement('button');
     button.type = 'button';
@@ -64,8 +65,19 @@ export function mountCodeCopy() {
       }, 2000);
     });
 
+    if (article) {
+      const language = document.createElement('span');
+      language.className = 'code-language';
+      const label = pre.dataset.language?.trim();
+      language.textContent = label && label !== 'plaintext' ? label : 'Text';
+      rail.append(language, status, button);
+      button.append('Copy');
+    } else {
+      rail.append(button, status);
+    }
+
     pre.replaceWith(block);
-    rail.append(button, status);
-    block.append(pre, rail);
+    if (article) block.append(rail, pre);
+    else block.append(pre, rail);
   }
 }

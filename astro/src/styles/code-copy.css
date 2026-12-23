@@ -72,3 +72,59 @@ main .code-block > pre {
 @media (hover: none), (pointer: coarse), (max-width: 540px) {
   .copy-btn { opacity: .68; }
 }
+
+.article-prose .code-block {
+  grid-template-columns: minmax(0, 1fr);
+  border-color: light-dark(#b1bec9, #56645e);
+  border-radius: 8px;
+}
+
+.article-prose .code-header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-inline: .75rem .25rem;
+  border-radius: 7px 7px 0 0;
+  border-bottom: 1px solid light-dark(#b1bec9, #56645e);
+  background: light-dark(#edf2f5, #293733);
+  color: var(--fg);
+}
+
+.article-prose .code-language {
+  min-width: 0;
+  margin-inline-end: auto;
+  padding: .12rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--blue);
+  font: 700 .75rem/1.35 var(--font-mono);
+}
+
+.article-prose .copy-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: .35rem;
+  width: auto;
+  min-height: 2.75rem;
+  padding-inline: .65rem;
+  color: var(--blue);
+  opacity: 1;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.article-prose .copy-btn:is(:hover, :focus-visible) {
+  background: var(--selected);
+}
+
+.article-prose .copy-status {
+  position: static;
+  color: var(--comment);
+  font: 600 .75rem/1.2 var(--font-body);
+  transform: none;
+}

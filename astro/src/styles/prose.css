@@ -89,6 +89,61 @@
   margin: 2rem 0;
 }
 
+.article-prose hr {
+  width: min(100%, 11rem);
+  margin: clamp(1.75rem, 5vw, 2.75rem) auto;
+  border: 0;
+  color: var(--blue);
+  filter: var(--chalk-stroke, none);
+}
+
+.article-prose hr::before,
+.article-prose hr::after {
+  content: '';
+  display: block;
+  background: currentColor;
+}
+
+.article-prose hr::before {
+  height: 5px;
+  opacity: .72;
+  clip-path: polygon(0 63%, 4% 28%, 24% 29%, 47% 15%, 68% 24%, 95% 0, 100% 22%, 98% 55%, 71% 66%, 49% 59%, 23% 86%, 2% 100%);
+}
+
+.article-prose hr::after {
+  width: 63%;
+  height: 2px;
+  margin-inline: auto;
+  opacity: .38;
+  clip-path: polygon(0 72%, 18% 26%, 71% 10%, 100% 0, 96% 49%, 55% 76%, 6% 100%);
+}
+
+.article-prose blockquote {
+  position: relative;
+  margin-block: 1.6rem;
+  padding: .9rem clamp(.9rem, 4vw, 1.5rem);
+  border: 1px solid light-dark(#d8ca9e, #736849);
+  border-radius: 4px 7px 5px 4px;
+  background: light-dark(#faf3d9, #343529);
+  box-shadow: 0 2px 3px #0001;
+  color: var(--fg);
+}
+
+.article-prose blockquote::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -.35rem;
+  inset-inline-start: 1rem;
+  width: 2.6rem;
+  height: .7rem;
+  background: light-dark(#ddc775, #9c8a54);
+  clip-path: polygon(1% 13%, 99% 0, 96% 32%, 100% 54%, 97% 100%, 0 93%, 3% 65%);
+  transform: rotate(-5deg);
+}
+
+.article-prose blockquote > :first-child { margin-block-start: 0; }
+.article-prose blockquote > :last-child { margin-block-end: 0; }
+
 .prose table {
   display: block;
   overflow-x: auto;

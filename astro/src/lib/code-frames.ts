@@ -3,11 +3,12 @@ const svgNamespace = 'http://www.w3.org/2000/svg';
 let stopObserving: (() => void) | undefined;
 
 export async function mountCodeFrames() {
-  if (!document.querySelector('.prose .code-block')) return;
+  const selector = '.prose:not(.article-prose) .code-block';
+  if (!document.querySelector(selector)) return;
 
   const { default: rough } = await import('roughjs');
   stopObserving?.();
-  const blocks = document.querySelectorAll<HTMLElement>('.prose .code-block');
+  const blocks = document.querySelectorAll<HTMLElement>(selector);
   const root = document.documentElement;
 
   function draw(block: HTMLElement) {
