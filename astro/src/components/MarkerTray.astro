@@ -1,18 +1,71 @@
-<div class="marker-tray" aria-hidden="true">
+---
+const markers = [
+  { ink: 'default', label: 'Default ink' },
+  { ink: 'blue', label: 'Blue ink' },
+  { ink: 'red', label: 'Red ink' },
+  { ink: 'green', label: 'Green ink' },
+];
+---
+
+<div class="marker-tray" role="group" aria-label="Marker tray">
   <div class="container tray-inner">
     <div class="markers">
-      <span class="marker marker-black"></span>
-      <span class="marker marker-blue"></span>
-      <span class="marker marker-red"></span>
-      <span class="marker marker-green"></span>
+      {markers.map(({ ink, label }) => (
+        <button type="button" data-marker={ink} aria-label={label} aria-pressed={ink === 'default' ? 'true' : 'false'}>
+          <span class={`tray-tool marker marker-${ink}`} aria-hidden="true"></span>
+        </button>
+      ))}
     </div>
-    <span class="eraser"></span>
+    <button type="button" data-tray-eraser
+      aria-label={Astro.url.pathname === '/' ? 'Reset ink and replay handwriting' : 'Reset ink'}>
+      <span class="tray-tool eraser" aria-hidden="true"></span>
+    </button>
   </div>
 </div>
 
+<script>
+  import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
+
+  const root = document.documentElement;
+
+  function updateMarkers() {
+    const ink = root.dataset.boardInk ?? 'default';
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.marker-tray [data-marker]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.marker === ink));
+    }
+  }
+
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>('.marker-tray button');
+    if (!button) return;
+
+    const ink = button.dataset.marker;
+    if (ink && ink !== 'default') root.dataset.boardInk = ink;
+    else delete root.dataset.boardInk;
+
+    try {
+      if (root.dataset.boardInk) sessionStorage.setItem('board-ink', root.dataset.boardInk);
+      else sessionStorage.removeItem('board-ink');
+    } catch {
+      // The ink still applies until the document reloads.
+    }
+
+    updateMarkers();
+    if (button.hasAttribute('data-tray-eraser')) {
+      document.querySelector('hero-handwriting')?.dispatchEvent(new Event('replay-handwriting'));
+    }
+  });
+
+  document.addEventListener('astro:before-swap', (event: TransitionBeforeSwapEvent) => {
+    if (root.dataset.boardInk) event.newDocument.documentElement.dataset.boardInk = root.dataset.boardInk;
+  });
+  document.addEventListener('astro:after-swap', updateMarkers);
+  updateMarkers();
+</script>
+
 <style>
 .marker-tray {
-  min-height: 2.4rem;
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid light-dark(#bac2bd, #5e6960);
   background: linear-gradient(
@@ -24,17 +77,50 @@
     light-dark(#d9dfd9, #222d26)
   );
   box-shadow: 0 -4px 12px #202a2810;
-  pointer-events: none;
 }
 
 .tray-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 1.75rem;
 }
 
-.markers { display: flex; align-items: center; gap: clamp(0.45rem, 1.05vw, 1rem); }
+.markers { display: flex; align-items: center; gap: clamp(0.25rem, 0.65vw, 0.65rem); }
+
+button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .15rem;
+  background: none;
+  border: 0;
+  border-radius: .25rem;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+button[aria-pressed="true"]::after {
+  content: '';
+  position: absolute;
+  bottom: .43rem;
+  width: .7rem;
+  height: 2px;
+  border-radius: 1px;
+  background-color: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tray-tool { transition: translate .16s ease-out; }
+  button:focus-visible .tray-tool { translate: 0 -3px; }
+  @media (hover: hover) {
+    button:hover .tray-tool { translate: 0 -3px; }
+  }
+  button:active .tray-tool { translate: 0 -1px; }
+}
 
 .marker {
   --cap: light-dark(#33403b, #ede9d6);

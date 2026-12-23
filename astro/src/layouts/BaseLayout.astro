@@ -37,6 +37,12 @@ const ogImageUrl = new URL(await ogImageFor(Astro.url.pathname), Astro.site).hre
     } catch {
       // The board follows the system when storage is unavailable.
     }
+    try {
+      const ink = sessionStorage.getItem('board-ink');
+      if (ink === 'blue' || ink === 'red' || ink === 'green') document.documentElement.dataset.boardInk = ink;
+    } catch {
+      // The board uses its default ink when storage is unavailable.
+    }
   </script>
   <meta name="description" content={description} />
   <title>{pageTitle}</title>
