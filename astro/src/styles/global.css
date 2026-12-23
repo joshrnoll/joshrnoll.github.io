@@ -35,6 +35,7 @@
   --red: light-dark(#ad3e45, #f3b0bc);
   --magenta: light-dark(#765283, #dfbfeb);
   --selected: color-mix(in srgb, var(--blue) 13%, var(--surface));
+  --slate-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='grain' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .72 0 0 0 0 .78 0 0 0 0 .75 0 0 0 .11 -.035'/%3E%3C/filter%3E%3Cpath fill='%23fff' d='M0 0h192v192H0z' filter='url(%23grain)'/%3E%3C/svg%3E");
   --font-body: 'Inter', system-ui, sans-serif;
   --font-marker: 'Josh Noll Hand', 'Kalam', cursive;
   --font-mono: 'JetBrains Mono', monospace;
@@ -42,9 +43,16 @@
 }
 
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; --chalk-stroke: url(#chalk-grain); }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --chalk-stroke: url(#chalk-grain);
+  --board-grain: var(--slate-grain);
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --chalk-stroke: url(#chalk-grain); }
+  :root:not([data-theme]) {
+    --chalk-stroke: url(#chalk-grain);
+    --board-grain: var(--slate-grain);
+  }
 }
 
 .chalk-stroke { filter: var(--chalk-stroke, none); }
@@ -66,8 +74,13 @@ body {
   display: flex;
   flex-direction: column;
   background-image:
-    radial-gradient(ellipse at 24% 10rem, light-dark(transparent, #a2c6ae0c), transparent 42rem),
-    radial-gradient(ellipse at 76% 37rem, light-dark(transparent, #b5c8ad0b), transparent 31rem);
+    var(--board-grain, none),
+    radial-gradient(ellipse at 24% 10rem, light-dark(#ffffffcc, #a2c6ae10), transparent 42rem),
+    radial-gradient(ellipse at 76% 37rem, light-dark(#77877b09, #b5c8ad0e), transparent 31rem);
+}
+
+@media (forced-colors: active) {
+  body { background-image: none; }
 }
 
 main {
