@@ -9,24 +9,28 @@ interface Props {
 const { name, erasedFrom, erasedTo, finalFirst, finalSecond } = Astro.props;
 ---
 <hero-handwriting class="handwriting">
-  <p class="handwriting-name">{name}</p>
-  <p>
-    <span class="sr-only">{finalFirst} {finalSecond}</span>
-    <span class="writing-area" aria-hidden="true">
-      <span class="first-line">
-        <span class="first-word">{erasedFrom}</span>
-        <svg class="chalk-stroke" viewBox="0 0 48 21">
-          <path pathLength="1" d="M2 12Q18 6 44 10M34 3l11 7-10 7M8 13q19-4 29-2" />
-        </svg>
-        <span class="second-word">{erasedTo}</span>
+  <div class="handwriting-copy">
+    <p class="handwriting-name">{name}</p>
+    <p>
+      <span class="sr-only">{finalFirst} {finalSecond}</span>
+      <span class="writing-area" aria-hidden="true">
+        <span class="draft-line">
+          <span class="first-line">
+            <span class="first-word">{erasedFrom}</span>
+            <svg class="chalk-stroke" viewBox="0 0 48 21">
+              <path pathLength="1" d="M2 12Q18 6 44 10M34 3l11 7-10 7M8 13q19-4 29-2" />
+            </svg>
+            <span class="second-word">{erasedTo}</span>
+          </span>
+          <span class="eraser"></span>
+        </span>
+        <span class="final-line">
+          <span class="final-first">{finalFirst}</span>
+          <span class="final-second">{finalSecond}</span>
+        </span>
       </span>
-      <span class="eraser"></span>
-      <span class="final-line">
-        <span class="final-first">{finalFirst}</span>
-        <span class="final-second">{finalSecond}</span>
-      </span>
-    </span>
-  </p>
+    </p>
+  </div>
 </hero-handwriting>
 <noscript><style is:inline>.handwriting { visibility: visible !important; }</style></noscript>
 
@@ -41,21 +45,23 @@ const { name, erasedFrom, erasedTo, finalFirst, finalSecond } = Astro.props;
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       if (!name || !first || !last) return;
 
-      const centerName = () => {
+      const measureLines = () => {
         if (!motion.matches) return;
         const width = name.getBoundingClientRect().width;
-        name.style.setProperty('--name-start', `${(first.getBoundingClientRect().width - width) / 2}px`);
+        const draftWidth = first.getBoundingClientRect().width;
+        this.style.setProperty('--draft-width', `${draftWidth}px`);
+        name.style.setProperty('--name-start', `${(draftWidth - width) / 2}px`);
         name.style.setProperty('--name-end', `${(last.getBoundingClientRect().width - width) / 2}px`);
       };
 
-      this.resize = new ResizeObserver(centerName);
+      this.resize = new ResizeObserver(measureLines);
       for (const line of [name, first, last]) this.resize.observe(line);
 
       // Start the animation only after the handwriting font loads, or after
       // 3 seconds so a slow font never leaves the hero blank.
       const start = () => {
         if (!this.isConnected || 'ready' in this.dataset) return;
-        centerName();
+        measureLines();
         this.dataset.ready = '';
       };
       if (!motion.matches) return start();
@@ -79,20 +85,21 @@ const { name, erasedFrom, erasedTo, finalFirst, finalSecond } = Astro.props;
 <style>
 .handwriting {
   display: block;
+  container-type: inline-size;
   --erase-start: 1.85s;
-  --erase-time: .57s;
-  justify-self: start;
+  --erase-time: .94s;
   margin-left: .12em;
   color: var(--green);
-  /* The erased "Infantryman -> Engineer" line is about 13.6em wide in Josh's
-     handwriting. 2.15vw, capped at 1.95rem once the page stops widening, keeps that line
-     inside the hero column at every desktop width. Phones get a full-width column. */
   font: 700 clamp(1.1rem, 2.15vw, 1.95rem)/1.25 var(--font-marker);
 }
 @media (max-width: 760px) {
   .handwriting { font-size: 1.25rem; }
 }
 
+.handwriting-copy {
+  width: fit-content;
+  max-width: 100%;
+}
 .handwriting-name {
   margin-bottom: .08em;
   color: var(--blue);
@@ -102,10 +109,15 @@ const { name, erasedFrom, erasedTo, finalFirst, finalSecond } = Astro.props;
 }
 .writing-area { display: grid; position: relative; }
 .writing-area > span { grid-area: 1 / 1; }
-.first-line, .final-line { justify-self: start; }
+.draft-line, .final-line { justify-self: start; }
+.draft-line {
+  position: relative;
+  align-self: start;
+  /* The draft spans about 22em and needs room for the eraser to lift at the edge. */
+  font-size: min(1em, 4.2cqi);
+}
 .final-line > span { display: block; width: fit-content; }
 .first-line {
-  align-self: start;
   display: flex;
   align-items: center;
   gap: .24em;
@@ -122,20 +134,39 @@ const { name, erasedFrom, erasedTo, finalFirst, finalSecond } = Astro.props;
 }
 .eraser {
   position: absolute;
-  top: .1em;
-  left: 0;
-  width: 1.5em;
-  height: .8em;
-  border: 1px solid light-dark(#49544c, #7a8274);
-  border-bottom-width: .16em;
-  border-radius: .14em .21em .17em .12em;
-  background: repeating-linear-gradient(96deg, #34443b 0 2px, #2b3a33 2px 4px);
-  box-shadow: 0 .12em .25em #1019144d;
-  visibility: hidden;
+  inset: 0 auto 0 0;
+  width: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: left center;
+}
+.eraser::before,
+.eraser::after {
+  content: '';
+  position: absolute;
+  width: 2.2em;
+  translate: -50% -50%;
+}
+.eraser::before {
+  top: 50%;
+  height: 1.04em;
+  border-radius: .28em;
+  background: repeating-linear-gradient(98deg, #ffffff10 0 1px, transparent 1px 3px),
+    linear-gradient(light-dark(#4d5550, #6c6b62), light-dark(#242e2b, #383b34));
+  box-shadow: 0 .11em .17em light-dark(#1c332b50, #0009);
+}
+.eraser::after {
+  top: calc(50% - .13em);
+  height: .66em;
+  border-radius: .27em .27em .19em .19em;
+  background:
+    repeating-linear-gradient(5deg, transparent 0 4px, light-dark(transparent, #663a1f22) 5px 6px),
+    linear-gradient(light-dark(#6c8b80, #ddb684), light-dark(#3a5b51, #a4774d));
+  box-shadow: inset 0 1px #ffffff4d, inset 0 -2px #1826223b;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .first-line { display: none; }
+  .draft-line { display: none; }
   .final-line { justify-self: center; }
 }
 
@@ -146,14 +177,14 @@ const { name, erasedFrom, erasedTo, finalFirst, finalSecond } = Astro.props;
   .handwriting[data-ready] .handwriting-name {
     animation: center-name .4s ease-in-out calc(var(--erase-start) + var(--erase-time)) both;
   }
-  .handwriting[data-ready] .first-line { animation: erase-line var(--erase-time) linear var(--erase-start) both; }
+  .handwriting[data-ready] .first-line { animation: erase-line var(--erase-time) ease-in-out var(--erase-start) both; }
   .handwriting[data-ready] .first-word { animation: write-line .64s steps(12) .12s both; }
   .handwriting[data-ready] .second-word { animation: write-line .52s steps(8) 1.02s both; }
   .handwriting[data-ready] .first-line path {
     stroke-dasharray: 1;
     animation: draw-arrow .26s ease-out .75s both;
   }
-  .handwriting[data-ready] .eraser { animation: wipe var(--erase-time) linear var(--erase-start); }
+  .handwriting[data-ready] .eraser { animation: wipe var(--erase-time) ease-in-out var(--erase-start); }
   .handwriting[data-ready] .final-first {
     animation: write-line .85s steps(19) calc(var(--erase-start) + var(--erase-time) + .1s) both;
   }
@@ -176,15 +207,20 @@ const { name, erasedFrom, erasedTo, finalFirst, finalSecond } = Astro.props;
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+/* Match the clip edge to the center of the felt during the two contact strokes. */
 @keyframes erase-line {
-  from { visibility: visible; clip-path: inset(-.24em -.4em -.24em -.12em); }
-  99% { visibility: visible; }
-  to { visibility: hidden; clip-path: inset(-.24em 0 -.24em 100%); }
+  0%, 20% { visibility: visible; clip-path: inset(-.24em -.4em -.24em -.12em); }
+  48% { clip-path: inset(-.24em -.4em -.24em 43%); }
+  59% { clip-path: inset(-.24em -.4em -.24em 51%); }
+  84% { visibility: visible; clip-path: inset(-.24em -.4em -.24em calc(100% + .4em)); }
+  100% { visibility: hidden; clip-path: inset(-.24em -.4em -.24em calc(100% + .4em)); }
 }
 @keyframes wipe {
-  0% { visibility: visible; left: 0; transform: translateX(-60%) rotate(-8deg); }
-  55% { transform: translateX(-57%) rotate(6deg); }
-  95% { visibility: visible; }
-  100% { visibility: hidden; left: 100%; transform: translateX(-70%) rotate(-7deg); }
+  0% { opacity: 0; transform: translate(-1.4em, .8em) rotate(-22deg) scale(1.08); }
+  20% { opacity: 1; transform: translate(-.12em, 0) rotate(-9deg) scale(1); }
+  48% { transform: translate(calc(var(--draft-width) * .43), -.10em) rotate(5deg) scale(1); }
+  59% { transform: translate(calc(var(--draft-width) * .51), .12em) rotate(-7deg) scale(1); }
+  84% { opacity: 1; transform: translate(calc(var(--draft-width) + .4em), -.04em) rotate(6deg) scale(1); }
+  100% { opacity: 0; transform: translate(calc(var(--draft-width) + .55em), .88em) rotate(19deg) scale(1.08); }
 }
 </style>
