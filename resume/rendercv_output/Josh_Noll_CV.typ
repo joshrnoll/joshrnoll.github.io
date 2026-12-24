@@ -97,7 +97,7 @@
 
 == Summary
 
-Infrastructure Engineer for Kubernetes, IaC, and secure AWS\/Azure\/GCP. Uses AI coding agents daily. Leads canaries, fleet upgrades, releases, and reliability fixes. CISSP, SecurityX, AZ-104, CCNA; MA in IT Management.
+Infrastructure Engineer: Kubernetes, IaC, secure AWS\/Azure\/GCP. Builds AI agent workflows into engineering and ops. Leads canaries, fleet upgrades, releases and reliability. CISSP, SecurityX, AZ-104, CCNA; MA, IT Management.
 
 == Skills
 
