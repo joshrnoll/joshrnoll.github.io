@@ -3,7 +3,7 @@
 Open `/admin/` and sign in with GitHub as `joshrnoll`. Choose **New revision**, enter the PR title and description, then tap the homepage text or use **Posts** to find an article or note. The toolbar also creates new articles and notes.
 
 - On the homepage, edit the browser title, tagline, handwritten name and final lines. Change scratch paper, ink, strike-through and link target using the controls under each scrap. **More → Site content** exposes the complete YAML documents for home, projects, scraps and homelab.
-- In a post, type `/` at the start of a paragraph or tap the six dots for block options. Hold the handle and drag to move a block. Select the code language in the active code block. Choose **Upload image** for a PNG, JPEG, WebP or GIF up to 5 MB. Keep the combined save request under 8 MiB including base64 encoding.
+- In a post, type `/` at the start of a paragraph or tap the six dots for block options. Hold the handle and drag to move a block. Select the code language in the active code block. Choose **Site images** to search by folder or filename and reuse an image with its own alt text. Choose **Upload image** for a PNG, JPEG, WebP or GIF up to 5 MB. Keep the combined save request under 8 MiB including base64 encoding.
 - **More → Post settings** edits metadata. A hidden post stays out of production after merge. Markdown mode preserves legacy HTML and tables. Check the GitHub diff before merging, particularly for older Markdown.
 - Local changes live in IndexedDB on this device. **Save** commits the changed files and images together and creates or updates a public draft PR. **More → Compare with main** switches the current page to its baseline. Review and merge in GitHub after the site build passes.
 

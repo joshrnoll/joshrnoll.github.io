@@ -1,3 +1,4 @@
+import { pickImage } from './cms-images';
 import { get, set, del, keys } from 'idb-keyval';
 import { parse } from 'yaml';
 import {
@@ -224,6 +225,8 @@ function paintCanvas() {
     );
   sourceOnly = risky;
   source = source || risky;
+  const head = demo ? '' : comparing ? main.head : (draft?.base.head ?? main.head);
+  body.pickImage = (insert) => pickImage(files(), head, insert);
   body.display(
     post,
     markdown,
@@ -238,7 +241,7 @@ function paintCanvas() {
       await set('image/' + file, data);
       owner.images[file] = 'cached';
     },
-    demo ? '' : comparing ? main.head : (draft?.base.head ?? main.head),
+    head,
   );
   controls();
   body.title = risky ? 'Markdown mode preserves embedded markup and tables' : '';

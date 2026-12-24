@@ -1,4 +1,8 @@
-import { get } from 'idb-keyval';
+import { loadImage } from './cms-images';
+import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import { common, createLowlight } from 'lowlight';
+import powershell from 'highlight.js/lib/languages/powershell';
+import dockerfile from 'highlight.js/lib/languages/dockerfile';
 import { bindDrag } from './block-drag';
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
@@ -6,7 +10,10 @@ import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import { Markdown } from '@tiptap/markdown';
 
+const lowlight = createLowlight({ ...common, powershell, dockerfile });
+
 export class NoteEditor extends HTMLElement {
+  pickImage?: (insert: (src: string, alt: string) => void) => void;
   private editor?: Editor;
   private language = this.querySelector<HTMLSelectElement>('.language')!;
   private upload = this.querySelector<HTMLInputElement>('input')!;
@@ -110,7 +117,11 @@ export class NoteEditor extends HTMLElement {
       this.editor = new Editor({
         element: this.querySelector<HTMLElement>('.writing')!,
         extensions: [
-          StarterKit.configure({ link: { openOnClick: false } }),
+          StarterKit.configure({ link: { openOnClick: false }, codeBlock: false }),
+          CodeBlockLowlight.configure({
+            // Leave unlabelled fences unchanged and skip language guessing while typing.
+            lowlight: { ...lowlight, highlightAuto: (text: string) => lowlight.highlight('plaintext', text) },
+          }),
           Image.extend({
             addNodeView:
               () =>
@@ -118,25 +129,7 @@ export class NoteEditor extends HTMLElement {
                 const dom = document.createElement('img');
                 dom.alt = node.attrs.alt ?? '';
                 const src = String(node.attrs.src);
-                if (src.startsWith('/uploads/')) {
-                  void get<string>('image/' + src.slice(1)).then((data) => {
-                    if (data) {
-                      const ext = src.split('.').pop();
-                      dom.src = 'data:image/' + (ext === 'jpg' ? 'jpeg' : ext) + ';base64,' + data;
-                    } else {
-                      dom.src = src;
-                      if (this.head)
-                        dom.onerror = () => {
-                          dom.onerror = null;
-                          dom.src =
-                            'https://raw.githubusercontent.com/joshrnoll/joshrnoll.github.io/' +
-                            this.head +
-                            '/astro/public' +
-                            src;
-                        };
-                    }
-                  });
-                } else dom.src = src;
+                void loadImage(dom, src, this.head);
                 return { dom };
               },
           }),
@@ -232,6 +225,12 @@ export class NoteEditor extends HTMLElement {
       'Numbered list': () => chain().toggleOrderedList().run(),
       Quote: () => chain().toggleBlockquote().run(),
       'Code block': () => chain().toggleCodeBlock().run(),
+      'Site images': () => {
+        const action = chain();
+        this.pickImage?.((src, alt) => {
+          if (this.editor === editor) action.setImage({ src, alt }).run();
+        });
+      },
       'Upload image': () => {
         this.upload.value = '';
         const action = chain();

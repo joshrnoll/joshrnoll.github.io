@@ -32,8 +32,8 @@ const post = {
   note-editor .insert, note-editor .commands {
     position: absolute;
     z-index: 5;
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: transparent;
+    border: 0;
     border-radius: .6rem;
     color: var(--fg);
   }
@@ -53,8 +53,15 @@ const post = {
     background: radial-gradient(circle, currentColor 1.5px, transparent 1.9px) 0 0 / 6px 6px;
   }
   note-editor .insert::after { content: ''; position: absolute; inset: -6px; }
-  note-editor .insert[aria-expanded=true] { background: var(--selected); border-color: var(--green); }
+  note-editor .insert:is(:hover, :focus-visible, [aria-expanded=true]) { color: var(--blue); }
+  note-editor pre :is(.hljs-keyword, .hljs-selector-tag, .hljs-tag) { color: #ff9492; }
+  note-editor pre :is(.hljs-string, .hljs-regexp, .hljs-addition) { color: #addcff; }
+  note-editor pre :is(.hljs-number, .hljs-literal, .hljs-attr, .hljs-built_in) { color: #91cbff; }
+  note-editor pre :is(.hljs-title, .hljs-type, .hljs-section) { color: #dbb7ff; }
+  note-editor pre :is(.hljs-comment, .hljs-quote) { color: #a0abb8; }
+  note-editor pre :is(.hljs-variable, .hljs-meta, .hljs-attribute) { color: #ffb77c; }
   note-editor .commands {
+    background: var(--surface); border: 1px solid var(--line);
     left: 0; width: min(18rem, 100%); padding: .35rem; box-shadow: 0 5px 25px #0002;
     overflow: auto; overscroll-behavior: contain;
   }
