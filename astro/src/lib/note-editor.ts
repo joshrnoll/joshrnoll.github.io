@@ -43,11 +43,11 @@ export class NoteEditor extends HTMLElement {
       this.language.add(new Option(lang, lang));
     }
     this.language.onchange = () => {
-      this.editor
-        ?.chain()
-        .focus()
-        .updateAttributes('codeBlock', { language: this.language.value || null })
-        .run();
+      // On iOS, focusing the editor immediately refreshes the picker from the document.
+      const editor = this.editor;
+      if (!editor?.isEditable) return;
+      editor.commands.updateAttributes('codeBlock', { language: this.language.value || null });
+      editor.commands.focus();
     };
     this.menu.onpointerdown = (event) => event.preventDefault();
     this.insert.onclick = () => {
