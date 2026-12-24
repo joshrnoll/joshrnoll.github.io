@@ -37,7 +37,7 @@ const destinations = new Map([...posts, ...featuredProjects].map(card => [card.i
   <link slot="head" rel="preload" href="/fonts/josh-noll-hand/josh-noll-hand.woff2" as="font" type="font/woff2" crossorigin />
   <div class="container wall">
     <header class="wall-intro">
-      <h1>{home.tagline}<span class="title-dot">.</span></h1>
+      <h1><span data-cms-tagline>{home.tagline}</span><span class="title-dot">.</span></h1>
       <HeroHandwriting {...home.hero} />
     </header>
 
@@ -49,6 +49,9 @@ const destinations = new Map([...posts, ...featuredProjects].map(card => [card.i
             <path pathLength="1" d="M3 13Q39 6 94 7t91 1M19 16Q91 8 158 12" />
           </svg>
         </p>
+        <template id="scrap-template">
+          <div class="scrap-slot"><BoardScrap scrap={{ text: '', paper: 'yellow' }} /></div>
+        </template>
         <div class="scrap-grid">
           {wallScraps.map((scrap, index) => {
             const target = scrap.target ? destinations.get(scrap.target) : undefined;
@@ -250,6 +253,11 @@ const destinations = new Map([...posts, ...featuredProjects].map(card => [card.i
   text-wrap: balance;
   font-weight: 800;
 }
+[data-cms-tagline][contenteditable]:empty::before {
+  content: attr(data-placeholder);
+  opacity: .5;
+}
+
 .title-dot, .shipped h2 span { color: var(--green); }
 .about {
   display: grid;

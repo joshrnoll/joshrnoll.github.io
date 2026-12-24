@@ -1,0 +1,67 @@
+---
+import BlogPostLayout from '../../../layouts/BlogPostLayout.astro';
+
+const post = {
+  collection: 'notes' as const,
+  data: { title: 'New note', date: new Date(0), draft: false, tags: [] },
+};
+---
+<BlogPostLayout post={post} headings={[]} noindex>
+  <note-editor>
+    <textarea aria-label="Markdown source" class="source" hidden></textarea>
+    <select class="language" aria-label="Code language" hidden></select>
+    <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+    <div class="writing"></div>
+    <button class="insert" aria-label="Block options" aria-controls="block-commands" aria-expanded="false" hidden></button>
+    <div id="block-commands" class="commands" hidden></div>
+  </note-editor>
+</BlogPostLayout>
+
+<script>
+  import '../../../lib/note-editor';
+</script>
+
+<style is:global>
+  note-editor { display: block; position: relative; padding-bottom: 14rem; }
+  note-editor[hidden], note-editor [hidden] { display: none; }
+  note-editor .tiptap { outline: none; min-height: 35vh; }
+  note-editor .is-empty::before, [data-cms-note-title][contenteditable=plaintext-only]:empty::before {
+    content: attr(data-placeholder); color: var(--comment); opacity: .65; pointer-events: none;
+  }
+  note-editor .is-empty::before { float: left; height: 0; }
+  note-editor .insert, note-editor .commands {
+    position: absolute;
+    z-index: 5;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    color: var(--fg);
+  }
+  note-editor button { cursor: pointer; font: inherit; color: inherit; }
+  .drop-line {position:fixed;z-index:99;height:3px;background:var(--blue);pointer-events:none}
+  note-editor .source {width:100%;min-height:65vh;field-sizing:content;color:var(--fg);background:var(--surface);font:1rem/1.6 var(--font-mono);padding:1rem;border:1px solid var(--line)}
+  note-editor .language {position:absolute;right:.4rem;z-index:3;padding:.35rem;border-radius:.4rem;font: .85rem var(--font-body);color:var(--fg);background:var(--surface)}
+  note-editor pre {padding-top:3.2rem !important}
+  note-editor img {max-width:100%;height:auto}
+  note-editor .insert { touch-action:none; user-select:none; -webkit-touch-callout:none; cursor:grab; left: -2.4rem; width: 2rem; height: 2rem; }
+  note-editor .insert::before {
+    content: '';
+    display: block;
+    width: 12px;
+    height: 18px;
+    margin: auto;
+    background: radial-gradient(circle, currentColor 1.5px, transparent 1.9px) 0 0 / 6px 6px;
+  }
+  note-editor .insert::after { content: ''; position: absolute; inset: -6px; }
+  note-editor .insert[aria-expanded=true] { background: var(--selected); border-color: var(--green); }
+  note-editor .commands {
+    left: 0; width: min(18rem, 100%); padding: .35rem; box-shadow: 0 5px 25px #0002;
+    overflow: auto; overscroll-behavior: contain;
+  }
+  note-editor .commands button { text-align: left; width: 100%; padding: .45rem .65rem; border: 0; background: transparent; border-radius: .35rem; }
+  note-editor .commands button:is(:hover, .selected) { background: var(--selected); }
+  @media (max-width: 850px) {
+    note-editor:has(.tiptap[contenteditable=true]) { margin-left: 1.7rem; }
+    note-editor .insert { left: -2.1rem; }
+  }
+</style>

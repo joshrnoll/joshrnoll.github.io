@@ -10,7 +10,7 @@ export async function getWriting(collection?: WritingCollection) {
     const slug = (entry.collection === 'blog' ? entry.data.slug : undefined) ?? entry.id.replace(/\.mdx?$/, '');
     return {
       ...entry.data,
-      // File name without extension: the name Decap uses for the post.
+      // File name without extension: used by related article links.
       name: entry.filePath?.split('/').pop()?.replace(/\.mdx?$/, '') ?? entry.id,
       collection: entry.collection,
       href: entry.collection === 'notes' ? `/notes/${slug}/` : `/${slug}/`,

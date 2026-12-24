@@ -13,12 +13,14 @@ interface Props {
   title: string;
   description?: string;
   ogType?: string;
+  noindex?: boolean;
 }
 
 const {
   title,
   description = 'A blog by Josh Noll: Software, Homelabbing and life.',
   ogType = 'website',
+  noindex = false,
 } = Astro.props;
 const pageTitle = title === 'Home' ? 'Josh Noll' : `${title} — Josh Noll`;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
@@ -44,6 +46,7 @@ const ogImageUrl = new URL(await ogImageFor(Astro.url.pathname), Astro.site).hre
       // The board uses its default ink when storage is unavailable.
     }
   </script>
+  {noindex && <meta name="robots" content="noindex" />}
   <meta name="description" content={description} />
   <title>{pageTitle}</title>
   <!-- Open Graph -->

@@ -6,4 +6,4 @@ Build the complete site with `bash scripts/build-site.sh`. Set `SKIP_RESUME_BUIL
 
 GitHub Pages deploys from `main` using `.github/workflows/pages.yml`.
 
-Write posts in the browser at `/admin/` with Decap CMS. See `docs/cms-setup.md`.
+Write posts in the browser at `/admin/` with the revision editor. See `docs/cms-setup.md`.
