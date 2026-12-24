@@ -97,7 +97,7 @@
 
 == Summary
 
-Infrastructure Engineer specializing in Kubernetes platforms, infrastructure as code, and secure cloud operations across AWS, Azure, and GCP. Builds versioned, canary-safe fleet configuration, unblocks cluster upgrades at scale, and leads production releases and reliability fixes. CISSP, SecurityX, AZ-104, and CCNA certified; MA in IT Management.
+Infrastructure Engineer for Kubernetes, IaC, and secure AWS\/Azure\/GCP. Builds versioned canary configs, unblocks upgrades at scale, and leads releases and reliability fixes. CISSP, SecurityX, AZ-104, CCNA; MA in IT Management.
 
 == Skills
 
@@ -127,9 +127,7 @@ Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temp
 
     - Assessed a 23-instance infrastructure fleet, distinguished refresh drift from material backlog, and produced a risk-based maintenance and migration plan.
 
-    - Made drift detection self-healing after deployments and fixed operator-console bottlenecks, reducing API payloads by 97.6\% and 91\%.
-
-    - Built an AI engineering orchestrator with automated issue workers, CI\/PR monitoring, re-review, and production validation.
+    - Made post-deploy drift detection self-healing and cut operator-console API payloads by 97.6\% and 91\%.
 
   ],
 )
@@ -144,12 +142,6 @@ Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temp
   main-column-second-row: [
     - Architected enterprise search with Azure Web App Service, Azure AI Search, Azure Data Factory, and Gen2 Data Lake; indexed 22TB of raw data into 2TB, cutting retrieval from 20+ minutes to under 10 seconds.
 
-    - Identified a chronic gap in user account management and built a custom PowerShell module from scratch, increasing service desk ticket closure speed by 100\%.
-
-    - Authored an enterprise cybersecurity policy aligning technical controls with business priorities; secured C-suite buy-in and reduced violations by 75\%+.
-
-    - Designed and presented a tactical network\/systems architecture to 5+ C-suite stakeholders, enabling buy-in for a training event supporting 50+ end users.
-
     - Deployed resilient Active Directory domain architecture across 8 geographically dispersed sites, maintaining service continuity for 150+ users in austere tactical environments.
 
   ],
@@ -163,8 +155,6 @@ Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temp
   [
   ],
   main-column-second-row: [
-    - Coordinated senior leaders and technical teams supporting the U.S. Army Arctic Strategy.
-
   ],
 )
 
@@ -176,8 +166,6 @@ Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temp
   [
   ],
   main-column-second-row: [
-    - Led a 22-person Cavalry platoon; ranked \#1 in the squadron and accountable for \$1M+ in equipment.
-
   ],
 )
 
@@ -211,57 +199,9 @@ Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temp
 
 == Projects
 
-  #regular-entry(
-  [
-    #strong[#link("https://arrowheadresearch.org/black-relay")[Black Relay 2026: Safehouse Systems]]
+#strong[#link("https://github.com/joshrnoll/homelab-as-code")[Homelab as Code]:] Talos Kubernetes GitOps with FluxCD, Tailscale, SOPS, and age.
 
-  ],
-  [
-  ],
-  main-column-second-row: [
-    #summary[Designed and deployed the public program site for a four-month field-engineering initiative building a portable, survivable safehouse operating stack for temporary sites.]
-
-  ],
-)
-
-  #regular-entry(
-  [
-    #strong[#link("https://github.com/joshrnoll/homelab-as-code")[Homelab as Code]]
-
-  ],
-  [
-  ],
-  main-column-second-row: [
-    #summary[GitOps\/IaC platform deploying homelab services to Kubernetes on Talos Linux; uses FluxCD, Tailscale, SOPS, and age for secure multi-user operations and secret management.]
-
-  ],
-)
-
-  #regular-entry(
-  [
-    #strong[#link("https://github.com/joshrnoll/ansible-collection-homelab")[Homelab Ansible Collection]]
-
-  ],
-  [
-  ],
-  main-column-second-row: [
-    #summary[Published Ansible Galaxy roles that automate Linux server hardening, Docker installation, containerized service deployment, Tailscale networking, Traefik reverse proxying, and Cloudflare DNS records.]
-
-  ],
-)
-
-  #regular-entry(
-  [
-    #strong[#link("https://github.com/joshrnoll/ansible-playbook-traefik-tailscale")[Traefik Install Playbook]]
-
-  ],
-  [
-  ],
-  main-column-second-row: [
-    #summary[Ansible playbook that automates Traefik deployment with Tailscale and Traefik Kop across multiple hosts.]
-
-  ],
-)
+#strong[#link("https://github.com/joshrnoll/ansible-collection-homelab")[Homelab Ansible Collection]:] Galaxy roles for Linux hardening, Docker, and service networking.
 
 == Education
 
