@@ -43,14 +43,13 @@ const { tags } = Astro.props;
     });
     panel.addEventListener('close', () => trigger.focus());
 
-    const pills = panel.querySelectorAll<HTMLButtonElement>('.tag-pill');
-    const cards = document.querySelectorAll<HTMLElement>('#post-list .blog-card');
+    const pills = () => panel.querySelectorAll<HTMLButtonElement>('.tag-pill');
 
     const applyFilter = () => {
-      const activeTags = Array.from(pills)
+      const activeTags = Array.from(pills())
         .filter(pill => pill.getAttribute('aria-pressed') === 'true')
         .map(pill => pill.dataset.tag);
-      cards.forEach(card => {
+      document.querySelectorAll<HTMLElement>('#post-list .blog-card').forEach(card => {
         const tags = card.dataset.tags?.split(',') ?? [];
         card.hidden = activeTags.length > 0 && !tags.some(tag => activeTags.includes(tag));
       });
@@ -61,17 +60,18 @@ const { tags } = Astro.props;
       trigger.setAttribute('aria-label', selected ? `Filter by tag, ${selected} selected` : 'Filter by tag');
     };
 
-    pills.forEach(pill => {
-      pill.addEventListener('click', () => {
-        pill.setAttribute('aria-pressed', String(pill.getAttribute('aria-pressed') !== 'true'));
-        applyFilter();
-      });
+    panel.addEventListener('click', event => {
+      const pill = (event.target as Element).closest('.tag-pill');
+      if (!pill) return;
+      pill.setAttribute('aria-pressed', String(pill.getAttribute('aria-pressed') !== 'true'));
+      applyFilter();
     });
+    panel.addEventListener('posts-updated', applyFilter);
 
     clearButton.addEventListener('click', () => {
-      pills.forEach(pill => pill.setAttribute('aria-pressed', 'false'));
+      pills().forEach(pill => pill.setAttribute('aria-pressed', 'false'));
       applyFilter();
-      pills[0]?.focus();
+      pills()[0]?.focus();
     });
   });
 </script>

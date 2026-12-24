@@ -20,6 +20,9 @@ const posts = await getWriting();
     <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear</p>
     <TagFilter tags={getAllTags(posts)} />
 
+    <template id="post-card-template">
+      <BlogCard title="" description=" " href="/" collection="blog" date={new Date(0)} tags={['']} />
+    </template>
     <div class="post-list" id="post-list">
       {posts.map(post => <BlogCard {...post} />)}
     </div>

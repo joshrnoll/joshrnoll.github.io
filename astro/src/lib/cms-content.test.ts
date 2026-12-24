@@ -35,3 +35,20 @@ it('rejects invalid scratch styles before a save', () => {
   scraps.wall[0].paper = 'unknown';
   expect(() => validateSite('site/scraps.yaml', scraps)).toThrow(/wall.0.paper/);
 });
+
+it('indexes new and edited revision posts without changing the main archive', () => {
+  const main = { 'blog/original.md': '---\ntitle: Original\ndate: 2025-01-01\n---\n' };
+  const revision = postIndex({
+    ...main,
+    'blog/original.md': main['blog/original.md'].replace('Original', 'Edited'),
+    'notes/new.md': '---\ntitle: New note\ndate: 2026-01-01\ntags: [Astro]\n---\n',
+    'blog/new.md': '---\ntitle: New article\ndate: 2026-02-01\ndescription: Latest\n---\n',
+    'notes/hidden.md': '---\ntitle: Hidden\ndate: 2026-03-01\ndraft: true\n---\n',
+  });
+  expect(revision.filter(post => !post.hidden)).toMatchObject([
+    { title: 'New article', href: '/new/', description: 'Latest', kind: 'article' },
+    { title: 'New note', href: '/notes/new/', tags: ['Astro'], kind: 'note' },
+    { title: 'Edited', href: '/original/' },
+  ]);
+  expect(postIndex(main).map(post => post.title)).toEqual(['Original']);
+});

@@ -65,11 +65,18 @@ export function postIndex(files: Files) {
     .map((path) => {
       const article = path.startsWith('blog/');
       const { meta } = readPost(files[path]);
-      const slug = meta.get('slug') ?? path.split('/')[1].slice(0, -3);
+      const slug = (article && meta.get('slug')) || path.split('/')[1].slice(0, -3);
+      const title = String(meta.get('title') || 'Untitled');
+      const tags: string[] = meta.toJS().tags ?? [];
       return {
         path,
         href: (article ? '/' : '/notes/') + slug + '/',
-        label: (article ? 'Article' : 'Note') + ' · ' + (meta.get('title') || 'Untitled'),
+        label: (article ? 'Article' : 'Note') + ' · ' + title,
+        title,
+        kind: article ? 'article' : 'note',
+        description: String(meta.get('description') ?? ''),
+        tags,
+        hidden: meta.get('draft') === true,
         date: Date.parse(String(meta.get('date'))),
       };
     })

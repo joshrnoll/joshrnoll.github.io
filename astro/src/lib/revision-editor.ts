@@ -1,3 +1,4 @@
+import { renderWriting } from './cms-writing';
 import { pickImage } from './cms-images';
 import { get, set, del, keys } from 'idb-keyval';
 import { parse } from 'yaml';
@@ -175,6 +176,10 @@ function paintCanvas() {
   const doc = site.contentDocument;
   if (!doc || !main || !session) return;
   const content = files();
+  if (doc.location.pathname === '/' || doc.location.pathname === '/posts/') {
+    index = postIndex(content);
+    renderWriting(doc, index);
+  }
   if (doc.location.pathname === '/') {
     editHome(doc, content, editable(), change);
     return;
@@ -250,6 +255,13 @@ function paintCanvas() {
 function watchCanvas() {
   const doc = site.contentDocument;
   if (!doc) return;
+  const toolbar = document.querySelector<HTMLElement>('.toolbar')!;
+  const syncToolbar = () => {
+    if (site.contentDocument === doc) toolbar.hidden = !!doc.querySelector('#tag-panel[open]');
+  };
+  syncToolbar();
+  doc.addEventListener('toggle', syncToolbar, true);
+  doc.addEventListener('astro:page-load', syncToolbar);
   doc.addEventListener('astro:page-load', paintCanvas);
   doc.addEventListener(
     'click',
@@ -274,6 +286,12 @@ function watchCanvas() {
         event.preventDefault();
         event.stopPropagation();
         openPost(post.path);
+      } else if (link.pathname === '/posts/' && !link.hash && !link.search) {
+        // Load the archive in its own document, just like the writing canvas.
+        event.preventDefault();
+        event.stopPropagation();
+        path = '';
+        navigate('/posts/');
       } else if (link.pathname !== noteCanvas) {
         path = '';
         controls();
