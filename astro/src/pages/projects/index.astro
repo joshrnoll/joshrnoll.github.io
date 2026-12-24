@@ -13,14 +13,17 @@ const articlesFor = (names: string[] = []) => names.flatMap(name => posts.get(na
   <div class="container projects">
     <h1 class="page-title">Projects</h1>
     <ul class="project-list">
-      {projects.map((project, index) => (
+      {projects.map(project => (
         <li class="project-card" id={project.id}>
           <div class="project-photo">
             {project.image
               ? <img src={project.image} alt={project.imageAlt ?? `${project.title} screenshot`} loading="lazy" decoding="async" />
               : (
-                <span class="taped-photo taped-photo-alone project-photo-blank" style={`--photo-tilt: ${index % 2 ? '' : '-'}0.9deg`}>
-                  <span class="taped-print" aria-hidden="true"><span>{project.title}</span></span>
+                <span class="sticky-note-area" aria-hidden="true">
+                  <span class="sticky-note">
+                    <span class="sticky-note-paper">{project.title}</span>
+                    <span class="sticky-note-pin"></span>
+                  </span>
                 </span>
               )}
           </div>
@@ -82,6 +85,91 @@ const articlesFor = (names: string[] = []) => names.flatMap(name => posts.get(na
 
 .project-card h2 { font-size: 1.35rem; line-height: 1.2; letter-spacing: -0.035em; }
 .project-card p { color: var(--comment); font-size: 0.92rem; }
+
+.sticky-note-area {
+  /* Match the 16:9 image and the gutters of its taped print. */
+  --print-gutter: clamp(.35rem, 1vw, .7rem);
+  box-sizing: content-box;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  padding: var(--print-gutter) var(--print-gutter) calc(var(--print-gutter) * 1.5);
+  container-type: inline-size;
+}
+
+.sticky-note {
+  position: relative;
+  isolation: isolate;
+  width: 51%;
+  aspect-ratio: 1;
+  transform: rotate(-4deg);
+}
+
+.sticky-note::before,
+.sticky-note::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  width: 47%;
+  height: 14%;
+  border-radius: 50%;
+  background: light-dark(#3b260e66, #000a);
+  filter: blur(.32rem);
+}
+
+.sticky-note::before { left: 1%; transform: rotate(-9deg); }
+.sticky-note::after { right: 1%; bottom: -1%; transform: rotate(11deg); }
+
+.sticky-note-paper {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 15% 8% 8%;
+  border-radius: 0 0 17% 10% / 0 0 6% 4%;
+  background:
+    radial-gradient(ellipse at 100% 100%, #fff9a5 2%, #ffe567 13%, transparent 35%),
+    radial-gradient(ellipse at 0 100%, #fff192 1%, transparent 26%),
+    linear-gradient(174deg, #ebc444, #ffe46a 23%, #ffdf58 75%, #efca47);
+  box-shadow: inset 0 1px #fff6b9, 0 1px .2rem #31260e30;
+  color: #342d20;
+  font: 700 clamp(1rem, 5.4cqi, 1.9rem)/1.14 var(--font-marker);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.sticky-note-pin {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  width: clamp(1.1rem, 6cqi, 1.85rem);
+  aspect-ratio: 1.06;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f77356, #b52a1f 64%, #761d17);
+  box-shadow: .34rem .44rem .27rem #4a260f80, .1rem .15rem .11rem #4a260fa6;
+  transform: translateX(-50%) rotate(-29deg) scaleY(.78);
+}
+
+.sticky-note-pin::before,
+.sticky-note-pin::after {
+  content: '';
+  position: absolute;
+}
+
+.sticky-note-pin::before {
+  inset: -32% 17% 34%;
+  border-radius: 28%;
+  background: linear-gradient(100deg, #ef7857, #b92e23 67%, #831f19);
+}
+
+.sticky-note-pin::after {
+  inset: -53% 8% 52%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 33% 25%, #ffccb0, #f37454 34%, #cf3e2d 69%, #92261f);
+  box-shadow: 0 1px 1px #731b18b0;
+}
 
 .project-stack, .project-links {
   display: flex;
