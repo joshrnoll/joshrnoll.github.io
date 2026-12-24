@@ -1,20 +1,18 @@
 import { renderWriting } from './cms-writing';
 import { pickImage } from './cms-images';
 import { get, set, del, keys } from 'idb-keyval';
-import { parse } from 'yaml';
+import { editSite } from './cms-site';
 import {
   newPost,
   postIndex,
   readPost,
   slugify,
   validate,
-  validateSite,
   type Draft,
   type Files,
   type Revision,
   type Snapshot,
 } from './cms-content';
-import { editHome } from './cms-home';
 import type { NoteEditor } from './note-editor';
 
 const element = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -34,7 +32,7 @@ let popup: Window | null = null;
 let main: Snapshot;
 let draft: Draft | undefined;
 let revisions: Revision[] = [];
-let comparing = false;
+
 let busy = false;
 let path = '';
 let autoSlug = false;
@@ -42,14 +40,30 @@ let source = false;
 let sourceOnly = false;
 const local = new Map<string, string>();
 let index: ReturnType<typeof postIndex> = [];
-const editable = () => !!session && !!draft && !comparing && !busy;
-const files = () => (draft && !comparing ? { ...draft.base.files, ...draft.changes } : main.files);
+const editable = () => !!session && !!draft && !busy;
+const files = () => (draft ? { ...draft.base.files, ...draft.changes } : main.files);
 const message = (text: string) => {
   element('status').textContent = text;
 };
 
+const collapse = element('collapse');
+function setCollapsed(collapsed: boolean) {
+  more.open = false;
+  element('revision-tools').hidden = collapsed;
+  collapse.setAttribute('aria-expanded', String(!collapsed));
+  collapse.setAttribute('aria-label', collapsed ? 'Expand editor' : 'Collapse editor');
+  collapse.textContent = collapsed ? '✎' : '⌄';
+}
+collapse.onclick = () => {
+  const collapsed = collapse.getAttribute('aria-expanded') === 'true';
+  setCollapsed(collapsed);
+  sessionStorage.setItem(prefix + 'collapsed', String(collapsed));
+};
+setCollapsed(!!session && sessionStorage.getItem(prefix + 'collapsed') === 'true');
+
 function setSession(value: string) {
   session = value;
+  if (!value) setCollapsed(false);
   sessionStorage.setItem(sessionKey, value);
 }
 
@@ -133,12 +147,8 @@ function controls() {
   element('picker-label').hidden = more.hidden = !session;
   element('new-revision').hidden = !session || !!draft;
   element('library').hidden = !session || !main;
-  for (const key of ['new-note', 'new-article', 'save', 'settings', 'discard'])
-    element(key).hidden = !editable();
+  for (const key of ['new-note', 'new-article', 'save', 'discard']) element(key).hidden = !editable();
   element<HTMLButtonElement>('save').disabled = !draft || busy || !Object.keys(draft.changes).length;
-  element('compare').hidden = !draft;
-  element('compare').textContent = comparing ? 'Back to revision' : 'Compare with main';
-  element('compare').setAttribute('aria-pressed', String(comparing));
   element('metadata').hidden = element('source').hidden = !path || !editable() || !files()[path];
   if (sourceOnly) element('source').hidden = true;
   element('source').textContent = source ? 'Visual editor' : 'Edit Markdown';
@@ -176,12 +186,12 @@ function paintCanvas() {
   const doc = site.contentDocument;
   if (!doc || !main || !session) return;
   const content = files();
+  if (doc.location.pathname !== noteCanvas) index = postIndex(content);
   if (doc.location.pathname === '/' || doc.location.pathname === '/posts/') {
-    index = postIndex(content);
     renderWriting(doc, index);
   }
-  if (doc.location.pathname === '/') {
-    editHome(doc, content, editable(), change);
+  if (['/', '/projects/', '/homelab/', '/scrapyard/'].includes(doc.location.pathname)) {
+    editSite(doc, content, editable(), change, demo ? '' : (draft?.base.head ?? main.head), index);
     return;
   }
   const body = doc.querySelector<NoteEditor>('note-editor');
@@ -230,7 +240,7 @@ function paintCanvas() {
     );
   sourceOnly = risky;
   source = source || risky;
-  const head = demo ? '' : comparing ? main.head : (draft?.base.head ?? main.head);
+  const head = demo ? '' : (draft?.base.head ?? main.head);
   body.pickImage = (insert) => pickImage(files(), head, insert);
   body.display(
     post,
@@ -268,13 +278,14 @@ function watchCanvas() {
     (event) => {
       more.open = false;
       const link = (event.target as Element).closest('a');
-      if (!link || !session || !main || link.origin !== location.origin) return;
+      if (!link || !session || !main) return;
       if (link.isContentEditable || (event.target as HTMLElement).isContentEditable) {
         event.preventDefault();
         event.stopPropagation();
         return;
       }
       if (
+        link.origin !== location.origin ||
         event.ctrlKey ||
         event.metaKey ||
         link.target === '_blank' ||
@@ -286,12 +297,12 @@ function watchCanvas() {
         event.preventDefault();
         event.stopPropagation();
         openPost(post.path);
-      } else if (link.pathname === '/posts/' && !link.hash && !link.search) {
-        // Load the archive in its own document, just like the writing canvas.
+      } else if (['/', '/posts/', '/projects/', '/homelab/', '/scrapyard/'].includes(link.pathname)) {
+        // Load each editable page in its own document, just like the writing canvas.
         event.preventDefault();
         event.stopPropagation();
         path = '';
-        navigate('/posts/');
+        navigate(link.pathname + link.search + link.hash);
       } else if (link.pathname !== noteCanvas) {
         path = '';
         controls();
@@ -324,7 +335,6 @@ async function select(id: string) {
       operation: crypto.randomUUID(),
     };
   }
-  comparing = false;
   source = autoSlug = false;
   index = postIndex(files());
   message(draft ? 'Tap text to edit or open Posts.' : 'Main · Read only');
@@ -393,10 +403,6 @@ picker.onchange = () => {
   const id = picker.value;
   void run(() => select(id));
 };
-element('home').onclick = () => {
-  path = '';
-  navigate('/');
-};
 element('new-revision').onclick = () => revisionDialog.showModal();
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((button) => {
   button.onclick = () => element<HTMLDialogElement>(button.dataset.close!).close();
@@ -410,7 +416,6 @@ form.onsubmit = (event) => {
   revisionDialog.close();
   void run(async () => {
     main = await api<Snapshot>('main');
-    comparing = false;
     draft = {
       id: crypto.randomUUID(),
       title,
@@ -425,13 +430,6 @@ form.onsubmit = (event) => {
     message('Tap the homepage to edit or open Posts.');
   });
 };
-element('compare').onclick = () =>
-  void run(async () => {
-    if (!comparing) main = await api<Snapshot>('main');
-    comparing = !comparing;
-    source = false;
-    message(comparing ? 'Comparing with Main' : 'Viewing revision');
-  });
 for (const kind of ['note', 'article']) {
   element('new-' + kind).onclick = () => {
     const file =
@@ -527,29 +525,6 @@ element('metadata').onclick = () => {
   toc.checked = !!meta.get('toc');
   toc.parentElement!.hidden = !article;
 };
-element('settings').onclick = () => {
-  const file = document.createElement('select');
-  const content = files();
-  showPanel('Site content', () => {
-    const value = parse(editor.value);
-    validateSite(file.value, value);
-    change(file.value, editor.value);
-  });
-  file.setAttribute('aria-label', 'Site document');
-  for (const name of ['home', 'scraps', 'projects', 'homelab'])
-    file.add(new Option(name, 'site/' + name + '.yaml'));
-  fields.append(file);
-  const editor = field('YAML', content[file.value], 17);
-  let selected = file.value;
-  file.onchange = () => {
-    if (editor.value !== content[selected] && !confirm('Discard edits to this document?')) {
-      file.value = selected;
-      return;
-    }
-    selected = file.value;
-    editor.value = content[selected];
-  };
-};
 element('source').onclick = () => {
   source = !source;
   more.open = false;
@@ -576,7 +551,7 @@ element('discard').onclick = () => {
 };
 element('save').onclick = () =>
   void run(async () => {
-    if (!draft || comparing) return;
+    if (!draft) return;
     const item = draft;
     const previous = storageId(item);
     const content = files();

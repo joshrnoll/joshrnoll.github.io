@@ -12,6 +12,14 @@ const articlesFor = (names: string[] = []) => names.flatMap(name => posts.get(na
 <BaseLayout title="Projects">
   <div class="container projects">
     <h1 class="page-title">Projects</h1>
+    <template id="project-template">
+      <li class="project-card">
+        <div class="project-photo"></div>
+        <h2></h2><p></p>
+        <ul class="project-stack" aria-label="Technologies"><li></li></ul>
+        <div class="project-links"><a></a></div>
+      </li>
+    </template>
     <ul class="project-list">
       {projects.map((project, index) => (
         <li class="project-card" id={project.id}>

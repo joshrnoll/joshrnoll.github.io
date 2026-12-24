@@ -52,3 +52,9 @@ it('indexes new and edited revision posts without changing the main archive', ()
   ]);
   expect(postIndex(main).map(post => post.title)).toEqual(['Original']);
 });
+
+it('prevents duplicate project anchors from making featured links ambiguous', () => {
+  const projects = parse(files['site/projects.yaml']);
+  projects.projects[1].id = projects.projects[0].id;
+  expect(() => validateSite('site/projects.yaml', projects)).toThrow(/Duplicate project anchor/);
+});

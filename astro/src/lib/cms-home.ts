@@ -1,101 +1,87 @@
-import { parseDocument } from 'yaml';
-import type { Files } from './cms-content';
+import type { InlineTools } from './cms-inline';
 
 type Scrap = { text: string; paper: string; ink?: string; target?: string; crossedOut?: boolean };
 
-export function editHome(
-  doc: Document,
-  files: Files,
-  editable: boolean,
-  change: (path: string, text: string) => void,
-) {
-  const grid = doc.querySelector<HTMLElement>('.scrap-grid');
-  if (!grid) return;
-  const home = parseDocument(files['site/home.yaml']);
-  const scraps = parseDocument(files['site/scraps.yaml']);
-  const wall: Scrap[] = scraps.toJS().wall ?? [];
+export function editHome(ctx: InlineTools) {
+  const { doc, editable, documentFor, bind, button, tools, input, markdown } = ctx;
+  const yard = doc.location.pathname === '/scrapyard/';
+  const grid = doc.querySelector<HTMLElement>(yard ? '.yard-scraps' : '.scrap-grid')!;
+  const { data: scraps, save } = documentFor('scraps');
+  const key = yard ? 'yard' : 'wall';
+  const wall: Scrap[] = scraps.toJS()[key] ?? [];
   const saveWall = () => {
-    scraps.set('wall', wall);
-    change('site/scraps.yaml', scraps.toString({ lineWidth: 0 }));
+    scraps.set(key, wall);
+    save();
   };
-  const bind = (
-    node: HTMLElement,
-    value: string,
-    label: string,
-    update: (next: string) => void,
-    multiline = false,
-  ) => {
-    node.textContent = value;
-    node.contentEditable = editable ? 'plaintext-only' : 'false';
-    node.setAttribute('aria-label', label);
-    node.style.whiteSpace = 'pre-wrap';
-    node.style.cursor = editable ? 'text' : '';
-    node.onbeforeinput = (event) => {
-      if (!multiline && event.inputType.startsWith('insert') && /Paragraph|LineBreak/.test(event.inputType)) {
-        event.preventDefault();
-        node.blur();
-      }
-    };
-    node.oninput = () => update(node.innerText);
+  const { data, save: commit } = yard ? { data: scraps, save } : documentFor('home');
+  const get = (key: string) => String(data.getIn(key.split('.')) ?? '');
+  const set = (key: string) => (value: string) => {
+    data.setIn(key.split('.'), value);
+    commit();
   };
-  const button = (text: string, action: () => void) => {
-    const control = doc.createElement('button');
-    control.textContent = text;
-    control.onclick = action;
-    return control;
+  const field = (selector: string, key: string, label: string) => {
+    const node = doc.querySelector<HTMLElement>(selector)!;
+    bind(node, get(key), label, set(key));
   };
-  if (!doc.querySelector('#cms-style')) {
-    const style = doc.createElement('style');
-    style.id = 'cms-style';
-    style.textContent = `
-      [contenteditable=plaintext-only]:hover {outline:1px dashed var(--blue);outline-offset:4px}
-      [contenteditable=plaintext-only]:empty:before {content:attr(aria-label);opacity:.6}
-      .wall .rough-side { display:block; }
-      .wall .scrap-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
-      .wall .thread-arrows {display:none}
-      .cms-tools {display:flex;gap:.25rem;flex-wrap:wrap;position:relative;z-index:3;margin:.6rem 0}
-      .cms-tools :is(button,select,input) {background:var(--surface);color:var(--fg);font:500 .83rem var(--font-body);border-radius:.45rem;border:1px solid var(--line);padding:.45rem;max-width:100%;cursor:pointer}
-      .cms-tools input {width:100%;font-size:1rem}
-      .scrap-text[contenteditable] {display:block;min-width:2em;min-height:2em}
-    `;
-    doc.head.append(style);
-  }
-  doc.querySelectorAll('.cms-tools').forEach((node) => node.remove());
-  doc.title = String(home.get('pageTitle'));
-  const title = doc.createElement('div');
-  title.className = 'cms-tools';
-  const tagline = doc.querySelector<HTMLElement>('[data-cms-tagline]')!;
-  if (editable) {
-    const input = doc.createElement('input');
-    input.setAttribute('aria-label', 'Browser title');
-    input.value = String(home.get('pageTitle'));
-    input.oninput = () => {
-      home.set('pageTitle', input.value);
-      doc.title = input.value;
-      change('site/home.yaml', home.toString({ lineWidth: 0 }));
-    };
-    title.append('Browser title', input);
-    tagline.closest('header')!.before(title);
-  }
-  if (editable) {
+  if (yard) {
+    field('.yard-header h1 b', 'page.title', 'Scrapyard title');
+    field('.yard-header p', 'page.subtitle', 'Subtitle');
+    field('.draft-note', 'page.draftNote', 'Add a marker note');
+    doc.querySelector<HTMLElement>('.draft-note')!.hidden = !editable && !get('page.draftNote');
+    input(
+      tools(doc.querySelector('.yard-header')!),
+      'Page description',
+      get('page.description'),
+      set('page.description'),
+    );
+  } else {
+    doc.title = get('pageTitle');
+    const header = doc.querySelector('.wall-intro')!;
+    const row = tools(header);
+    if (editable) header.before(row);
+    input(row, 'Browser title', get('pageTitle'), (value) => {
+      doc.title = value;
+      set('pageTitle')(value);
+    });
     doc.querySelector('.writing-area')?.removeAttribute('aria-hidden');
     doc.querySelector('.rough-heading')?.removeAttribute('aria-hidden');
-  }
-  const fields = [
-    ['[data-cms-tagline]', 'tagline'],
-    ['.handwriting-name', 'hero.name'],
-    ['.final-first', 'hero.finalFirst'],
-    ['.final-second', 'hero.finalSecond'],
-    ['.about h2', 'about.heading'],
-    ['.about .resume-link', 'about.resumeLink'],
-  ];
-  for (const [selector, key] of fields) {
-    const node = doc.querySelector<HTMLElement>(selector);
-    if (!node) continue;
-    const parts = key.split('.');
-    bind(node, String(home.getIn(parts)), key, (value) => {
-      home.setIn(parts, value);
-      change('site/home.yaml', home.toString({ lineWidth: 0 }));
+    field('[data-cms-tagline]', 'tagline', 'Tagline');
+    field('.handwriting-name', 'hero.name', 'Name');
+    field('.first-word', 'hero.erasedFrom', 'First erased phrase');
+    field('.second-word', 'hero.erasedTo', 'Second erased phrase');
+    field('.final-first', 'hero.finalFirst', 'First line');
+    field('.final-second', 'hero.finalSecond', 'Second line');
+    field('.rough-heading span', 'wall.scratchHeading', 'Scratch heading');
+    field('[data-cms-shipped]', 'wall.shippedHeading', 'Shipped heading');
+    field('#writing-title', 'wall.postsHeading', 'Posts heading');
+    field('#projects-title', 'wall.projectsHeading', 'Projects heading');
+    for (const name of ['posts', 'projects']) {
+      const link = doc.querySelector<HTMLAnchorElement>('.group-heading a[href="/' + name + '/"]')!;
+      const key = 'wall.' + name + 'Link';
+      link.textContent = get(key);
+      link.contentEditable = 'false';
+      link.parentElement!.querySelector('.cms-edit-label')?.remove();
+      if (editable) {
+        const edit = button('✎', () => {
+          bind(link, get(key), name + ' link label', set(key));
+          link.focus();
+          link.onblur = () => {
+            link.contentEditable = 'false';
+          };
+        });
+        edit.className = 'cms-edit-label';
+        edit.setAttribute('aria-label', 'Edit ' + name + ' link label');
+        link.after(edit);
+      }
+    }
+    field('.about h2', 'about.heading', 'About heading');
+    field('.resume-link span', 'about.resumeLink', 'Resume link');
+    markdown(doc.querySelector('[data-cms-about]')!, get('about.body'), 'About text', set('about.body'));
+    const image = doc.querySelector<HTMLImageElement>('.about-photo img')!;
+    image.alt = get('about.photoAlt');
+    input(tools(doc.querySelector('.about-text')!), 'Portrait alt text', image.alt, (value) => {
+      image.alt = value;
+      set('about.photoAlt')(value);
     });
   }
   const template = doc.querySelector<HTMLTemplateElement>('#scrap-template')!;
@@ -148,15 +134,16 @@ export function editHome(
         (value) => (item.paper = value),
       );
       choose('Ink', ['black', 'blue', 'red', 'green'], item.ink ?? 'black', (value) => (item.ink = value));
-      choose(
-        'Arrow',
-        ['', ...Array.from(doc.querySelectorAll('.shipped-card'), (node) => node.id)],
-        item.target ?? '',
-        (value) => {
-          if (value) item.target = value;
-          else delete item.target;
-        },
-      );
+      if (!yard)
+        choose(
+          'Arrow',
+          ['', ...Array.from(doc.querySelectorAll('.shipped-card'), (node) => node.id)],
+          item.target ?? '',
+          (value) => {
+            if (value) item.target = value;
+            else delete item.target;
+          },
+        );
       const move = (to: number) => {
         if (to < 0 || to >= wall.length) return;
         wall.splice(i, 1);

@@ -92,6 +92,17 @@ export function validateSite(path: string, value: unknown) {
   ] as const;
   const schema = schemas.find(([file]) => file === path)?.[1];
   if (!schema) throw new Error('Unknown site document.');
+  if (path === 'site/projects.yaml') {
+    const projects = projectsSchema.safeParse(value);
+    if (projects.success) {
+      const ids = new Set<string>();
+      for (const project of projects.data.projects) {
+        if (!project.title.trim()) throw new Error('Give each project a title.');
+        if (ids.has(project.id)) throw new Error('Duplicate project anchor: ' + project.id);
+        ids.add(project.id);
+      }
+    }
+  }
   const result = schema.safeParse(value);
   if (!result.success) {
     const issue = result.error.issues[0];

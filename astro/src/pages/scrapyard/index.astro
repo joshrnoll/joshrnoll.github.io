@@ -8,10 +8,11 @@ const { page, yard } = (await getEntry('scraps', 'scraps'))!.data;
 <BaseLayout title={page.title} description={page.description}>
   <div class="container yard">
     <header class="yard-header">
-      <h1>{page.title}<span>.</span></h1>
+      <h1><b style="font-weight:inherit">{page.title}</b><span>.</span></h1>
       <p>{page.subtitle}</p>
-      {page.draftNote && <p class="draft-note">{page.draftNote}</p>}
+      <p class="draft-note" hidden={!page.draftNote}>{page.draftNote}</p>
     </header>
+    <template id="scrap-template"><li><BoardScrap scrap={{ text: '', paper: 'yellow' }} /></li></template>
     <ul class="yard-scraps">
       {yard.map((scrap, index) => (
         <li><BoardScrap scrap={scrap} delay={100 + index * 135} /></li>
