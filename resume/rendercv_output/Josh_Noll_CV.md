@@ -6,7 +6,7 @@
 
 
 # Summary
-Infrastructure Engineer for Kubernetes, IaC, and secure AWS/Azure/GCP. Builds versioned canary configs, unblocks upgrades at scale, and leads releases and reliability fixes. CISSP, SecurityX, AZ-104, CCNA; MA in IT Management.
+Infrastructure Engineer for Kubernetes, IaC, and secure AWS/Azure/GCP. Uses AI coding agents daily. Leads canaries, fleet upgrades, releases, and reliability fixes. CISSP, SecurityX, AZ-104, CCNA; MA in IT Management.
 
 # Skills
 Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temporal, Python, PowerShell, Bash, Traefik, Nginx, Tailscale, WireGuard, Linux, VMware, Proxmox
@@ -28,6 +28,8 @@ Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temp
 - Assessed a 23-instance infrastructure fleet, distinguished refresh drift from material backlog, and produced a risk-based maintenance and migration plan.
 
 - Made post-deploy drift detection self-healing and cut operator-console API payloads by 97.6% and 91%.
+
+- Built an AI orchestrator for automated issue workers, CI/PR monitoring, re-review, and prod validation.
 
 
 
@@ -56,7 +58,7 @@ Kubernetes, AWS, Azure, GCP, Pulumi, Ansible, FluxCD, ArgoCD, Docker, Helm, Temp
 
 ## **Web Developer**, Cybersecurity Canon (*Nov 2025 – May 2026*)
 
-- Prototyped a modern platform to replace long-deferred WordPress infrastructure; communicated architectural trade-offs to leadership to enable enhanced extensibility.
+- Prototyped a more extensible WordPress replacement and briefed leadership on architecture trade-offs.
 
 
 
