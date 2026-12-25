@@ -92,8 +92,8 @@ This doc is a comprehensive list of my accomplishments, written in plain English
 
 [Live Site](https://joshrnoll.com)
 
-- My personal website runs on an Azure storage account with Cloudflare proxy for HTTPS
-- The site is built with Hugo and deployed using github actions
+- My personal website is served from GitHub Pages
+- The site is built with Astro and deployed using GitHub Actions
 - I write to my blog regularly to learn out loud and share my stories and passion for technology
 - I also run a microblog off the subdomain https://notes.joshrnoll.com where I publish my raw notes
 

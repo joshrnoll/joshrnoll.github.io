@@ -4,23 +4,26 @@ This file provides guidance to Claude Code (claude.ai/code) and other AI agents 
 
 ## Project Overview
 
-This is a personal website being migrated from Hugo to **Astro**. The active site lives in `astro/`. The `hugo-archive/` directory is the legacy site — do not modify it.
+This is Josh Noll's personal website at `https://joshrnoll.com`. The Astro site lives in `astro/`. `resume/` contains the resume, and `homelab-diagram/` contains the current diagram and viewer.
 
 ## Commands
 
-All commands should be run from the `astro/` directory.
+Build the complete site from the repository root:
+
+```bash
+bash scripts/build-site.sh
+SKIP_RESUME_BUILD=1 bash scripts/build-site.sh  # reuse committed resume output
+```
+
+The output is in `astro/dist/`.
+
+Astro-only commands should be run from the `astro/` directory:
 
 ```bash
 npm run dev       # Start dev server at localhost:4321
 npm run build     # Build production site to ./dist/
 npm run preview   # Preview production build locally
 npm run test      # Run vitest tests (vitest run)
-```
-
-To create a new blog post, use the helper script from the repo root:
-
-```bash
-./new-post.sh
 ```
 
 ## Architecture
@@ -44,29 +47,37 @@ Draft posts (`draft: true` in frontmatter) are excluded from production builds.
 
 ### Key Directories
 
-| Path                    | Purpose                                                                               |
+| Path | Purpose |
 | ----------------------- | ------------------------------------------------------------------------------------- |
-| `astro/src/pages/`      | File-based routing — each `.astro` file is a route                                    |
+| `astro/` | Astro site source |
+| `astro/src/pages/` | File-based routing — each `.astro` file is a route |
 | `astro/src/components/` | Reusable UI components (NavBar, BlogCard, SearchBar, TagBadge, TypingAnimation, etc.) |
-| `astro/src/layouts/`    | Page templates: `BaseLayout` and `BlogPostLayout`                                     |
-| `astro/src/styles/`     | `global.css` and `prose.css` (markdown content styling)                               |
-| `astro/src/utils/`      | Utility functions; `tags.ts` has unit tests in `tags.test.ts`                         |
-| `astro/public/`         | Static assets copied as-is to output                                                  |
+| `astro/src/layouts/` | Page templates: `BaseLayout` and `BlogPostLayout` |
+| `astro/src/styles/` | `global.css` and `prose.css` (markdown content styling) |
+| `astro/src/utils/` | Utility functions; `tags.ts` has unit tests in `tags.test.ts` |
+| `astro/public/` | Static assets copied as-is to output |
 | `astro/src/pages/admin/` | Revision editor at `/admin/` and the writing canvas. Client logic is in `src/lib/revision-editor.ts`, `cms-home.ts`, and `note-editor.ts`. |
-| `cms-oauth-worker/`     | Cloudflare Worker for the CMS GitHub login; setup in `docs/cms-setup.md`              |
+| `resume/` | Resume source (`resume.yaml`) and generated site files. See `resume/AGENTS.md`. |
+| `homelab-diagram/` | Homelab topology diagram, SVGs, and viewer. See `homelab-diagram/README.md`. |
+| `scripts/build-site.sh` | Full site build: diagram assets, resume, then Astro |
+| `cms-oauth-worker/` | Cloudflare Worker for the CMS GitHub login; setup in `docs/cms-setup.md` |
 
 ### Build & Deployment
 
-- **Output format**: `directory` — routes build to `/slug/index.html` (required for Azure Blob Storage static hosting)
+- **Full build**: `bash scripts/build-site.sh` copies diagram assets, builds the resume unless `SKIP_RESUME_BUILD=1`, then builds Astro into `astro/dist/`
+- **Output format**: `directory` — routes build to `/slug/index.html`
 - **Trailing slashes**: always enabled (configured in `astro.config.mjs`)
-- **Deployment**: GitHub Actions pushes `dist/` to Azure Blob Storage using a `endpoint_sas_url` repository secret
+- **Deployment**: GitHub Pages deploys from `main` using `.github/workflows/pages.yml`
+- **Pull requests**: `.github/workflows/revision-check.yml` builds the site and runs tests
 
 ### Site URL
 
 `https://joshrnoll.com`
 
-## Private CMS workflow
+## Content publishing
 
-Unless the user explicitly asks you to write content directly to `joshrnoll/joshrnoll.github.io`, create or update a pull request in `joshrnoll/website-drafts` for drafts and their images. Read the private repository’s AGENTS.md for the branch naming and file layout the CMS expects.
+Content flow goes through `joshrnoll/website-drafts`. Unless the user explicitly asks you to write content directly to `joshrnoll/joshrnoll.github.io`, create or update a pull request in `joshrnoll/website-drafts` for drafts and their images.
 
-This repository is public, including draft PRs and files marked `draft: true`. Keep private history and editorial discussion in the drafts repository. Never merge a private revision into main. See [CMS setup](docs/cms-setup.md) for the publishing workflow.
+For detailed guidance on publishing content, read `joshrnoll/home-repo` `AGENTS.md` at `$HOME/repos/home-repo/AGENTS.md` or [https://github.com/joshrnoll/home-repo](https://github.com/joshrnoll/home-repo). That repository is the single source of truth for the publishing workflow.
+
+This repository is public, including draft PRs and files marked `draft: true`. Keep private history and editorial discussion in the drafts repository. Never merge a private revision into main. See [CMS setup](docs/cms-setup.md) for the editor and publishing workflow.
