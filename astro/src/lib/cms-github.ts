@@ -1,4 +1,25 @@
 import { parseDocument } from 'yaml';
+import type { Files, Snapshot } from './cms-content';
+
+export type Save = {
+  head: string;
+  operation: string;
+  files: Files;
+  images?: Files;
+  id?: string;
+  number?: number;
+  title?: string;
+  description?: string;
+};
+type Pull = {
+  number: number;
+  title: string;
+  body: string | null;
+  html_url: string;
+  state: string;
+  head: { ref: string; sha: string; repo: { full_name: string } | null };
+  base: { ref: string };
+};
 
 const repo = 'joshrnoll/joshrnoll.github.io';
 const owner = 'joshrnoll';
@@ -8,21 +29,26 @@ const imagePath = /^uploads\/[a-f0-9-]{36}\.(png|jpg|webp|gif)$/;
 const branchPrefix = 'cms-revision/';
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const sha = /^[a-f0-9]{40}$/;
-const sessionLength = 8 * 60 * 60;
 
-class Problem extends Error {
-  constructor(status, message) {
+export class Problem extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
     super(message);
-    this.status = status;
   }
 }
 
-async function github(token, path, body, { method, missing = false } = {}) {
+async function github(token: string, path: string, body?: unknown, { missing = false } = {}) {
   const response = await fetch(`https://api.github.com${path}`, {
-    method: method ?? (body ? 'POST' : 'GET'),
+    method: body ? 'POST' : 'GET',
+    redirect: 'error',
+    credentials: 'omit',
+    cache: 'no-store',
+    referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(45000),
     headers: {
       Authorization: `Bearer ${token}`,
-      'User-Agent': 'joshrnoll-revision-editor',
       Accept: 'application/vnd.github+json',
       'Content-Type': 'application/json',
     },
@@ -38,73 +64,26 @@ async function github(token, path, body, { method, missing = false } = {}) {
   return response.json();
 }
 
-export async function createSession(token, origin, env) {
-  if (!env.REVISION_SESSIONS) throw new Problem(503, 'Revision sessions are not configured on the Worker.');
-  const user = await github(token, '/user');
-  if (user.login.toLowerCase() !== owner) throw new Problem(403, 'This GitHub account cannot edit the site.');
-  const session = crypto.randomUUID();
-  await env.REVISION_SESSIONS.put(session, JSON.stringify({ token, origin }), {
-    expirationTtl: sessionLength,
-  });
-  return session;
+export async function revisionsApi(token: string, route: 'main'): Promise<Snapshot>;
+export async function revisionsApi(token: string, route: string, value?: Save): Promise<unknown>;
+export async function revisionsApi(token: string, route: string, value?: Save) {
+  if (!token) throw new Problem(401, 'Sign in with GitHub.');
+  if (route === 'owner') {
+    const user = await github(token, '/user');
+    if (user.login.toLowerCase() !== owner)
+      throw new Problem(403, 'This GitHub account cannot edit the site.');
+    return;
+  }
+  if (route === 'list') return listRevisions(token);
+  if (route === 'main' || /^[1-9][0-9]*$/.test(route)) return readRevision(token, route);
+  if (route === 'save' && value) return saveRevision(token, readSave(value));
+  throw new Problem(400, 'Invalid revision request.');
 }
 
-export async function revisionsApi(request, url, env) {
-  const origin = request.headers.get('Origin');
-  if (
-    !origin ||
-    !(env.ALLOWED_ORIGINS ?? '')
-      .split(',')
-      .map((value) => value.trim())
-      .includes(origin)
-  ) {
-    return new Response('Origin not allowed', { status: 403 });
-  }
+const repository = (token: string, path: string, body?: unknown, options?: { missing: boolean }) =>
+  github(token, `/repos/${repo}${path}`, body, options);
 
-  const headers = {
-    'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Cache-Control': 'no-store',
-    Vary: 'Origin',
-  };
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-
-  try {
-    if (!env.REVISION_SESSIONS) throw new Problem(503, 'Revision sessions are not configured on the Worker.');
-    const key = request.headers.get('Authorization')?.match(/^Bearer ([a-f0-9-]{36})$/)?.[1];
-    const session = key && (await env.REVISION_SESSIONS.get(key, 'json'));
-    if (!session || session.origin !== origin) throw new Problem(401, 'Sign in with GitHub to continue.');
-    const { token } = session;
-    const path = url.pathname.slice('/revisions/'.length);
-    let result;
-
-    if (request.method === 'DELETE' && path === 'session') {
-      await env.REVISION_SESSIONS.delete(key);
-      return new Response(null, { status: 204, headers });
-    }
-    if (request.method === 'GET' && path === 'list') result = await listRevisions(token);
-    else if (request.method === 'GET' && /^(main|[1-9][0-9]*)$/.test(path)) {
-      result = await readRevision(token, path);
-    } else if (request.method === 'POST' && path === 'save') {
-      result = await saveRevision(token, await readSave(request));
-    } else throw new Problem(404, 'Revision endpoint not found.');
-
-    return Response.json(result, { headers });
-  } catch (error) {
-    return Response.json(
-      { error: error instanceof Problem ? error.message : 'Could not complete the revision request.' },
-      {
-        status: error instanceof Problem ? error.status : 500,
-        headers,
-      },
-    );
-  }
-}
-
-const repository = (token, path, body, options) => github(token, `/repos/${repo}${path}`, body, options);
-
-function isRevision(pr) {
+function isRevision(pr: Pull) {
   return (
     pr.head.repo?.full_name === repo &&
     pr.base.ref === 'main' &&
@@ -113,27 +92,27 @@ function isRevision(pr) {
   );
 }
 
-function summary(pr) {
+function summary(pr: Pull) {
   return { number: pr.number, title: pr.title, description: pr.body ?? '', url: pr.html_url };
 }
 
-async function listRevisions(token) {
+async function listRevisions(token: string) {
   const revisions = [];
   for (let page = 1; ; page++) {
-    const pulls = await repository(token, `/pulls?state=open&base=main&per_page=100&page=${page}`);
-    revisions.push(...pulls.filter(isRevision).map(summary));
+    const pulls: Pull[] = await repository(token, `/pulls?state=open&base=main&per_page=100&page=${page}`);
+    revisions.push(...pulls.filter((pr) => pr.state === 'open' && isRevision(pr)).map(summary));
     if (pulls.length < 100) return revisions;
   }
 }
 
-async function getPull(token, number) {
+async function getPull(token: string, number: string | number) {
   const pr = await repository(token, `/pulls/${number}`, undefined, { missing: true });
   if (!pr || !isRevision(pr)) throw new Problem(404, 'Revision not found.');
   if (pr.state !== 'open') throw new Problem(409, 'This revision is closed. Start another from Main.');
   return pr;
 }
 
-function toBase64(value) {
+function toBase64(value: string) {
   const bytes = new TextEncoder().encode(value);
   let binary = '';
   for (let i = 0; i < bytes.length; i += 8192) {
@@ -142,10 +121,10 @@ function toBase64(value) {
   return btoa(binary);
 }
 
-async function readRevision(token, ref) {
+async function readRevision(token: string, ref: string) {
   const pr = ref === 'main' ? null : await getPull(token, ref);
   const head = pr ? pr.head.sha : (await repository(token, '/git/ref/heads/main')).object.sha;
-  const files = {};
+  const files: Files = {};
   // Read the three directories at one immutable commit, including unpublished posts.
   for (const directory of ['site', 'blog', 'notes']) {
     const result = await github(token, '/graphql', {
@@ -172,7 +151,7 @@ async function readRevision(token, ref) {
   return { head, files, revision: pr ? summary(pr) : null };
 }
 
-function prepareChanges(data) {
+function prepareChanges(data: Save) {
   const entries = Object.entries(data.files ?? {});
   const images = Object.entries(data.images ?? {});
   if (!entries.length || entries.length > 50 || images.length > 20) {
@@ -193,7 +172,7 @@ function prepareChanges(data) {
   }
   for (const [path, contents] of images) {
     const type = imagePath.exec(path)?.[1];
-    const prefix = { jpg: '/9j/', png: 'iVBORw0KGgo', gif: 'R0lGOD', webp: 'UklGR' };
+    const prefix: Record<string, string> = { jpg: '/9j/', png: 'iVBORw0KGgo', gif: 'R0lGOD', webp: 'UklGR' };
     if (
       !type ||
       typeof contents !== 'string' ||
@@ -208,29 +187,9 @@ function prepareChanges(data) {
   return additions;
 }
 
-async function readSave(request) {
-  // Bound the body before decoding JSON, even when no Content-Length was sent.
-  const reader = request.body?.getReader();
-  if (!reader) throw new Problem(400, 'Missing edit data.');
-  const chunks = [];
-  let length = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    length += value.byteLength;
-    if (length > 8 * 1024 * 1024) {
-      await reader.cancel();
-      throw new Problem(413, 'This revision is too large to save at once.');
-    }
-    chunks.push(value);
-  }
-  let data;
-  try {
-    data = JSON.parse(await new Blob(chunks).text());
-  } catch {
-    throw new Problem(400, 'The edit data is not valid JSON.');
-  }
-  const validText = (value, max) => typeof value === 'string' && value.trim() !== '' && value.length <= max;
+function readSave(data: Save) {
+  const validText = (value: unknown, max: number) =>
+    typeof value === 'string' && value.trim() !== '' && value.length <= max;
   if (
     !data ||
     typeof data.head !== 'string' ||
@@ -252,7 +211,8 @@ async function readSave(request) {
   return data;
 }
 
-async function saveRevision(token, data) {
+async function saveRevision(token: string, data: Save) {
+  const additions = prepareChanges(data);
   let pr = data.number == null ? null : await getPull(token, data.number);
   const branch = pr?.head.ref ?? branchPrefix + data.id;
   const retryMarker = `CMS save ${data.operation}`;
@@ -272,7 +232,7 @@ async function saveRevision(token, data) {
     const main = (await repository(token, '/git/ref/heads/main')).object.sha;
     if (!current && main !== data.head)
       throw new Problem(409, 'Main has changed. Your draft is still in this browser.');
-    const additions = prepareChanges(data);
+
     if (!current) {
       await repository(token, '/git/refs', { ref: `refs/heads/${branch}`, sha: data.head });
     }

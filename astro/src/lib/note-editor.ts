@@ -1,12 +1,10 @@
-import { loadImage } from './cms-images';
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import { CanvasCode, canvasImage } from './cms-markdown';
 import { common, createLowlight } from 'lowlight';
 import powershell from 'highlight.js/lib/languages/powershell';
 import dockerfile from 'highlight.js/lib/languages/dockerfile';
 import { bindDrag } from './block-drag';
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
-import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import { Markdown } from '@tiptap/markdown';
 
@@ -118,21 +116,11 @@ export class NoteEditor extends HTMLElement {
         element: this.querySelector<HTMLElement>('.writing')!,
         extensions: [
           StarterKit.configure({ link: { openOnClick: false }, codeBlock: false }),
-          CodeBlockLowlight.configure({
+          CanvasCode.configure({
             // Leave unlabelled fences unchanged and skip language guessing while typing.
             lowlight: { ...lowlight, highlightAuto: (text: string) => lowlight.highlight('plaintext', text) },
           }),
-          Image.extend({
-            addNodeView:
-              () =>
-              ({ node }) => {
-                const dom = document.createElement('img');
-                dom.alt = node.attrs.alt ?? '';
-                const src = String(node.attrs.src);
-                void loadImage(dom, src, this.head);
-                return { dom };
-              },
-          }),
+          canvasImage(() => this.head),
           Markdown,
           Placeholder.configure({ placeholder: 'Write something or type / for blocks' }),
         ],
@@ -283,6 +271,10 @@ export class NoteEditor extends HTMLElement {
     const buttons = Object.entries(choices)
       .filter(([name]) => name.toLowerCase().includes(this.slash.slice(1).toLowerCase()))
       .filter(([name]) => this.manual || !/^(Move|Delete)/.test(name))
+      .filter(([name]) => name !== 'Move up' || offset > 0)
+      .filter(
+        ([name]) => name !== 'Move down' || offset + selectedNode.nodeSize < editor.state.doc.content.size,
+      )
       .map(([name, execute], index) => {
         const button = document.createElement('button');
         button.textContent = name;

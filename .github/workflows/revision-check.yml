@@ -22,7 +22,11 @@ jobs:
       - run: bash scripts/build-site.sh
       - run: npm test
         working-directory: astro
-      - run: npm ci
-        working-directory: cms-oauth-worker
       - run: npm test
         working-directory: cms-oauth-worker
+      - name: Exercise the built editor with simulated GitHub responses
+        working-directory: astro
+        run: |
+          npx playwright install --with-deps chromium
+          node tests/editor.mjs
+          MOBILE=1 node tests/editor.mjs

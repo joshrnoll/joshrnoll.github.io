@@ -13,10 +13,15 @@ Open `/admin/` and sign in with GitHub as `joshrnoll`. Choose **New revision**, 
 
 From `astro/`, run `PUBLIC_REVISION_DEMO=true npm run dev`. Visit `/admin/` and choose **Open demo editor**. The demo reads checkout content and saves revisions in this browser. Production builds always use GitHub.
 
-## Production setup
+## Production sign-in
 
-The OAuth app uses the existing callback `https://cms-oauth.joshrnoll.workers.dev/callback`. Its client ID and secret are Worker secrets named `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. The Worker requests the public repository scope and permits sessions for the site owner. Session IDs expire after eight hours.
+Use the existing GitHub OAuth app and Cloudflare Worker. The callback stays at `https://cms-oauth.joshrnoll.workers.dev/callback`. The Worker must allow `https://joshrnoll.com` in `ALLOWED_ORIGINS`. Keep the client secret on the Worker. No Worker deployment or KV namespace is needed.
 
-1. Create a Cloudflare Workers KV namespace. Enable the `REVISION_SESSIONS` binding in `cms-oauth-worker/wrangler.toml` with that namespace ID and verify `ALLOWED_ORIGINS`.
-2. From `cms-oauth-worker/`, run `npm ci`, `npm test` and `npm run deploy` with the account owner's access. If using a different Worker origin, set `PUBLIC_REVISION_WORKER` for the Astro build and update the GitHub callback.
-3. Publish the site and verify sign-in, a test draft PR, reload and sign-out. The production web app and Worker must use the same revision API version. GitHub Pages deploys pushes to main. The PR workflow builds without deploying.
+1. Open the editor in its own tab. Allow the GitHub sign-in popup.
+2. Review the `public_repo` permission. It can grant write access to other public repositories. The editor checks the account and sends authenticated requests directly to GitHub for this site.
+3. Sign in again after reloading. The editor keeps the token in memory. Sign-out clears the token on this page. It does not revoke the GitHub grant or erase local drafts and uploaded images. Use a trusted device.
+4. To revoke access, remove the OAuth app under GitHub Settings, Applications, Authorized OAuth Apps. A compromised Worker during login or malicious JavaScript on this origin could capture the token.
+
+## Verify a build
+
+From `astro/`, run `npm test`, `npm run build`, `npx playwright install chromium`, then `node tests/editor.mjs`. Repeat with `MOBILE=1 node tests/editor.mjs`. The browser test reads the built files, runs the Worker locally and simulates GitHub. It never publishes a revision.

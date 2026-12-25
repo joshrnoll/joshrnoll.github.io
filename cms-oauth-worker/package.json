@@ -2,7 +2,7 @@
   "name": "cms-oauth",
   "private": true,
   "type": "module",
-  "description": "GitHub OAuth and revision API on joshrnoll.com",
+  "description": "GitHub OAuth proxy for Decap CMS on joshrnoll.com",
   "scripts": {
     "test": "node --test",
     "dev": "npx wrangler dev",
@@ -10,8 +10,5 @@
   },
   "engines": {
     "node": ">=22"
-  },
-  "dependencies": {
-    "yaml": "^2.9.1"
   }
 }

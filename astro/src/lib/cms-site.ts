@@ -1,5 +1,5 @@
 import type { z } from 'astro/zod';
-import type { homelabSchema, projectsSchema } from './content-schemas';
+import type { homelabSchema, projectsSchema, scrapsSchema } from './content-schemas';
 import { inlineTools, type InlineTools } from './cms-inline';
 import { editHome } from './cms-home';
 import { type postIndex, slugify, type Files } from './cms-content';
@@ -139,8 +139,22 @@ function projects(ctx: InlineTools, head: string, index: ReturnType<typeof postI
   const articles = index.filter((post) => post.kind === 'article' && !post.hidden);
   const template = doc.querySelector<HTMLTemplateElement>('#project-template')!;
   const list = doc.querySelector('.project-list')!;
+  const scraps = documentFor('scraps');
+  const { wall }: z.infer<typeof scrapsSchema> = scraps.data.toJS();
+  const targets = (wall ?? []).map((scrap) => projects.find((p) => 'project-' + p.id === scrap.target));
   const expanded = new Set<Projects['projects'][number]>();
   const persist = () => {
+    let changed = false;
+    targets.forEach((project, i) => {
+      if (!project) return;
+      const path = ['wall', i, 'target'];
+      const target = projects.includes(project) ? 'project-' + project.id : undefined;
+      if (scraps.data.getIn(path) === target) return;
+      if (target) scraps.data.setIn(path, target);
+      else scraps.data.deleteIn(path);
+      changed = true;
+    });
+    if (changed) scraps.save();
     data.set('projects', projects);
     data.set('featured', featured);
     save();
@@ -177,6 +191,9 @@ function projects(ctx: InlineTools, head: string, index: ReturnType<typeof postI
       };
       if (editable) card.append(details);
       const photo = card.querySelector('.project-photo')!;
+      const sticky = photo.querySelector('.sticky-note-area')!;
+      const paper = sticky.querySelector('.sticky-note-paper')!;
+      paper.textContent = project.title;
       const image = doc.createElement('img');
       const preview = () => {
         photo.replaceChildren();
@@ -184,7 +201,7 @@ function projects(ctx: InlineTools, head: string, index: ReturnType<typeof postI
           image.alt = project.imageAlt ?? '';
           void loadImage(image, project.image, head);
           photo.append(image);
-        } else photo.textContent = editable ? 'Choose a project photo' : '';
+        } else photo.append(sticky);
       };
       preview();
       const images = tools(details);
@@ -207,7 +224,7 @@ function projects(ctx: InlineTools, head: string, index: ReturnType<typeof postI
         persist();
       });
       bind(card.querySelector('h2')!, project.title, 'Project title', (v) => {
-        project.title = v;
+        paper.textContent = project.title = v;
         persist();
       });
       bind(card.querySelector('p')!, project.description, 'Project description', (v) => {

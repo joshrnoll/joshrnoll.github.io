@@ -28,7 +28,10 @@ export function inlineTools(
       .cms-tools [aria-pressed=true] {border-color:var(--green);color:var(--green)}
       .cms-tools a {font-size:.92rem}
       .wall .rough-side { display:block; }
-      .wall .scrap-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+      .wall .scrap-slot {min-width:0}
+      @media(max-width:760px){
+        .wall .shipped h2:has([contenteditable=plaintext-only]) {position:static;width:auto;height:auto;margin:0 0 1.25rem;overflow:visible;clip-path:none;white-space:normal}
+      }
       .wall .thread-arrows {display:none}
       .scrap-text[contenteditable] {display:block;min-width:2em;min-height:2em}
       .handwriting:has([contenteditable=plaintext-only]), .handwriting:has([contenteditable=plaintext-only]) * {animation:none!important;visibility:visible!important;clip-path:none!important}

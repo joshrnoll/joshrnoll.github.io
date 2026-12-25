@@ -1,3 +1,5 @@
+import { login } from './cms-login';
+import { revisionsApi, Problem, type Save } from './cms-github';
 import { renderWriting } from './cms-writing';
 import { pickImage } from './cms-images';
 import { get, set, del, keys } from 'idb-keyval';
@@ -27,8 +29,8 @@ const demo = import.meta.env.DEV && document.body.dataset.demo === 'true';
 const prefix = demo ? 'demo-draft/' : 'github-draft/';
 const sessionKey = prefix + 'session';
 const noteCanvas = '/admin/revisions/note/';
-let session = sessionStorage.getItem(sessionKey) ?? '';
-let popup: Window | null = null;
+let session = demo ? (sessionStorage.getItem(sessionKey) ?? '') : '';
+if (!demo) sessionStorage.removeItem(sessionKey);
 let main: Snapshot;
 let draft: Draft | undefined;
 let revisions: Revision[] = [];
@@ -61,31 +63,31 @@ collapse.onclick = () => {
 };
 setCollapsed(!!session && sessionStorage.getItem(prefix + 'collapsed') === 'true');
 
-function setSession(value: string) {
-  session = value;
-  if (!value) setCollapsed(false);
-  sessionStorage.setItem(sessionKey, value);
+function signOut() {
+  session = '';
+  if (demo) sessionStorage.removeItem(sessionKey);
+  draft = undefined;
+  revisions = [];
+  index = [];
+  local.clear();
+  path = '';
+  setCollapsed(false);
+  site.src = '/';
+  message('Signed out.');
 }
 
-async function api<T>(route: string, method = 'GET', value?: unknown): Promise<T> {
-  if (import.meta.env.DEV && demo) return (await import('./cms-demo')).simulate(route, draft) as Promise<T>;
-  const response = await fetch(new URL('/revisions/' + route, worker), {
-    method,
-    headers: { Authorization: 'Bearer ' + session, 'Content-Type': 'application/json' },
-    body: value ? JSON.stringify(value) : undefined,
+if (!demo) {
+  window.addEventListener('pagehide', () => {
+    session = '';
   });
-  if (response.status === 204) return undefined as T;
-  const data = await response.json();
-  if (!response.ok) {
-    if (response.status === 401) {
-      setSession('');
-      draft = undefined;
-      path = '';
-      site.src = '/';
-    }
-    throw new Error(data.error ?? 'Request failed.');
-  }
-  return data;
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) location.reload();
+  });
+}
+
+async function api<T>(route: string, value?: Save): Promise<T> {
+  if (import.meta.env.DEV && demo) return (await import('./cms-demo')).simulate(route, draft) as Promise<T>;
+  return revisionsApi(session, route, value) as Promise<T>;
 }
 
 async function run(action: () => Promise<void>) {
@@ -97,6 +99,7 @@ async function run(action: () => Promise<void>) {
   try {
     await action();
   } catch (error) {
+    if (error instanceof Problem && error.status === 401) signOut();
     message(error instanceof Error ? error.message : 'Request failed.');
   } finally {
     busy = false;
@@ -137,7 +140,7 @@ function controls() {
   revisions.forEach((pr) => options.set(String(pr.number), '#' + pr.number + ' ' + pr.title));
   picker.replaceChildren(...Array.from(options, ([key, title]) => new Option(title, key)));
   picker.value = id;
-  if (!busy && main) {
+  if (!busy && main && session) {
     sessionStorage.setItem(prefix + 'active', id);
     sessionStorage.setItem(prefix + 'post', path);
   }
@@ -155,7 +158,10 @@ function controls() {
   element('remove-note').hidden = !path || !editable() || !draft?.changes[path] || !!draft.base.files[path];
   const link = element<HTMLAnchorElement>('pull');
   link.hidden = !draft?.base.revision?.url;
-  link.href = draft?.base.revision?.url ?? '';
+  const number = draft?.base.revision?.number;
+  if (number && Number.isSafeInteger(number))
+    link.href = 'https://github.com/joshrnoll/joshrnoll.github.io/pull/' + number;
+  else link.removeAttribute('href');
 }
 
 function navigate(url: string) {
@@ -353,52 +359,42 @@ async function connect() {
   }
   const last = sessionStorage.getItem(prefix + 'active');
   if (last && (local.has(last) || revisions.some((pr) => String(pr.number) === last))) {
-    await select(last);
+    try {
+      await select(last);
+    } catch (error) {
+      if (!(error instanceof Problem) || ![404, 409].includes(error.status)) throw error;
+      message('The previous revision is no longer open. Viewing Main.');
+      return;
+    }
     const lastPath = sessionStorage.getItem(prefix + 'post');
     if (lastPath && files()[lastPath]) openPost(lastPath);
   } else message('Choose a revision or start a new one.');
 }
-element('signin').onclick = () => {
-  if (demo) {
-    setSession('demo');
-    void run(connect);
-    return;
-  }
-  const url = new URL('/auth', worker);
-  url.search = new URLSearchParams({ mode: 'revisions', origin: location.origin }).toString();
-  popup = window.open(url, 'site-revision-signin', 'popup,width=560,height=720');
-  message(popup ? 'Continue sign-in in the GitHub window.' : 'Allow pop-ups to sign in.');
-};
-window.addEventListener('message', (event) => {
-  if (!popup || event.source !== popup || event.origin !== worker.origin || typeof event.data !== 'string')
-    return;
-  if (event.data === 'authorizing:revisions') {
-    popup.postMessage(event.data, worker.origin);
-    return;
-  }
-  const result = /^authorization:revisions:(success|error):([\s\S]+)$/.exec(event.data);
-  if (!result) return;
-  popup.close();
-  popup = null;
-  const payload = JSON.parse(result[2]) as { session?: string; message?: string };
-  if (result[1] === 'success' && payload.session) {
-    setSession(payload.session);
-    void run(connect);
-  } else message(payload.message ?? 'Sign-in failed.');
-});
-
-element('signout').onclick = () =>
+element('signin').onclick = () =>
   void run(async () => {
     try {
-      await api('session', 'DELETE');
-    } finally {
-      setSession('');
-      draft = undefined;
-      path = '';
-      site.src = '/';
-      message('Signed out.');
+      if (demo) {
+        session = 'demo';
+        sessionStorage.setItem(sessionKey, 'demo');
+      } else {
+        message('Continue in the GitHub window.');
+        const token = await login(worker);
+        message('Loading your revisions…');
+        await revisionsApi(token, 'owner');
+        session = token;
+      }
+      await connect();
+      setCollapsed(sessionStorage.getItem(prefix + 'collapsed') === 'true');
+    } catch (error) {
+      signOut();
+      throw error;
     }
   });
+element('signout').onclick = () => {
+  more.open = false;
+  signOut();
+  controls();
+};
 picker.onchange = () => {
   const id = picker.value;
   void run(() => select(id));
@@ -567,7 +563,7 @@ element('save').onclick = () =>
       throw new Error('Images exceed the save limit. Remove an image or use a smaller file.');
     }
     message(demo ? 'Saving demo…' : 'Saving to GitHub…');
-    const result = await api<{ head: string; revision: Revision }>('save', 'POST', {
+    const result = await api<{ head: string; revision: Revision }>('save', {
       number: item.base.revision?.number,
       id: item.id,
       title: item.title,
