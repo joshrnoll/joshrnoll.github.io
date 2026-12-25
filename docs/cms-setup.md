@@ -12,6 +12,20 @@ Open `/admin/` and sign in with GitHub as `joshrnoll`. Choose **New revision**, 
 - **Publish** is enabled after saving. Review the entire private revision first, including comments inside Markdown, image metadata and YAML. Confirm the file list to make those files immediately public on a fresh branch. A public PR opens for CI and manual merge. No private PR descriptions, discussions or history are copied. Cancel before confirmation to keep everything private. If PR creation fails after the commit, the branch is already public. Check GitHub before retrying.
 - Publishing covers the entire revision, up to 50 changed documents and 20 referenced UUID uploads. Deletions and renames are unsupported. After merge, close the private PR without merging. Start a fresh revision for further changes.
 
+## Editor performance
+
+During sign-in the editor downloads `/admin/published.json`, a public copy of the Markdown source of published posts and notes, including frontmatter and comments. The build excludes hidden posts and private revisions. The editor checks Git blob IDs against the requested commit and asks GitHub for any missing text. It keeps up to five private snapshots in memory until sign-out. Reopening a remote revision checks the PR head before reusing a snapshot. Unsaved local edits still take priority.
+
+To measure a successful sign-in and several revision switches, run this in the editor tab’s developer console. Timings stay in that tab.
+
+```js
+console.table(performance.getEntriesByType('measure')
+  .filter(entry => entry.name.startsWith('cms-'))
+  .map(({ name, duration }) => ({ name, ms: Math.round(duration) })))
+```
+
+`cms-sign-in` includes time spent in the GitHub popup. `cms-load-after-login` starts when the popup returns a token. Compare the first `cms-switch-revision` for a saved revision with another visit after switching back to Main.
+
 ## Working with agents
 
 Private main contains only a template. Follow [the private instructions](https://github.com/joshrnoll/website-drafts/blob/main/AGENTS.md) for the directory layout and branch names. The CMS overlays supported files from each private revision on the public commit recorded in .cms-base. Never merge revisions into the template. Give Grokbot a separate GitHub App installation restricted to website-drafts with Contents and Pull requests read/write. Do not share the editor credentials.

@@ -1,5 +1,13 @@
 import { login } from './cms-login';
-import { deleteRevision, publishRevision, revisionsApi, Problem, type Save } from './cms-github';
+import {
+  deleteRevision,
+  publishRevision,
+  revisionsApi,
+  RevisionReader,
+  publishedBlobs,
+  Problem,
+  type Save,
+} from './cms-github';
 import { renderWriting } from './cms-writing';
 import { pickImage, setPrivateUploads } from './cms-images';
 import { get, set, del, keys } from 'idb-keyval';
@@ -31,6 +39,7 @@ const sessionKey = prefix + 'session';
 const noteCanvas = '/admin/revisions/note/';
 let session = demo ? (sessionStorage.getItem(sessionKey) ?? '') : '';
 if (!demo) sessionStorage.removeItem(sessionKey);
+let reader: RevisionReader | undefined;
 let main: Snapshot;
 let draft: Draft | undefined;
 let revisions: Revision[] = [];
@@ -62,6 +71,7 @@ collapse.onclick = () => {
 setCollapsed(!!session && sessionStorage.getItem(prefix + 'collapsed') === 'true');
 
 function signOut() {
+  reader = undefined;
   session = '';
   if (demo) sessionStorage.removeItem(sessionKey);
   draft = undefined;
@@ -86,11 +96,12 @@ if (!demo) {
 
 async function api<T>(route: string, value?: Save): Promise<T> {
   if (import.meta.env.DEV && demo) return (await import('./cms-demo')).simulate(route, draft) as Promise<T>;
-  return revisionsApi(session, route, value) as Promise<T>;
+  return revisionsApi(session, route, value, reader) as Promise<T>;
 }
 
-async function run(action: () => Promise<void>) {
+async function run(action: () => Promise<void>, timing?: string) {
   if (busy) return;
+  const start = performance.now();
   busy = true;
   site.inert = true;
   more.open = false;
@@ -105,6 +116,7 @@ async function run(action: () => Promise<void>) {
     site.inert = false;
     controls();
     paintCanvas();
+    if (timing) performance.measure(timing, { start });
   }
 }
 
@@ -382,18 +394,28 @@ element('signin').onclick = () =>
         sessionStorage.setItem(sessionKey, 'demo');
       } else {
         message('Continue in the GitHub window.');
+        const seed = fetch('/admin/published.json', {
+          credentials: 'omit',
+          signal: AbortSignal.timeout(5000),
+        })
+          .then((response) => response.json())
+          .then(publishedBlobs)
+          .catch(() => new Map<string, string>());
         const token = await login(worker);
+        performance.mark('cms-token-received');
         message('Loading your revisions…');
         await revisionsApi(token, 'owner');
+        reader = new RevisionReader(seed);
         session = token;
       }
       await connect();
+      if (!demo) performance.measure('cms-load-after-login', 'cms-token-received');
       setCollapsed(sessionStorage.getItem(prefix + 'collapsed') === 'true');
     } catch (error) {
       signOut();
       throw error;
     }
-  });
+  }, 'cms-sign-in');
 element('signout').onclick = () => {
   more.open = false;
   signOut();
@@ -401,7 +423,7 @@ element('signout').onclick = () => {
 };
 picker.onchange = () => {
   const id = picker.value;
-  void run(() => select(id));
+  void run(() => select(id), 'cms-switch-revision');
 };
 element('new-revision').onclick = () => revisionDialog.showModal();
 document.querySelectorAll<HTMLButtonElement>('[data-close]').forEach((button) => {

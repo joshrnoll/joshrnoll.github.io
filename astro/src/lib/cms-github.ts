@@ -66,17 +66,23 @@ async function github(token: string, path: string, body?: unknown, { missing = f
 }
 
 export async function revisionsApi(token: string, route: 'main'): Promise<Snapshot>;
-export async function revisionsApi(token: string, route: string, value?: Save): Promise<unknown>;
-export async function revisionsApi(token: string, route: string, value?: Save) {
+export async function revisionsApi(
+  token: string,
+  route: string,
+  value?: Save,
+  reader?: RevisionReader,
+): Promise<unknown>;
+export async function revisionsApi(token: string, route: string, value?: Save, reader?: RevisionReader) {
   if (!token) throw new Problem(401, 'Sign in with GitHub.');
   if (route === 'owner') {
-    const user = await github(token, '/user');
+    const [user, repositoryId] = await Promise.all([github(token, '/user'), checkPrivate(token)]);
     if (user.login.toLowerCase() !== owner)
       throw new Problem(403, 'This GitHub account cannot edit the site.');
-    return checkPrivate(token);
+    return repositoryId;
   }
   if (route === 'list') return listRevisions(token);
-  if (route === 'main' || /^[1-9][0-9]*$/.test(route)) return readRevision(token, route);
+  if (route === 'main' || /^[1-9][0-9]*$/.test(route))
+    return (reader ?? new RevisionReader()).read(token, route);
   if (route === 'save' && value) return saveRevision(token, readSave(value));
   throw new Problem(400, 'Invalid revision request.');
 }
@@ -200,49 +206,149 @@ async function publicHead(token: string): Promise<string> {
 async function readFiles(token: string, name: string, head: string) {
   const files: Files = {};
   // Read the three directories at one immutable commit, including unpublished posts.
-  for (const directory of ['site', 'blog', 'notes']) {
-    const result = await github(token, '/graphql', {
-      query: `query Files($ref: String!) {
+  await Promise.all(
+    directories.map(async (directory) => {
+      const result = await github(token, '/graphql', {
+        query: `query Files($ref: String!) {
         repository(owner: "joshrnoll", name: "${name.split('/')[1]}") {
           object(expression: $ref) { ... on Tree {
             entries { name object { ... on Blob { text isTruncated } } }
           } }
         }
       }`,
-      variables: { ref: `${head}:astro/src/content/${directory}` },
-    });
-    const entries = result.data?.repository?.object?.entries;
-    if (!entries || result.errors?.length) throw new Problem(502, 'Could not load the revision from GitHub.');
-    for (const entry of entries) {
-      const path = directory + '/' + entry.name;
-      if (!contentPath.test(path)) continue;
-      if (entry.object?.isTruncated || typeof entry.object?.text !== 'string') {
-        throw new Problem(422, `Cannot read ${path} in full.`);
+        variables: { ref: `${head}:astro/src/content/${directory}` },
+      });
+      const entries = result.data?.repository?.object?.entries;
+      if (!entries || result.errors?.length)
+        throw new Problem(502, 'Could not load the revision from GitHub.');
+      for (const entry of entries) {
+        const path = directory + '/' + entry.name;
+        if (!contentPath.test(path)) continue;
+        if (entry.object?.isTruncated || typeof entry.object?.text !== 'string') {
+          throw new Problem(422, `Cannot read ${path} in full.`);
+        }
+        files[path] = entry.object.text;
       }
-      files[path] = entry.object.text;
-    }
-  }
+    }),
+  );
   return files;
 }
 
-async function readOverlay(token: string, head: string) {
+async function overlayBase(token: string, head: string) {
   const marker = await repository(token, `/contents/.cms-base?ref=${head}`);
   const base = atob(marker.content).trim();
   if (!sha.test(base)) throw new Problem(422, 'Invalid public base in .cms-base.');
+  return base;
+}
+
+async function readOverlay(token: string, head: string) {
+  const base = await overlayBase(token, head);
   const [original, edits] = await Promise.all([readFiles(token, site, base), readFiles(token, repo, head)]);
   const files = { ...original, ...edits };
   return { base, original, edits, files };
 }
 
-async function readRevision(token: string, ref: string): Promise<Snapshot> {
-  if (ref === 'main') {
-    const head = await publicHead(token);
-    return { head, files: await readFiles(token, site, head), revision: null };
+// A stale deployment is safe as a source of blobs, never as a branch head.
+// Compute Git IDs locally so only byte-identical published text can be reused.
+export async function publishedBlobs(posts: string[]) {
+  const blobs = new Map<string, string>();
+  const encoder = new TextEncoder();
+  await Promise.all(
+    posts.map(async (text) => {
+      const length = encoder.encode(text).length;
+      const digest = await crypto.subtle.digest('SHA-1', encoder.encode(`blob ${length}\0${text}`));
+      const oid = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+      blobs.set(oid, text);
+    }),
+  );
+  return blobs;
+}
+
+const directories = ['site', 'blog', 'notes'];
+
+// One reader per signed-in tab. Always recheck mutable refs, even on cache hits.
+export class RevisionReader {
+  private publicFiles = new Map<string, Files>();
+  private snapshots = new Map<string, Snapshot>();
+
+  constructor(private seed = Promise.resolve(new Map<string, string>())) {}
+
+  private async publicAt(token: string, head: string) {
+    if (!sha.test(head)) throw new Problem(422, 'Invalid public commit.');
+    const cached = this.publicFiles.get(head);
+    if (cached) return cached;
+    const fields = directories.map(
+      (dir) =>
+        `${dir}: object(expression: "${head}:astro/src/content/${dir}") {
+        ... on Tree { entries { name oid } }
+      }`,
+    );
+    const [result, blobs] = await Promise.all([
+      github(token, '/graphql', {
+        query: `query Index {
+        repository(owner: "joshrnoll", name: "joshrnoll.github.io") { ${fields.join(' ')} }
+      }`,
+      }),
+      this.seed,
+    ]);
+    const files: Files = {};
+    const missing: { path: string; oid: string }[] = [];
+    for (const dir of directories) {
+      const entries = result.data?.repository?.[dir]?.entries;
+      if (!entries || result.errors?.length) throw new Problem(502, 'Could not list public content.');
+      for (const { name, oid } of entries) {
+        const path = dir + '/' + name;
+        if (!contentPath.test(path)) continue;
+        if (!sha.test(oid)) throw new Problem(502, 'Invalid public blob.');
+        const text = blobs.get(oid);
+        if (text === undefined) missing.push({ path, oid });
+        else files[path] = text;
+      }
+    }
+    // Bound query size even when the deployed index is missing or far behind.
+    for (let start = 0; start < missing.length; start += 25) {
+      const batch = missing.slice(start, start + 25);
+      const lookups = batch.map(
+        ({ oid }, i) => `b${i}: object(oid: "${oid}") { ... on Blob { text isTruncated } }`,
+      );
+      const response = await github(token, '/graphql', {
+        query: `query Blobs {
+        repository(owner: "joshrnoll", name: "joshrnoll.github.io") { ${lookups.join(' ')} }
+      }`,
+      });
+      if (response.errors?.length) throw new Problem(502, 'Could not read public content.');
+      batch.forEach(({ path, oid }, i) => {
+        const blob = response.data?.repository?.['b' + i];
+        if (blob?.isTruncated || typeof blob?.text !== 'string')
+          throw new Problem(422, `Cannot read ${path} in full.`);
+        files[path] = blob.text;
+        blobs.set(oid, blob.text);
+      });
+    }
+    this.publicFiles.set(head, files);
+    return files;
   }
-  const pr = await getPull(token, ref);
-  const head = pr.head.sha;
-  const { files, edits } = await readOverlay(token, head);
-  return { head, files, revision: summary(pr), uploads: await readUploads(token, head, edits) };
+
+  async read(token: string, ref: string): Promise<Snapshot> {
+    if (ref === 'main') {
+      const head = await publicHead(token);
+      return { head, files: await this.publicAt(token, head), revision: null };
+    }
+    const pr = await getPull(token, ref);
+    const head = pr.head.sha;
+    const cached = this.snapshots.get(head);
+    if (cached) return { ...cached, revision: summary(pr) };
+    const [original, edits] = await Promise.all([
+      overlayBase(token, head).then((base) => this.publicAt(token, base)),
+      readFiles(token, repo, head),
+    ]);
+    const uploads = await readUploads(token, head, edits);
+    const snapshot = { head, files: { ...original, ...edits }, revision: summary(pr), uploads };
+    // Each snapshot can hold several MB of image data.
+    if (this.snapshots.size >= 5) this.snapshots.delete(this.snapshots.keys().next().value!);
+    this.snapshots.set(head, snapshot);
+    return snapshot;
+  }
 }
 
 async function readUploads(token: string, head: string, files: Files) {
@@ -255,13 +361,22 @@ async function readUploads(token: string, head: string, files: Files) {
   if (!paths.size) return images;
   const tree = await repository(token, `/git/trees/${head}?recursive=1`);
   if (tree.truncated) throw new Problem(422, 'Cannot list all private uploads.');
+  const pending: { path: string; oid: string }[] = [];
   for (const entry of tree.tree) {
     const path = entry.path.slice('astro/public/'.length);
     if (!entry.path.startsWith('astro/public/') || !paths.has(path)) continue;
     if (entry.type !== 'blob' || entry.size > 5 * 1024 * 1024 || !sha.test(entry.sha))
       throw new Problem(422, 'Invalid private upload.');
-    const blob = await repository(token, '/git/blobs/' + entry.sha);
-    images[path] = blob.content.replace(/\s/g, '');
+    pending.push({ path, oid: entry.sha });
+  }
+  // Keep large image responses bounded while overlapping network waits.
+  for (let i = 0; i < pending.length; i += 4) {
+    await Promise.all(
+      pending.slice(i, i + 4).map(async ({ path, oid }) => {
+        const blob = await repository(token, '/git/blobs/' + oid);
+        images[path] = blob.content.replace(/\s/g, '');
+      }),
+    );
   }
   return images;
 }

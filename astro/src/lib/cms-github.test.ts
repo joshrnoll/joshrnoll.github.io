@@ -1,6 +1,14 @@
+import { createHash } from 'node:crypto';
 import { afterEach, expect, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { deleteRevision, publishRevision, revisionsApi, type Save } from './cms-github';
+import {
+  deleteRevision,
+  publishRevision,
+  publishedBlobs,
+  RevisionReader,
+  revisionsApi,
+  type Save,
+} from './cms-github';
 
 afterEach(() => vi.unstubAllGlobals());
 function mockGitHub(reply: (url: string, init: { method: string; body: string }) => Promise<Response>) {
@@ -28,7 +36,13 @@ const pr = {
 };
 
 test('refuses a different GitHub account or an expired token', async () => {
-  mockGitHub(async () => Response.json({ login: 'someone-else' }));
+  mockGitHub(async (url) =>
+    Response.json(
+      url.endsWith('/user')
+        ? { login: 'someone-else' }
+        : { private: true, full_name: pr.head.repo.full_name },
+    ),
+  );
   await expect(revisionsApi(token, 'owner')).rejects.toThrow(/cannot edit/);
   mockGitHub(async () => new Response(null, { status: 401 }));
   await expect(revisionsApi(token, 'owner')).rejects.toMatchObject({ status: 401 });
@@ -140,23 +154,85 @@ test('a stale editor can neither overwrite the branch nor open another PR', asyn
     }),
   ).rejects.toThrow(/newer changes/);
 });
-test('reads articles, notes and site documents at the same immutable head', async () => {
+test('reuses only matching published blobs and checks live heads on every switch', async () => {
+  const posts = await publishedBlobs(['café']);
+  const [oid] = posts.keys();
+  assert.equal(oid, createHash('sha1').update('blob 5\0café').digest('hex'));
+  const reader = new RevisionReader(Promise.resolve(posts));
+  const requests: string[] = [];
+  let privateHead = saved;
+  let base = head;
+  const older = 'd'.repeat(40);
   mockGitHub(async (url, init) => {
-    if (url.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: head } });
-    assert.equal(url, 'https://api.github.com/graphql');
-    const ref = JSON.parse(init.body).variables.ref;
-    assert.ok(ref.startsWith(head + ':astro/src/content/'));
-    const name = ref.endsWith('/site') ? 'home.yaml' : 'sample.md';
-    const entries = [{ name, object: { text: 'sample', isTruncated: false } }];
+    const path = new URL(url).pathname;
+    requests.push(path);
+    if (path.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: head } });
+    if (path.endsWith('/pulls/12')) return Response.json({ ...pr, head: { ...pr.head, sha: privateHead } });
+    if (path.endsWith('/contents/.cms-base')) return Response.json({ content: btoa(base) });
+    assert.equal(path, '/graphql');
+    const { query, variables } = JSON.parse(init.body);
+    if (query.includes('query Index')) {
+      for (const dir of ['site', 'blog', 'notes'])
+        assert.ok(query.includes(base + ':astro/src/content/' + dir));
+      return Response.json({
+        data: {
+          repository: {
+            site: { entries: [{ name: 'home.yaml', oid: saved }] },
+            blog: { entries: [{ name: 'sample.md', oid: base === head ? oid : older }] },
+            notes: { entries: [] },
+          },
+        },
+      });
+    }
+    if (query.includes('query Blobs')) {
+      assert.ok(!query.includes(oid));
+      return Response.json({
+        data: { repository: { b0: { text: query.includes(older) ? 'earlier' : 'home' } } },
+      });
+    }
+    assert.ok(variables.ref.startsWith(privateHead + ':astro/src/content/'));
+    const entries = variables.ref.endsWith('/notes')
+      ? [{ name: 'sample.md', object: { text: 'private' } }]
+      : [];
     return Response.json({ data: { repository: { object: { entries } } } });
   });
-
-  const snapshot = await revisionsApi(token, 'main');
-  assert.deepEqual(Object.keys(snapshot.files).sort(), [
-    'blog/sample.md',
-    'notes/sample.md',
-    'site/home.yaml',
+  const main = await reader.read(token, 'main');
+  assert.deepEqual(main.files, { 'blog/sample.md': 'café', 'site/home.yaml': 'home' });
+  assert.equal(requests.length, 3);
+  const revision = await reader.read(token, '12');
+  assert.deepEqual(revision.files, { ...main.files, 'notes/sample.md': 'private' });
+  requests.length = 0;
+  await reader.read(token, 'main');
+  await reader.read(token, '12');
+  assert.deepEqual(requests, [
+    '/repos/joshrnoll/joshrnoll.github.io/git/ref/heads/main',
+    '/repos/joshrnoll/website-drafts/pulls/12',
   ]);
+  privateHead = 'c'.repeat(40);
+  base = older;
+  assert.equal((await reader.read(token, '12')).files['blog/sample.md'], 'earlier');
+});
+
+test('rejects truncated public blobs and retries without caching partial snapshots', async () => {
+  const reader = new RevisionReader();
+  let truncated = true;
+  mockGitHub(async (url, init) => {
+    if (url.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: head } });
+    if (JSON.parse(init.body).query.includes('query Index'))
+      return Response.json({
+        data: {
+          repository: {
+            site: { entries: [{ name: 'home.yaml', oid: saved }] },
+            blog: { entries: [] },
+            notes: { entries: [] },
+          },
+        },
+      });
+    return Response.json({ data: { repository: { b0: { text: 'home', isTruncated: truncated } } } });
+  });
+  await expect(reader.read(token, 'main')).rejects.toThrow(/in full/);
+  truncated = false;
+  assert.equal((await reader.read(token, 'main')).files['site/home.yaml'], 'home');
 });
 
 test('rejects out-of-scope content and image uploads before creating a branch', async () => {
