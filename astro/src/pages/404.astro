@@ -3,23 +3,84 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="Page not found">
   <div class="container missing">
-    <h1 class="page-title">Page not found</h1>
-    <svg class="chalk-stroke" viewBox="0 0 210 22" aria-hidden="true">
-      <path d="M3 13Q56 1 118 8t88 2M29 16Q93 9 171 14" />
+    <svg class="erased-digits" viewBox="0 0 360 168" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="wipe-fade" x1="0" y1="28" x2="20" y2="125" gradientUnits="userSpaceOnUse">
+          <stop offset=".25" stop-color="white" />
+          <stop offset=".48" stop-color="white" stop-opacity=".16" />
+          <stop offset=".70" stop-color="white" stop-opacity=".08" />
+          <stop offset=".9" stop-color="white" stop-opacity=".4" />
+        </linearGradient>
+        <mask id="partly-erased" x="0" y="0" width="360" height="168" maskUnits="userSpaceOnUse">
+          <rect width="360" height="168" fill="url(#wipe-fade)" />
+        </mask>
+      </defs>
+      <g class="wipe-marks chalk-stroke">
+        <path stroke-width="15" opacity=".14" d="M22 112Q132 67 306 54M57 126Q179 83 332 71" />
+        <path stroke-width="4" opacity=".2" d="M32 121Q145 77 318 60M74 131Q195 96 330 82M98 136Q214 106 292 100" />
+        <path stroke-width="2" opacity=".28" d="M27 101l15-6m8 15 30-12m220-39 19-3m-11 22 24-4m-204 48 29-8" />
+      </g>
+      <g mask="url(#partly-erased)">
+        <g class="marker-digits chalk-stroke">
+          <path d="M70 28Q49 60 30 94Q57 97 106 90M90 43Q87 93 82 140" />
+          <path d="M175 26C148 28 133 62 133 95C132 122 145 137 165 137C192 137 213 107 215 68C218 37 196 21 175 26Z" />
+          <path d="M283 26Q266 55 239 92Q274 95 328 86M310 39Q302 90 300 137" />
+        </g>
+      </g>
     </svg>
-    <p><a href="/">Return home</a> or <a href="/posts/">browse posts</a>.</p>
+    <h1 class="page-title">Page not found</h1>
+    <p class="board-note">Looks like this note got erased.</p>
+    <nav class="recovery-links" aria-label="Where to go next">
+      <a href="/">Return home</a>
+      <a href="/posts/">Browse posts</a>
+    </nav>
   </div>
 </BaseLayout>
 
 <style>
-.missing { padding-block: clamp(3rem, 8vw, 7rem); }
-.missing svg {
-  width: min(13rem, 60%);
-  fill: none;
-  stroke: var(--red);
-  stroke-width: 2.7;
-  stroke-linecap: round;
+.missing {
+  padding-block: clamp(2.5rem, 7vw, 6rem) 4rem;
+  text-align: center;
 }
-.missing p { margin-top: .8rem; }
-.missing a { text-decoration: underline; text-underline-offset: .2em; }
+
+.erased-digits {
+  display: block;
+  width: min(100%, 27rem);
+  margin: 0 auto .65rem;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.marker-digits {
+  stroke: var(--blue);
+  stroke-width: 13;
+}
+
+.wipe-marks { stroke: var(--comment); }
+
+.board-note {
+  margin-top: .4rem;
+  color: var(--comment);
+  font: clamp(1.2rem, 5vw, 1.5rem)/1.4 var(--font-marker);
+  text-wrap: balance;
+}
+
+.recovery-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem 1.25rem;
+  margin-top: 1.15rem;
+}
+
+.recovery-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .35rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
 </style>
