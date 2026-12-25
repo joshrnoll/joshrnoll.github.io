@@ -43,15 +43,21 @@ const { src = '/search-index.json', placeholder = 'Search posts' } = Astro.props
     if (!searchBar || !input || !results || !postList) return;
 
     const { searchSrc = '/search-index.json' } = searchBar.dataset;
+    const bar = searchBar as HTMLElement & { revisionPosts?: PostEntry[] };
+    let indexedPosts: PostEntry[] | undefined;
     const navigation = new AbortController();
     let index: Promise<Fuse<PostEntry>> | undefined;
 
     function loadIndex() {
-      index ??= fetch(searchSrc, { signal: navigation.signal })
+      if (indexedPosts !== bar.revisionPosts) {
+        indexedPosts = bar.revisionPosts;
+        index = undefined;
+      }
+      index ??= (indexedPosts ? Promise.resolve(indexedPosts) : fetch(searchSrc, { signal: navigation.signal })
         .then(response => {
           if (!response.ok) throw new Error(`Search returned ${response.status}`);
           return response.json() as Promise<PostEntry[]>;
-        })
+        }))
         .then(posts => new Fuse(posts, {
           keys: [
             { name: 'title', weight: 2 },

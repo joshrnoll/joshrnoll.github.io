@@ -37,7 +37,7 @@ const destinations = new Map([...posts, ...featuredProjects].map(card => [card.i
   <link slot="head" rel="preload" href="/fonts/josh-noll-hand/josh-noll-hand.woff2" as="font" type="font/woff2" crossorigin />
   <div class="container wall">
     <header class="wall-intro">
-      <h1>{home.tagline}<span class="title-dot">.</span></h1>
+      <h1><span data-cms-tagline>{home.tagline}</span><span class="title-dot">.</span></h1>
       <HeroHandwriting {...home.hero} />
     </header>
 
@@ -49,6 +49,9 @@ const destinations = new Map([...posts, ...featuredProjects].map(card => [card.i
             <path pathLength="1" d="M3 13Q39 6 94 7t91 1M19 16Q91 8 158 12" />
           </svg>
         </p>
+        <template id="scrap-template">
+          <div class="scrap-slot"><BoardScrap scrap={{ text: '', paper: 'yellow' }} /></div>
+        </template>
         <div class="scrap-grid">
           {wallScraps.map((scrap, index) => {
             const target = scrap.target ? destinations.get(scrap.target) : undefined;
@@ -72,7 +75,7 @@ const destinations = new Map([...posts, ...featuredProjects].map(card => [card.i
       </div>
 
       <section class="shipped" aria-labelledby="shipped-title">
-        <h2 id="shipped-title">{home.wall.shippedHeading}<span>.</span></h2>
+        <h2 id="shipped-title"><b data-cms-shipped style="font-weight:inherit">{home.wall.shippedHeading}</b><span>.</span></h2>
         <section class="shipped-group" aria-labelledby="writing-title">
           <div class="group-heading"><h3 id="writing-title">{home.wall.postsHeading}</h3><a href="/posts/">{home.wall.postsLink}</a></div>
           <ul>
@@ -90,6 +93,7 @@ const destinations = new Map([...posts, ...featuredProjects].map(card => [card.i
         <section class="shipped-group" aria-labelledby="projects-title">
           <div class="group-heading"><h3 id="projects-title">{home.wall.projectsHeading}</h3><a href="/projects/">{home.wall.projectsLink}</a></div>
           <ul>
+            <template id="featured-template"><li class="shipped-card project-card" tabindex="-1"><a><span class="card-title"></span><span class="project-description"></span><span class="card-arrow" aria-hidden="true">↗</span></a></li></template>
             {featuredProjects.map(project => (
               <li id={project.id} class="shipped-card project-card" tabindex="-1">
                 <a href={project.href}>
@@ -127,9 +131,9 @@ const destinations = new Map([...posts, ...featuredProjects].map(card => [card.i
       </div>
       <div class="about-text">
         <h2 id="about-title">{home.about.heading}</h2>
-        <Fragment set:html={aboutHtml} />
+        <div data-cms-about set:html={aboutHtml} />
         <a class="resume-link" href="/resume/" data-astro-reload>
-          {home.about.resumeLink}
+          <span>{home.about.resumeLink}</span>
           <svg class="chalk-stroke" viewBox="0 0 70 26" aria-hidden="true">
             <path pathLength="1" d="M3 17Q25 10 44 12T65 13" />
             <path pathLength="1" d="M55 4Q60 6 66 13q-8 2-13 9" />
@@ -250,6 +254,11 @@ const destinations = new Map([...posts, ...featuredProjects].map(card => [card.i
   text-wrap: balance;
   font-weight: 800;
 }
+[data-cms-tagline][contenteditable]:empty::before {
+  content: attr(data-placeholder);
+  opacity: .5;
+}
+
 .title-dot, .shipped h2 span { color: var(--green); }
 .about {
   display: grid;

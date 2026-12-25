@@ -1,0 +1,185 @@
+---
+import '../../styles/global.css';
+import { readdirSync } from 'node:fs';
+
+const images = readdirSync('public', { recursive: true, encoding: 'utf8' })
+  .map(path => path.replaceAll('\\', '/'))
+  .filter(path => /\.(?:png|jpe?g|gif|webp|avif|svg)$/i.test(path) && !path.startsWith('favicon'))
+  .sort()
+  .map(path => '/' + path.split('/').map(part => encodeURIComponent(part).replaceAll('(', '%28').replaceAll(')', '%29')).join('/'));
+
+const worker = import.meta.env.PUBLIC_REVISION_WORKER ?? 'https://cms-oauth.joshrnoll.workers.dev';
+const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'true';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://api.github.com; img-src 'self' data: https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'" />}
+    <title>Site editor</title>
+  </head>
+  <body data-worker={worker} data-demo={demo ? 'true' : undefined}>
+    <iframe id="site" title="Site canvas" src="/"></iframe>
+
+    <section class="toolbar" aria-label="Site revisions">
+      <button id="collapse" type="button" aria-expanded="true" aria-controls="revision-tools" aria-label="Collapse editor">⌄</button>
+      <div id="revision-tools" class="controls">
+        <button id="signin" type="button">{demo ? 'Open demo editor' : 'Sign in with GitHub'}</button>
+        <label hidden id="picker-label"><select aria-label="Revision" id="picker"></select></label>
+        <button id="new-revision" type="button" hidden>New revision</button>
+        <button id="library" hidden>Posts</button>
+        <button id="new-article" hidden>New article</button>
+        <button id="new-note" type="button" hidden>New note</button>
+        <button id="save" type="button" hidden>Save</button>
+        <details id="more" hidden>
+          <summary>More</summary>
+          <div class="more">
+            <button id="metadata">Post settings</button>
+            <button id="source">Edit Markdown</button>
+            <button id="remove-note">Remove new post</button>
+            <button id="discard" type="button" hidden>Discard local edits</button>
+            <a id="pull" target="_blank" rel="noopener" hidden>Open PR</a>
+            <button id="signout" type="button">Sign out</button>
+          </div>
+        </details>
+      </div>
+      <p id="status" role="status">{demo ? 'Demo saves stay in this browser.' : 'Sign in to edit the site.'}</p>
+    </section>
+
+    <dialog id="revision-dialog">
+      <form id="revision-form">
+        <h1>New revision</h1>
+        <label>Pull request title <input id="revision-title" required maxlength="200" /></label>
+        <label>Pull request description <textarea id="revision-description" rows="4" maxlength="5000"></textarea></label>
+        <p>{demo ? 'Demo saves stay in this browser.' : 'Saving creates a public draft PR on GitHub.'}</p>
+        <div class="controls">
+          <button type="submit">Start editing</button>
+          <button type="button" data-close="revision-dialog">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="image-library" aria-labelledby="image-heading" data-images={JSON.stringify(images)}>
+      <form>
+        <div class="controls">
+          <h2 id="image-heading">Site images</h2>
+          <button type="button" data-close="image-library">Cancel</button>
+        </div>
+        <input type="search" aria-label="Search site images" placeholder="Search by filename or folder" />
+        <div class="image-grid"></div>
+        <button type="button" id="more-images">Show more</button>
+        <span role="status"></span>
+        <input id="image-description" aria-label="Image description" placeholder="Alt text for this image" />
+        <button type="submit" disabled>Insert image</button>
+      </form>
+    </dialog>
+
+    <dialog id="panel">
+      <form id="panel-form">
+        <div class="controls"><h2 id="panel-title"></h2><button type="button" data-close="panel">Close</button></div>
+        <div id="fields"></div>
+        <button id="apply">Apply</button>
+      </form>
+    </dialog>
+    <script>
+      import '../../lib/revision-editor';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  [hidden] { display: none !important; }
+  #site { display: block; border: 0; width: 100%; height: 100%; background: var(--surface); }
+  .toolbar, dialog {
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 5px 28px #0003;
+    border-radius: .65rem;
+  }
+  .toolbar {
+    position: fixed;
+    z-index: 2;
+    inset: auto max(.6rem, env(safe-area-inset-right)) max(.6rem, env(safe-area-inset-bottom)) max(.6rem, env(safe-area-inset-left));
+    width: fit-content;
+    max-width: calc(100% - 1.2rem);
+    margin-inline: auto;
+    padding: .55rem .7rem;
+  }
+  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .65rem; }
+  .toolbar select { max-width: min(23ch, 42vw); }
+  #status { margin: .28rem 0 0; }
+  dialog { width: min(26rem, calc(100% - 2rem)); padding: 1.2rem; }
+  dialog::backdrop { background: #0008; backdrop-filter: blur(4px); }
+  dialog h1 { font-size: 1.4rem; margin: 0; }
+  dialog label { display: grid; gap: .2rem; margin: .6rem 0; }
+  dialog textarea { width: 100%; resize: vertical; }
+  :is(.toolbar, dialog) :is(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: .3rem;
+    padding: .3rem .5rem;
+  }
+  :is(.toolbar, dialog) button { cursor: pointer; }
+  :is(.toolbar, dialog) button:disabled { cursor: default; opacity: .6; }
+  #save, #new-revision, #signin { border-color: var(--green); }
+  .toolbar { font-size: .9rem; border-radius: 1rem; }
+  dialog { margin: auto; max-height: 85dvh; }
+
+  #image-library { width: min(46rem, 96vw); padding: 1rem; }
+  #image-library form { display: grid; gap: .6rem; grid-template-rows: auto auto minmax(6rem, 1fr); max-height: 78dvh; }
+  #image-library .controls { justify-content: space-between; }
+  #image-library [role=status] { font-size: .8rem; color: var(--comment); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #image-library [type=submit] { background: var(--green); color: var(--surface); }
+  #image-library .image-grid { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .6rem; overflow-y: auto; align-content: start; }
+  #image-library .image-grid button { height: auto; padding: .35rem; min-width: 0; }
+  #image-library .image-grid button:is(:hover, [aria-pressed=true]) { background: var(--selected); border-color: var(--green); }
+  #image-library .image-grid img { width: 100%; height: 6rem; object-fit: contain; background: var(--bg-dark); }
+  #image-library .image-grid span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .78rem; }
+  #panel { width: min(38rem, 95vw); }
+  #panel .controls { justify-content: space-between; }
+  #fields { margin-block: 1rem; }
+  #fields button { width: 100%; text-align: left; border: 0; padding: .65rem; }
+  #fields button:hover { background: var(--selected); }
+  #fields input:not([type=checkbox]), #fields select { width: 100%; }
+  #fields textarea { font: .9rem/1.6 var(--font-mono); }
+  #apply, #new-revision, #signin { background: var(--green); color: var(--surface); }
+  .toolbar button, .toolbar summary, dialog button { min-height: 2.4rem; }
+  .toolbar button:hover:enabled { border-color: var(--green); }
+  #status { color: var(--comment); font-size: .78rem; }
+  .toolbar select { text-overflow: ellipsis; }
+  .controls { justify-content: center; }
+  .more { min-width: 13rem; }
+  @media(max-width: 720px) {
+    .toolbar { width: calc(100% - 1.2rem); }
+    #status { text-align: center; }
+    #picker-label { flex: 1 1 100%; min-width: 0; }
+    #picker-label #picker { max-width: 100%; width: 100%; }
+  }
+  #collapse { float:right; margin-left:.4rem; font-size:1.2rem; line-height:1; min-width:2.5rem; min-height:2.5rem; }
+  .toolbar:has(#collapse[aria-expanded=false]) { width:fit-content; margin-right:0; padding:.25rem; border-radius:2rem; }
+  #collapse[aria-expanded=false] { margin:0; border:0; border-radius:50%; }
+  .toolbar:has(#collapse[aria-expanded=false]) #status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  #save:enabled { background: var(--green); color: var(--surface); }
+  details { position: relative; }
+  summary { cursor: pointer; padding: .35rem; }
+  .more {
+    position: absolute; bottom: 100%; right: 0; display: grid; gap: .5rem;
+    max-height: 65dvh; overflow-y: auto; width: min(16rem, 80vw); padding: .8rem; background: var(--surface);
+    border: 1px solid var(--line); border-radius: .7rem; box-shadow: 0 4px 22px #0002;
+  }
+  .more input, .more select { width: 100%; }
+  @media (max-width: 720px) {
+    .toolbar { font-size: .82rem; }
+    .toolbar .controls { gap: .3rem; }
+    #picker { max-width: 28vw; }
+    details { position: static; }
+    .more { right: .4rem; }
+  }
+</style>

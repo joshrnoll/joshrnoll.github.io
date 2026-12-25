@@ -7,11 +7,12 @@ import type { CollectionEntry } from 'astro:content';
 import '../styles/prose.css';
 
 interface Props {
-  post: CollectionEntry<'blog'> | CollectionEntry<'notes'>;
+  post: CollectionEntry<'blog'> | Pick<CollectionEntry<'notes'>, 'collection' | 'data'>;
   headings: MarkdownHeading[];
+  noindex?: boolean;
 }
 
-const { post, headings } = Astro.props;
+const { post, headings, noindex } = Astro.props;
 const { title, date, tags, description } = post.data;
 const hasToc = post.collection === 'blog' && post.data.toc && headings.some(heading => heading.depth === 2 || heading.depth === 3);
 
@@ -19,7 +20,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric',
 });
 ---
-<BaseLayout title={title} description={description} ogType="article">
+<BaseLayout title={title} description={description} ogType="article" {noindex}>
   <div class:list={['post-layout', 'container', { 'has-toc': hasToc }]}>
     {hasToc && (
       <aside class="post-toc">
@@ -29,13 +30,13 @@ const formattedDate = date.toLocaleDateString('en-US', {
     <article class="post-content">
       <header class="post-header">
         <a class="back-link" href="/posts/"><span aria-hidden="true">←</span> All posts</a>
-        <h1 class="page-title post-title">{title}</h1>
+        <h1 class="page-title post-title" data-cms-note-title>{title}</h1>
         <svg class="title-underline chalk-stroke" viewBox="0 0 153 17" aria-hidden="true" fill="none">
           <path pathLength="1" d="M3 12 C20 8 25 7.4 39 7.6 C59 7.9 72 3.4 101 4.6 Q127 4.7 149 3" />
           <path pathLength="1" d="M16 14 Q36 11 61 11.5 C74 11.8 106 7.7 130 8.3" />
         </svg>
         <div class="post-meta">
-          <time datetime={date.toISOString()}>{formattedDate}</time>
+          <time datetime={date.toISOString()} data-cms-note-date>{formattedDate}</time>
           {tags.length > 0 && (
             <div class="post-tags">
               {tags.map(tag => <TagBadge tag={tag} />)}
@@ -43,7 +44,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
           )}
         </div>
       </header>
-      <div class="prose article-prose">
+      <div class="prose article-prose" data-cms-note-body>
         <slot />
       </div>
     </article>

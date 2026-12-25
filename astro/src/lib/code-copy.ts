@@ -28,7 +28,7 @@ async function copyCode(text: string) {
 }
 
 export function mountCodeCopy() {
-  for (const pre of document.querySelectorAll('main pre')) {
+  for (const pre of document.querySelectorAll<HTMLPreElement>('main pre')) {
     const code = pre.querySelector('code');
     if (!code || pre.parentElement?.classList.contains('code-block')) continue;
 
