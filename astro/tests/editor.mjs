@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import worker from '../../cms-oauth-worker/src/index.js';
@@ -9,10 +10,19 @@ const env = { GITHUB_APP_CLIENT_ID: 'fixture', GITHUB_APP_CLIENT_SECRET: 'fixtur
 const main = 'a'.repeat(40);
 const repo = 'joshrnoll/website-drafts';
 const files = {};
+const blobs = new Map();
+const index = {};
 for (const directory of ['site', 'blog', 'notes']) {
+  const entries = [];
+  index[directory] = { entries };
   for (const file of readdirSync('src/content/' + directory)) {
-    if (/\.(md|yaml)$/.test(file))
-      files[directory + '/' + file] = readFileSync('src/content/' + directory + '/' + file, 'utf8');
+    if (!/\.(md|yaml)$/.test(file)) continue;
+    const text = readFileSync('src/content/' + directory + '/' + file, 'utf8');
+    files[directory + '/' + file] = text;
+    // Match Git's blob IDs so the built editor can reuse published Markdown.
+    const oid = createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0${text}`).digest('hex');
+    entries.push({ name: file, oid });
+    blobs.set(oid, text);
   }
 }
 const overlay = {};
@@ -72,6 +82,21 @@ function github(request, url) {
   }
   if (path.startsWith('/git/ref/heads/cms-revision/')) return ref ? { object: { sha: ref } } : undefined;
   assert.equal(path, '/graphql');
+  if (body.query.includes('query Index')) {
+    for (const dir of Object.keys(index)) {
+      assert.ok(body.query.includes(`${dir}: object(expression: "${main}:astro/src/content/${dir}")`));
+    }
+    return { data: { repository: index } };
+  }
+  if (body.query.includes('query Blobs')) {
+    const repository = {};
+    for (const [, alias, oid] of body.query.matchAll(/(b\d+): object\(oid: "([a-f0-9]{40})"\)/g)) {
+      assert.ok(blobs.has(oid));
+      repository[alias] = { text: blobs.get(oid), isTruncated: false };
+    }
+    assert.ok(Object.keys(repository).length > 0);
+    return { data: { repository } };
+  }
   if (body.query.includes('closePullRequest')) {
     assert.equal(body.variables.id, 'private-pr');
     pull.state = 'closed';
