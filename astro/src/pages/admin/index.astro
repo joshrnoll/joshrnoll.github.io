@@ -30,7 +30,6 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
         <button id="signin" type="button">{demo ? 'Open demo editor' : 'Sign in with GitHub'}</button>
         <label hidden id="picker-label"><select aria-label="Revision" id="picker"></select></label>
         <button id="new-revision" type="button" hidden>New revision</button>
-        <button id="library" hidden>Posts</button>
         <button id="new-article" hidden>New article</button>
         <button id="new-note" type="button" hidden>New note</button>
         <button id="save" type="button" hidden>{demo ? 'Save' : 'Save privately'}</button>
@@ -39,10 +38,10 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
           <summary>More</summary>
           <div class="more">
             <button id="metadata">Post settings</button>
-            <button id="source">Edit Markdown</button>
             <button id="remove-note">Remove new post</button>
             <button id="discard" type="button" hidden>Discard local edits</button>
             <a id="pull" target="_blank" rel="noopener" hidden>Open private PR</a>
+            <button id="delete-revision" type="button" hidden>Delete revision…</button>
             <button id="signout" type="button">Sign out</button>
           </div>
         </details>
@@ -155,9 +154,8 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
   #image-library .image-grid span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .78rem; }
   #panel { width: min(38rem, 95vw); }
   #panel .controls { justify-content: space-between; }
+  #delete-revision { color: var(--red); }
   #fields { margin-block: 1rem; }
-  #fields button { width: 100%; text-align: left; border: 0; padding: .65rem; }
-  #fields button:hover { background: var(--selected); }
   #fields input:not([type=checkbox]), #fields select { width: 100%; }
   #fields textarea { font: .9rem/1.6 var(--font-mono); }
   #apply, #new-revision, #signin { background: var(--green); color: var(--surface); }

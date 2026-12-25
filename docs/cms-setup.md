@@ -1,13 +1,14 @@
 # Site editor
 
-Open `/admin/` and sign in with GitHub as `joshrnoll`. Choose **New revision**, enter a private title and description, then tap the homepage text or use **Posts** to find an article or note. The toolbar also creates new articles and notes.
+Open `/admin/` and sign in with GitHub as `joshrnoll`. Choose **New revision**, enter a private title and description, then tap the homepage text or navigate the site to open an article or note. The toolbar also creates new articles and notes.
 
 - On the homepage, edit the browser title, tagline, handwritten name and final lines. Change scratch paper, ink, strike-through and link target using the controls under each scrap. Use the pencil beside a group link to edit its label.
 - Use the site navigation to edit Scrapyard, Projects and Homelab directly. Project options include the image, technologies, links, related articles and homepage feature order. Tap About or a Homelab paragraph to edit its Markdown, then tap outside to see formatting.
 - Collapse the floating toolbar with the down arrow. The pencil reopens it.
 - In a post, type `/` at the start of a paragraph or tap the six dots for block options. Hold the handle and drag to move a block. Select the code language in the active code block. Choose **Site images** to search by folder or filename and reuse an image with its own alt text. Choose **Upload image** for a PNG, JPEG, WebP or GIF up to 5 MB. Keep the combined save request under 8 MiB including base64 encoding.
-- **More → Post settings** edits metadata. Clear the hidden setting before publishing. Markdown mode preserves legacy HTML and tables.
+- **More → Post settings** edits metadata. Clear the hidden setting before publishing. Posts with legacy HTML or tables automatically open in Markdown mode to preserve their formatting.
 - Typing autosaves to IndexedDB in this browser. **Save privately** commits to an open private PR in [website-drafts](https://github.com/joshrnoll/website-drafts). Use **More → Open private PR** to collaborate. **Main** shows public main. Sign-out leaves local data on the device.
+- **More → Delete revision** asks for confirmation. It closes the private PR, deletes its private branch and clears local edits on this device. For an unsaved revision it only removes the local copy. Public PRs and published files are unaffected. If the PR closes but the branch remains, check for newer edits before retrying. **Discard local edits** leaves the remote revision intact.
 - **Publish** is enabled after saving. Review the entire private revision first, including comments inside Markdown, image metadata and YAML. Confirm the file list to make those files immediately public on a fresh branch. A public PR opens for CI and manual merge. No private PR descriptions, discussions or history are copied. Cancel before confirmation to keep everything private. If PR creation fails after the commit, the branch is already public. Check GitHub before retrying.
 - Publishing covers the entire revision, up to 50 changed documents and 20 referenced UUID uploads. Deletions and renames are unsupported. After merge, close the private PR without merging. Start a fresh revision for further changes.
 

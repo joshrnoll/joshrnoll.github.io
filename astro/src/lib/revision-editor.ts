@@ -1,5 +1,5 @@
 import { login } from './cms-login';
-import { publishRevision, revisionsApi, Problem, type Save } from './cms-github';
+import { deleteRevision, publishRevision, revisionsApi, Problem, type Save } from './cms-github';
 import { renderWriting } from './cms-writing';
 import { pickImage, setPrivateUploads } from './cms-images';
 import { get, set, del, keys } from 'idb-keyval';
@@ -38,8 +38,6 @@ let revisions: Revision[] = [];
 let busy = false;
 let path = '';
 let autoSlug = false;
-let source = false;
-let sourceOnly = false;
 const local = new Map<string, string>();
 let index: ReturnType<typeof postIndex> = [];
 const editable = () => !!session && !!draft && !busy;
@@ -151,13 +149,11 @@ function controls() {
   element('signin').hidden = !!session;
   element('picker-label').hidden = more.hidden = !session;
   element('new-revision').hidden = !session || !!draft;
-  element('library').hidden = !session || !main;
   for (const key of ['new-note', 'new-article', 'save', 'discard']) element(key).hidden = !editable();
   element<HTMLButtonElement>('save').disabled = !draft || busy || !Object.keys(draft.changes).length;
-  element('metadata').hidden = element('source').hidden = !path || !editable() || !files()[path];
-  if (sourceOnly) element('source').hidden = true;
-  element('source').textContent = source ? 'Visual editor' : 'Edit Markdown';
+  element('metadata').hidden = !path || !editable() || !files()[path];
   element('remove-note').hidden = !path || !editable() || !draft?.changes[path] || !!draft.base.files[path];
+  element('delete-revision').hidden = !editable();
   const publish = element<HTMLButtonElement>('publish');
   publish.hidden = demo || !draft?.base.revision;
   publish.disabled = busy || !draft || !!Object.keys(draft.changes).length;
@@ -179,7 +175,6 @@ function navigate(url: string) {
 function openPost(file: string, fresh = false) {
   path = file;
   autoSlug = fresh;
-  source = false;
   navigate(noteCanvas);
 }
 
@@ -249,8 +244,6 @@ function paintCanvas() {
     /<(?:img|div|video|iframe|details|table|figure|style|script|span|a|br)\b|<!--|^\s*\|.*\||^\[.+?\]:/im.test(
       markdown,
     );
-  sourceOnly = risky;
-  source = source || risky;
   const head = demo ? '' : (draft?.base.head ?? main.head);
   body.pickImage = (insert) => pickImage(files(), head, insert);
   body.display(
@@ -261,7 +254,7 @@ function paintCanvas() {
       markdown = value;
       save();
     },
-    source,
+    risky,
     async (file, data) => {
       if (!owner || draft !== owner || !editable()) throw new Error('Open a revision to upload an image.');
       await set('image/' + file, data);
@@ -331,7 +324,12 @@ async function select(id: string) {
   if (id === 'main') {
     main = await api<Snapshot>('main');
     draft = undefined;
-  } else if (saved && (!saved.base.revision || Object.keys(saved.changes).length)) {
+  } else if (
+    saved &&
+    (!saved.base.revision ||
+      Object.keys(saved.changes).length ||
+      !revisions.some((pr) => String(pr.number) === id))
+  ) {
     draft = saved;
   } else {
     const base = await api<Snapshot>(id);
@@ -347,9 +345,9 @@ async function select(id: string) {
     };
   }
   setPrivateUploads(draft?.base.uploads);
-  source = autoSlug = false;
+  autoSlug = false;
   index = postIndex(files());
-  message(draft ? 'Tap text to edit or open Posts.' : 'Main · Read only');
+  message(draft ? 'Tap text to edit or select a post on the site.' : 'Main · Read only');
 }
 
 async function connect() {
@@ -429,7 +427,7 @@ form.onsubmit = (event) => {
     };
     await persist(draft);
     form.reset();
-    message('Tap the homepage to edit or open Posts.');
+    message('Tap the homepage to edit or select a post on the site.');
   });
 };
 for (const kind of ['note', 'article']) {
@@ -441,14 +439,12 @@ for (const kind of ['note', 'article']) {
   };
 }
 
-function showPanel(title: string, apply?: () => void) {
+function showPanel(title: string, apply: () => void) {
   more.open = false;
   fields.replaceChildren();
   element('panel-title').textContent = title;
-  element('apply').hidden = !apply;
   element<HTMLFormElement>('panel-form').onsubmit = (event) => {
     event.preventDefault();
-    if (!apply) return;
     try {
       apply();
       panel.close();
@@ -469,26 +465,6 @@ function field(label: string, value: string, rows = 0) {
   fields.append(wrapper);
   return input;
 }
-element('library').onclick = () => {
-  showPanel('Posts');
-  const search = field('Find an article or note', '');
-  search.focus();
-  index = postIndex(files());
-  for (const item of index) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = item.label;
-    button.onclick = () => {
-      panel.close();
-      openPost(item.path);
-    };
-    fields.append(button);
-  }
-  search.oninput = () =>
-    fields.querySelectorAll('button').forEach((button) => {
-      button.hidden = !button.textContent?.toLowerCase().includes(search.value.toLowerCase());
-    });
-};
 element('metadata').onclick = () => {
   const post = readPost(files()[path]);
   const meta = post.meta;
@@ -527,11 +503,6 @@ element('metadata').onclick = () => {
   toc.checked = !!meta.get('toc');
   toc.parentElement!.hidden = !article;
 };
-element('source').onclick = () => {
-  source = !source;
-  more.open = false;
-  paintCanvas();
-};
 element('remove-note').onclick = () => {
   if (!draft || draft.base.files[path] || !confirm('Remove this new post?')) return;
   delete draft.changes[path];
@@ -551,6 +522,38 @@ element('discard').onclick = () => {
     navigate('/');
   });
 };
+element('delete-revision').onclick = () => {
+  if (!draft || !editable()) return;
+  const item = draft;
+  const number = item.base.revision?.number;
+  const effect =
+    number && !demo
+      ? `Close private PR #${number}, delete its remote branch and discard local edits. Public PRs and published content will stay unchanged.`
+      : 'Delete this revision and its edits from this browser.';
+  if (!confirm(`Delete revision “${item.title}”?\n\n${effect}`)) return;
+  void run(async () => {
+    message('Deleting revision…');
+    if (number) {
+      if (demo) await api('delete');
+      else {
+        // Keep a retry path if the PR closes but branch deletion fails or sign-in expires.
+        await persist(item);
+        await deleteRevision(session, number, item.base.head);
+      }
+    }
+    const id = storageId(item);
+    await del(prefix + id);
+    local.delete(id);
+    revisions = revisions.filter((pr) => pr.number !== number);
+    draft = undefined;
+    setPrivateUploads();
+    path = '';
+    index = postIndex(main.files);
+    navigate('/');
+    message('Revision deleted.');
+  });
+};
+
 element('publish').onclick = () =>
   void run(async () => {
     if (demo || !draft?.base.revision || Object.keys(draft.changes).length) return;

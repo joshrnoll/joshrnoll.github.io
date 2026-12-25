@@ -28,7 +28,7 @@ function github(request, url) {
   const path = url.pathname.replace('/repos/' + repo, '');
   const body = request.postDataJSON();
   if (expired) return null;
-  if (path === '') return { private: true, full_name: repo };
+  if (path === '') return { private: true, full_name: repo, node_id: 'private-repo' };
   if (path === '/repos/joshrnoll/joshrnoll.github.io/git/ref/heads/main') return { object: { sha: main } };
   if (path === '/contents/.cms-base') return { content: btoa(main) };
   if (path.startsWith(publicPath + '/git/ref/heads/cms-publish/')) return undefined;
@@ -52,6 +52,7 @@ function github(request, url) {
     pull = {
       ...body,
       number: 42,
+      node_id: 'private-pr',
       html_url: 'https://github.com/' + repo + '/pull/42',
       state: 'open',
       base: { ref: 'main' },
@@ -71,6 +72,20 @@ function github(request, url) {
   }
   if (path.startsWith('/git/ref/heads/cms-revision/')) return ref ? { object: { sha: ref } } : undefined;
   assert.equal(path, '/graphql');
+  if (body.query.includes('closePullRequest')) {
+    assert.equal(body.variables.id, 'private-pr');
+    pull.state = 'closed';
+    return { data: { closePullRequest: { pullRequest: { state: 'CLOSED' } } } };
+  }
+  if (body.query.includes('updateRefs')) {
+    assert.equal(pull.state, 'closed');
+    assert.deepEqual(body.variables.input, {
+      repositoryId: 'private-repo',
+      refUpdates: [{ name: 'refs/heads/' + branch, beforeOid: ref, afterOid: '0'.repeat(40) }],
+    });
+    ref = undefined;
+    return { data: { updateRefs: { clientMutationId: null } } };
+  }
   const { input, ref: expression } = body.variables;
   if (input) {
     if (input.branch.repositoryNameWithOwner === 'joshrnoll/joshrnoll.github.io') {
@@ -249,6 +264,24 @@ try {
     await frame.locator('.nav-links a[href="/posts/"]').tap();
     await frame.locator('.blog-card a').filter({ hasText: 'Coffee notes' }).waitFor();
   }
+  assert.equal(await page.locator('#library, #source').count(), 0);
+  await page.click('#more summary');
+  page.once('dialog', async (dialog) => {
+    assert.match(dialog.message(), /Coffee notes/);
+    assert.match(dialog.message(), /private PR #42/);
+    await dialog.dismiss();
+  });
+  await page.click('#delete-revision');
+  assert.equal(pull.state, 'open');
+  assert.ok(ref);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.click('#delete-revision');
+  await page.getByText('Revision deleted.').waitFor();
+  assert.equal(pull.state, 'closed');
+  assert.equal(ref, undefined);
+  assert.equal(await page.inputValue('#picker'), 'main');
+  assert.equal(await page.locator('#picker option').count(), 1);
+  assert.ok(await page.locator('#delete-revision').isHidden());
   await page.selectOption('#picker', 'main');
   await page.getByText('Main · Read only').waitFor();
   assert.equal(await frame.getByText('Coffee notes').count(), 0);
@@ -261,7 +294,7 @@ try {
   await capture('expired');
   assert.deepEqual(errors, []);
   console.log(
-    'Passed login, local restore, private PR, second save, remote restore, cancel, publish, archive, Main, logout and expired credentials.',
+    'Passed login, local restore, private PR, second save, remote restore, cancel, publish, archive, delete revision, Main, logout and expired credentials.',
   );
 } finally {
   await browser.close();

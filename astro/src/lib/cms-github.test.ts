@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { publishRevision, revisionsApi, type Save } from './cms-github';
+import { deleteRevision, publishRevision, revisionsApi, type Save } from './cms-github';
 
 afterEach(() => vi.unstubAllGlobals());
 function mockGitHub(reply: (url: string, init: { method: string; body: string }) => Promise<Response>) {
@@ -306,4 +306,52 @@ test('prevents a merged revision from seeding another private branch', async () 
       files: { 'site/home.yaml': 'tagline: new' },
     }),
   ).rejects.toThrow(/empty template/);
+});
+
+test('deletion closes only the private PR and conditionally removes its branch, including retries', async () => {
+  const repo = pr.head.repo.full_name;
+  const privatePull = { ...pr, node_id: 'pull-id' };
+  let attempts = 0;
+  mockGitHub(async (url, init) => {
+    if (url.endsWith('/repos/' + repo))
+      return Response.json({ private: true, full_name: repo, node_id: 'repo-id' });
+    if (url.endsWith('/pulls/12')) return Response.json(privatePull);
+    if (url.endsWith('/git/ref/heads/' + branch)) return Response.json({ object: { sha: saved } });
+    assert.equal(url, 'https://api.github.com/graphql');
+    const { query, variables } = JSON.parse(init.body);
+    if (query.includes('closePullRequest')) {
+      assert.equal(privatePull.state, 'open');
+      assert.equal(variables.id, 'pull-id');
+      privatePull.state = 'closed';
+      return Response.json({ data: { closePullRequest: { pullRequest: { state: 'CLOSED' } } } });
+    }
+    assert.equal(privatePull.state, 'closed');
+    assert.match(query, /updateRefs/);
+    assert.deepEqual(variables.input, {
+      repositoryId: 'repo-id',
+      refUpdates: [{ name: 'refs/heads/' + branch, beforeOid: saved, afterOid: '0'.repeat(40) }],
+    });
+    attempts++;
+    if (attempts === 1) return Response.json({ errors: [{ message: 'branch protected' }] });
+    return Response.json({ data: { updateRefs: { clientMutationId: null } } });
+  });
+  await expect(deleteRevision(token, 12, saved)).rejects.toThrow(/Private PR closed/);
+  await deleteRevision(token, 12, saved);
+  assert.equal(attempts, 2);
+});
+
+test('deletion rejects stale, merged, unrelated and forked revisions before any mutation', async () => {
+  for (const pull of [
+    { ...pr, head: { ...pr.head, sha: head } },
+    { ...pr, merged: true },
+    { ...pr, head: { ...pr.head, ref: 'main' } },
+    { ...pr, head: { ...pr.head, repo: { full_name: 'other/website-drafts' } } },
+  ]) {
+    mockGitHub(async (url, init) => {
+      assert.equal(init.method, 'GET');
+      if (url.endsWith('/pulls/12')) return Response.json({ ...pull, node_id: 'pull-id' });
+      return Response.json({ private: true, full_name: pr.head.repo.full_name, node_id: 'repo-id' });
+    });
+    await expect(deleteRevision(token, 12, saved)).rejects.toMatchObject({ status: expect.any(Number) });
+  }
 });
