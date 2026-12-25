@@ -184,6 +184,24 @@ try {
   await frame.locator('.back-link').click();
   await frame.locator('.blog-card a').filter({ hasText: 'Coffee notes' }).waitFor();
   await capture('archive');
+  if (mobile) {
+    // Simulate the gap between 100vh and the visible area with browser controls shown.
+    const tallBody = await page.addStyleTag({ content: 'body { min-height: calc(100vh + 90px) }' });
+    await page.evaluate(() => window.scrollTo({ top: 90, behavior: 'instant' }));
+    await frame.locator('body').evaluate(() => window.scrollTo({ top: 360, behavior: 'instant' }));
+    const home = frame.locator('.site-brand');
+    const bounds = await home.boundingBox();
+    assert.ok(bounds && bounds.y >= 0 && bounds.y < 60, JSON.stringify(bounds));
+    await frame.locator('.menu-toggle').tap();
+    await frame.locator('.nav-links a[href="/posts/"]').waitFor({ state: 'visible' });
+    await home.tap();
+    await frame.locator('[data-cms-about]').waitFor();
+    await tallBody.evaluate((style) => style.remove());
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await frame.locator('.menu-toggle').tap();
+    await frame.locator('.nav-links a[href="/posts/"]').tap();
+    await frame.locator('.blog-card a').filter({ hasText: 'Coffee notes' }).waitFor();
+  }
   await page.selectOption('#picker', 'main');
   await page.getByText('Main · Read only').waitFor();
   assert.equal(await frame.getByText('Coffee notes').count(), 0);
