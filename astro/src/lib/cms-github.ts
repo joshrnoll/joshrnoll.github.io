@@ -106,10 +106,11 @@ async function listRevisions(token: string) {
   }
 }
 
-async function getPull(token: string, number: string | number) {
+async function getPull(token: string, number: string | number, allowClosed = false) {
   const pr = await repository(token, `/pulls/${number}`, undefined, { missing: true });
   if (!pr || !isRevision(pr)) throw new Problem(404, 'Revision not found.');
-  if (pr.state !== 'open') throw new Problem(409, 'This revision is closed. Start another from Main.');
+  if (!allowClosed && pr.state !== 'open')
+    throw new Problem(409, 'This revision is closed. Start another from Main.');
   return pr;
 }
 
@@ -125,6 +126,50 @@ function toBase64(value: string) {
 async function checkPrivate(token: string) {
   const info = await repository(token, '');
   if (!info.private || info.full_name !== repo) throw new Problem(403, 'Draft repository must be private.');
+  return info.node_id as string;
+}
+
+export async function deleteRevision(token: string, number: number, head: string) {
+  if (!Number.isSafeInteger(number) || number < 1 || !sha.test(head))
+    throw new Problem(400, 'Invalid revision.');
+  const repositoryId = await checkPrivate(token);
+  const pr = await getPull(token, number, true);
+  if (!repositoryId || !pr.node_id || pr.merged || pr.head.sha !== head)
+    throw new Problem(409, 'Revision changed or merged. Check the private PR before deleting.');
+
+  // A retry may find a closed PR if the second request failed.
+  if (pr.state === 'open') {
+    const closed = await github(token, '/graphql', {
+      query: `mutation Close($id: ID!) {
+        closePullRequest(input: { pullRequestId: $id }) { pullRequest { state } }
+      }`,
+      variables: { id: pr.node_id },
+    });
+    if (closed.data?.closePullRequest?.pullRequest?.state !== 'CLOSED')
+      throw new Problem(409, 'Could not confirm the private PR closed. Check GitHub and retry.');
+  }
+
+  // Compare and delete atomically so a concurrent push survives even after PR closure.
+  try {
+    const result = await github(token, '/graphql', {
+      query: 'mutation Delete($input: UpdateRefsInput!) { updateRefs(input: $input) { clientMutationId } }',
+      variables: {
+        input: {
+          repositoryId,
+          refUpdates: [{ name: 'refs/heads/' + pr.head.ref, beforeOid: head, afterOid: '0'.repeat(40) }],
+        },
+      },
+    });
+    if (result.data?.updateRefs && !result.errors?.length) return;
+    const ref = await repository(token, '/git/ref/heads/' + pr.head.ref, undefined, { missing: true });
+    if (!ref) return;
+  } catch (error) {
+    if (error instanceof Problem && error.status === 401) throw error;
+  }
+  throw new Problem(
+    409,
+    'Private PR closed. Check the branch for newer edits before retrying Delete revision.',
+  );
 }
 
 // A merged private revision would silently seed later revisions with its contents.

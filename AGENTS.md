@@ -67,7 +67,6 @@ Draft posts (`draft: true` in frontmatter) are excluded from production builds.
 
 ## Private CMS workflow
 
-- This repository is public. Keep unpublished text, images, PR descriptions and editorial discussion in the private joshrnoll/website-drafts repository. Read its AGENTS.md before writing there. A draft PR or draft: true in this repository is still public.
-- Private main is an empty template. One open private PR from cms-revision/<UUID v4> represents one revision. Its .cms-base pins a public main commit. Only edited content and new uploads belong on the private branch. Never merge private revisions into either main branch.
-- Save privately writes to website-drafts. Publish requires explicit confirmation and copies supported changed files plus referenced uploads to a new public cms-publish/ branch for review. Never push directly to main, mirror private history, or publish on an agent's own initiative.
-- Use separate draft-only credentials for writing agents. The editor GitHub App is limited to these two repositories. See docs/cms-setup.md for setup, conflict handling and tests.
+Unless the user explicitly asks you to write content directly to `joshrnoll/joshrnoll.github.io`, create or update a pull request in `joshrnoll/website-drafts` for drafts and their images. Read the private repository’s AGENTS.md for the branch naming and file layout the CMS expects.
+
+This repository is public, including draft PRs and files marked `draft: true`. Keep private history and editorial discussion in the drafts repository. Never merge a private revision into main. See [CMS setup](docs/cms-setup.md) for the publishing workflow.
