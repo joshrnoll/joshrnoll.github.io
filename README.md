@@ -7,3 +7,5 @@ Build the complete site with `bash scripts/build-site.sh`. Set `SKIP_RESUME_BUIL
 GitHub Pages deploys from `main` using `.github/workflows/pages.yml`.
 
 Write posts in the browser at `/admin/` with the revision editor. See `docs/cms-setup.md`.
+
+Draft and publish content through `joshrnoll/website-drafts`. Detailed publishing guidance lives in `joshrnoll/home-repo` (`AGENTS.md` at `$HOME/repos/home-repo/AGENTS.md` or https://github.com/joshrnoll/home-repo).

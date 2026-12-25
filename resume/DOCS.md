@@ -1,6 +1,6 @@
 # My Cloud Resume
 
-This project implements a cloud-hosted resume website, originally started as part of the [Cloud Resume Challenge](https://cloudresumechallenge.dev/). The resume is deployed to Azure Blob Storage and accessible at https://joshrnoll.com/resume/.
+This project implements Josh Noll's resume website, originally started as part of the [Cloud Resume Challenge](https://cloudresumechallenge.dev/). The resume is served at https://joshrnoll.com/resume/ as part of this website repository.
 
 ## How It Works
 
@@ -10,8 +10,8 @@ The project uses a hybrid resume generation system with `resume.yaml` as the sin
 - **Build Process**: Running `python make.py` generates two outputs:
   - **HTML**: Rendered via Jinja2 template (`templates/resume.html.jinja`) for web display
   - **PDF**: Generated via `rendercv` CLI tool for download
-- **Deployment**: Both `index.html` and `resume.pdf` are copied to the `src/` directory and synced to Azure Blob Storage
-- **CI/CD**: Gitea Actions automatically builds and deploys the site on every push to the main branch
+- **Site integration**: Both `index.html` and `resume.pdf` are copied to the `src/` directory. The full site build (`bash scripts/build-site.sh` from the repository root) inlines the resume HTML and copies resume assets into the site output.
+- **CI/CD**: GitHub Pages deploys the full site from `main` using `.github/workflows/pages.yml`
 
 The generated resume website includes action buttons for LinkedIn, GitHub, personal website, and PDF download.
 
@@ -28,12 +28,6 @@ The default `python make.py` still regenerates `src/index.html` and `src/resume.
 
 ## Setting up a developer environment
 
-1. Install `azcopy` if you don't already have it
-
-```
-brew install azcopy
-```
-
 1. Set up the python venv
 
 ```
@@ -48,10 +42,6 @@ source ./venv/bin/activate
 pip install -r requirements.txt
 ```
 
-2. Edit `resume.yaml` to make updates to the reusme.
-3. Run `python make.py` to generate a new index.html
-4. Copy to Azure blob storage account
-
-```bash
-azcopy sync "./src" "https://<storage-account>.blob.core.windows.net/%24web?<sas-token>" --recursive --delete-destination=true
-```
+2. Edit `resume.yaml` to make updates to the resume.
+3. Run `python make.py` to generate a new index.html and resume.pdf.
+4. From the repository root, run `bash scripts/build-site.sh` to build the full site. Set `SKIP_RESUME_BUILD=1` to reuse the committed resume output.

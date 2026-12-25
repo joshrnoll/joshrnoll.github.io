@@ -28,7 +28,7 @@ console.table(performance.getEntriesByType('measure')
 
 ## Working with agents
 
-Private main contains only a template. Follow [the private instructions](https://github.com/joshrnoll/website-drafts/blob/main/AGENTS.md) for the directory layout and branch names. The CMS overlays supported files from each private revision on the public commit recorded in .cms-base. Never merge revisions into the template. Give Grokbot a separate GitHub App installation restricted to website-drafts with Contents and Pull requests read/write. Do not share the editor credentials.
+Private main contains only a template. Follow [the publishing instructions in home-repo](https://github.com/joshrnoll/home-repo/blob/main/AGENTS.md) (`$HOME/repos/home-repo/AGENTS.md`) for the directory layout, branch names, and publishing workflow. Content drafts live in [website-drafts](https://github.com/joshrnoll/website-drafts). The CMS overlays supported files from each private revision on the public commit recorded in .cms-base. Never merge revisions into the template. Give Grokbot a separate GitHub App installation restricted to website-drafts with Contents and Pull requests read/write. Do not share the editor credentials.
 
 If an agent has pushed a newer commit, copy any unsaved edits before discarding the local copy and reopening the private revision. If the same file changed on public main, reconcile the private file manually and update .cms-base to the current public SHA after reviewing all changes. Reopen the revision before publishing.
 
