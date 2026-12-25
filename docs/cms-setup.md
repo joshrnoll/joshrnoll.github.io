@@ -1,26 +1,44 @@
 # Site editor
 
-Open `/admin/` and sign in with GitHub as `joshrnoll`. Choose **New revision**, enter the PR title and description, then tap the homepage text or use **Posts** to find an article or note. The toolbar also creates new articles and notes.
+Open `/admin/` and sign in with GitHub as `joshrnoll`. Choose **New revision**, enter a private title and description, then tap the homepage text or use **Posts** to find an article or note. The toolbar also creates new articles and notes.
 
 - On the homepage, edit the browser title, tagline, handwritten name and final lines. Change scratch paper, ink, strike-through and link target using the controls under each scrap. Use the pencil beside a group link to edit its label.
 - Use the site navigation to edit Scrapyard, Projects and Homelab directly. Project options include the image, technologies, links, related articles and homepage feature order. Tap About or a Homelab paragraph to edit its Markdown, then tap outside to see formatting.
 - Collapse the floating toolbar with the down arrow. The pencil reopens it.
 - In a post, type `/` at the start of a paragraph or tap the six dots for block options. Hold the handle and drag to move a block. Select the code language in the active code block. Choose **Site images** to search by folder or filename and reuse an image with its own alt text. Choose **Upload image** for a PNG, JPEG, WebP or GIF up to 5 MB. Keep the combined save request under 8 MiB including base64 encoding.
-- **More → Post settings** edits metadata. A hidden post stays out of production after merge. Markdown mode preserves legacy HTML and tables. Check the GitHub diff before merging, particularly for older Markdown.
-- Local changes live in IndexedDB on this device. **Save** commits the changed files and images together and creates or updates a public draft PR. Select Main in the revision picker to view the published branch. Review and merge in GitHub after the site build passes.
+- **More → Post settings** edits metadata. Clear the hidden setting before publishing. Markdown mode preserves legacy HTML and tables.
+- Typing autosaves to IndexedDB in this browser. **Save privately** commits to an open private PR in [website-drafts](https://github.com/joshrnoll/website-drafts). Use **More → Open private PR** to collaborate. **Main** shows public main. Sign-out leaves local data on the device.
+- **Publish** is enabled after saving. Review the entire private revision first, including comments inside Markdown, image metadata and YAML. Confirm the file list to make those files immediately public on a fresh branch. A public PR opens for CI and manual merge. No private PR descriptions, discussions or history are copied. Cancel before confirmation to keep everything private. If PR creation fails after the commit, the branch is already public. Check GitHub before retrying.
+- Publishing covers the entire revision, up to 50 changed documents and 20 referenced UUID uploads. Deletions and renames are unsupported. After merge, close the private PR without merging. Start a fresh revision for further changes.
+
+## Working with agents
+
+Private main contains only a template. Follow [the private instructions](https://github.com/joshrnoll/website-drafts/blob/main/AGENTS.md) for the directory layout and branch names. The CMS overlays supported files from each private revision on the public commit recorded in .cms-base. Never merge revisions into the template. Give Grokbot a separate GitHub App installation restricted to website-drafts with Contents and Pull requests read/write. Do not share the editor credentials.
+
+If an agent has pushed a newer commit, copy any unsaved edits before discarding the local copy and reopening the private revision. If the same file changed on public main, reconcile the private file manually and update .cms-base to the current public SHA after reviewing all changes. Reopen the revision before publishing.
 
 ## Local demo
 
 From `astro/`, run `PUBLIC_REVISION_DEMO=true npm run dev`. Visit `/admin/` and choose **Open demo editor**. The demo reads checkout content and saves revisions in this browser. Production builds always use GitHub.
 
-## Production sign-in
+## Production GitHub App
 
-Use the existing GitHub OAuth app and Cloudflare Worker. The callback stays at `https://cms-oauth.joshrnoll.workers.dev/callback`. The Worker must allow `https://joshrnoll.com` in `ALLOWED_ORIGINS`. Keep the client secret on the Worker. No Worker deployment or KV namespace is needed.
+1. As joshrnoll, [register the private editor App](https://github.com/settings/apps/new?name=joshrnoll-site-editor&url=https%3A%2F%2Fjoshrnoll.com%2Fadmin%2F&callback_urls%5B%5D=https%3A%2F%2Fcms-oauth.joshrnoll.workers.dev%2Fcallback&public=false&webhook_active=false&contents=write&pull_requests=write). Check the callback is https://cms-oauth.joshrnoll.workers.dev/callback. Disable webhooks, keep user token expiration enabled and choose only this account. Grant Contents and Pull requests read/write with mandatory Metadata read. No other permissions are needed.
+2. Install on **only** joshrnoll/website-drafts and joshrnoll/joshrnoll.github.io. Generate a client secret. Use the client ID, not the numeric App ID. No private key is required for this user authorization flow.
+3. From cms-oauth-worker, sign in to the correct Cloudflare account with Wrangler. Run the commands below and paste values only at the secret prompts. Keep ALLOWED_ORIGINS restricted to https://joshrnoll.com.
 
-1. Open the editor in its own tab. Allow the GitHub sign-in popup.
-2. Review the `public_repo` permission. It can grant write access to other public repositories. The editor checks the account and sends authenticated requests directly to GitHub for this site.
-3. Sign in again after reloading. The editor keeps the token in memory. Sign-out clears the token on this page. It does not revoke the GitHub grant or erase local drafts and uploaded images. Use a trusted device.
-4. To revoke access, remove the OAuth app under GitHub Settings, Applications, Authorized OAuth Apps. A compromised Worker during login or malicious JavaScript on this origin could capture the token.
+```sh
+npx wrangler secret put GITHUB_APP_CLIENT_ID
+npx wrangler secret put GITHUB_APP_CLIENT_SECRET
+npm run deploy
+```
+
+4. Coordinate Worker and site rollout. Close older editor tabs before switching. The old editor writes publicly and the new editor rejects legacy OAuth tokens. Open /admin/ in its own tab, sign in, save a non-sensitive test note, verify its PR is private, reload and verify the note. Cancel Publish to avoid creating public content. After verifying the switch, revoke the old OAuth App grant and remove the old GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET Worker secrets.
+5. The browser holds a GitHub App user token in memory. Reloading requires login. Sign-out clears this tab's token without revoking the grant. Malicious scripts on the editor origin could exercise the installed permissions on both repositories. Use a trusted device.
+
+## Existing drafts
+
+The new picker does not import old public PRs or browser records under github-draft/. Preserve unsaved text and images before rollout. Transfer existing work into separate private revisions and verify it before closing old PRs or deleting anything. Existing public commits, PRs and previously published images remain public. Hiding a post only affects site rendering.
 
 ## Verify a build
 

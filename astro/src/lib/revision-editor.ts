@@ -1,7 +1,7 @@
 import { login } from './cms-login';
-import { revisionsApi, Problem, type Save } from './cms-github';
+import { publishRevision, revisionsApi, Problem, type Save } from './cms-github';
 import { renderWriting } from './cms-writing';
-import { pickImage } from './cms-images';
+import { pickImage, setPrivateUploads } from './cms-images';
 import { get, set, del, keys } from 'idb-keyval';
 import { editSite } from './cms-site';
 import {
@@ -26,7 +26,7 @@ const fields = element('fields');
 const revisionDialog = element<HTMLDialogElement>('revision-dialog');
 const worker = new URL(document.body.dataset.worker!);
 const demo = import.meta.env.DEV && document.body.dataset.demo === 'true';
-const prefix = demo ? 'demo-draft/' : 'github-draft/';
+const prefix = demo ? 'demo-draft/' : 'private-revision/';
 const sessionKey = prefix + 'session';
 const noteCanvas = '/admin/revisions/note/';
 let session = demo ? (sessionStorage.getItem(sessionKey) ?? '') : '';
@@ -67,6 +67,7 @@ function signOut() {
   session = '';
   if (demo) sessionStorage.removeItem(sessionKey);
   draft = undefined;
+  setPrivateUploads();
   revisions = [];
   index = [];
   local.clear();
@@ -132,6 +133,7 @@ function change(file: string, value: string) {
       : 'No pending changes',
   );
   element<HTMLButtonElement>('save').disabled = count === 0;
+  element<HTMLButtonElement>('publish').disabled = count > 0;
 }
 
 function controls() {
@@ -156,11 +158,14 @@ function controls() {
   if (sourceOnly) element('source').hidden = true;
   element('source').textContent = source ? 'Visual editor' : 'Edit Markdown';
   element('remove-note').hidden = !path || !editable() || !draft?.changes[path] || !!draft.base.files[path];
+  const publish = element<HTMLButtonElement>('publish');
+  publish.hidden = demo || !draft?.base.revision;
+  publish.disabled = busy || !draft || !!Object.keys(draft.changes).length;
   const link = element<HTMLAnchorElement>('pull');
   link.hidden = !draft?.base.revision?.url;
   const number = draft?.base.revision?.number;
   if (number && Number.isSafeInteger(number))
-    link.href = 'https://github.com/joshrnoll/joshrnoll.github.io/pull/' + number;
+    link.href = 'https://github.com/joshrnoll/website-drafts/pull/' + number;
   else link.removeAttribute('href');
 }
 
@@ -341,6 +346,7 @@ async function select(id: string) {
       operation: crypto.randomUUID(),
     };
   }
+  setPrivateUploads(draft?.base.uploads);
   source = autoSlug = false;
   index = postIndex(files());
   message(draft ? 'Tap text to edit or open Posts.' : 'Main · Read only');
@@ -545,6 +551,25 @@ element('discard').onclick = () => {
     navigate('/');
   });
 };
+element('publish').onclick = () =>
+  void run(async () => {
+    if (demo || !draft?.base.revision || Object.keys(draft.changes).length) return;
+    message('Checking saved revision…');
+    const number = await publishRevision(session, draft.base.revision.number, draft.base.head, (paths) =>
+      confirm(
+        'Create a public GitHub PR? These files become public immediately, before merge.\n\n' +
+          paths.join('\n'),
+      ),
+    );
+    if (!number) return message('Publication canceled. Draft remains private.');
+    const link = document.createElement('a');
+    link.href = 'https://github.com/joshrnoll/joshrnoll.github.io/pull/' + number;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Review public PR #' + number;
+    element('status').replaceChildren(link);
+  });
+
 element('save').onclick = () =>
   void run(async () => {
     if (!draft) return;
@@ -562,7 +587,7 @@ element('save').onclick = () =>
     if (Object.values(images).reduce((size, value) => size + value.length, 0) > 7900000) {
       throw new Error('Images exceed the save limit. Remove an image or use a smaller file.');
     }
-    message(demo ? 'Saving demo…' : 'Saving to GitHub…');
+    message(demo ? 'Saving demo…' : 'Saving privately…');
     const result = await api<{ head: string; revision: Revision }>('save', {
       number: item.base.revision?.number,
       id: item.id,
@@ -573,7 +598,7 @@ element('save').onclick = () =>
       files: item.changes,
       images,
     });
-    item.base = { head: result.head, revision: result.revision, files: content };
+    item.base = { head: result.head, revision: result.revision, files: content, uploads: item.base.uploads };
     item.changes = {};
     item.images = {};
     item.operation = crypto.randomUUID();
@@ -582,7 +607,7 @@ element('save').onclick = () =>
     local.delete(previous);
     revisions = [result.revision, ...revisions.filter((pr) => pr.number !== result.revision.number)];
     index = postIndex(content);
-    message((demo ? 'Saved demo #' : 'Saved PR #') + result.revision.number);
+    message((demo ? 'Saved demo #' : 'Saved privately · PR #') + result.revision.number);
   });
 controls();
 if (session) void run(connect);

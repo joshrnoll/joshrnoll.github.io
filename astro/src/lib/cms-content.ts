@@ -16,6 +16,7 @@ export interface Revision {
   url: string;
 }
 export interface Snapshot {
+  uploads?: Files;
   head: string;
   files: Files;
   revision: Revision | null;
