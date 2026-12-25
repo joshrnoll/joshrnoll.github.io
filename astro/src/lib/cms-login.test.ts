@@ -3,7 +3,7 @@ import { login } from './cms-login';
 
 const worker = new URL('https://worker.example');
 const hello = 'authorizing:github';
-const success = 'authorization:github:success:{"provider":"github","token":"fixture"}';
+const success = 'authorization:github:success:{"provider":"github","token":"ghu_fixture"}';
 
 function browser() {
   vi.useFakeTimers();
@@ -27,7 +27,7 @@ it('exchanges messages only with the opened Worker popup and only after its hand
   const { page, popup, send } = browser();
   const result = login(worker);
   const [url, target] = page.open.mock.calls[0];
-  expect(String(url)).toBe('https://worker.example/auth?provider=github&scope=public_repo');
+  expect(String(url)).toBe('https://worker.example/auth?provider=github');
   expect(target).toBe('_blank');
   send(success);
   send(hello, worker.origin + '.invalid');
@@ -35,10 +35,10 @@ it('exchanges messages only with the opened Worker popup and only after its hand
   expect(popup.postMessage).not.toHaveBeenCalled();
   send(hello);
   expect(popup.postMessage).toHaveBeenCalledWith(hello, worker.origin);
-  send(success.replace('fixture', 'wrong'), worker.origin + '.invalid');
-  send(success.replace('fixture', 'wrong'), worker.origin, { ...popup });
+  send(success.replace('ghu_fixture', 'wrong'), worker.origin + '.invalid');
+  send(success.replace('ghu_fixture', 'wrong'), worker.origin, { ...popup });
   send(success);
-  await expect(result).resolves.toBe('fixture');
+  await expect(result).resolves.toBe('ghu_fixture');
   send(hello);
   expect(popup.postMessage).toHaveBeenCalledTimes(1);
   expect(popup.close).toHaveBeenCalledOnce();
@@ -48,6 +48,7 @@ it('exchanges messages only with the opened Worker popup and only after its hand
 it.each([
   'error:{"message":"untrusted"}',
   'success:untrusted',
+  'success:{"provider":"github","token":"gho_legacy"}',
   'success:{"provider":"other","token":"untrusted"}',
   'success:{"provider":"github","token":"untrusted\\n"}',
   'success:{"provider":"github","token":null}',

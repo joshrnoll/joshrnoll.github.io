@@ -2,7 +2,7 @@
   "name": "cms-oauth",
   "private": true,
   "type": "module",
-  "description": "GitHub OAuth proxy for Decap CMS on joshrnoll.com",
+  "description": "GitHub App sign-in for the site editor on joshrnoll.com",
   "scripts": {
     "test": "node --test",
     "dev": "npx wrangler dev",

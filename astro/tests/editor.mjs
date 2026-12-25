@@ -4,10 +4,10 @@ import { chromium } from 'playwright';
 import worker from '../../cms-oauth-worker/src/index.js';
 
 const site = 'https://site.test';
-const token = 'fixture-credential-only';
-const env = { GITHUB_CLIENT_ID: 'fixture', GITHUB_CLIENT_SECRET: 'fixture', ALLOWED_ORIGINS: site };
+const token = 'ghu_fixture-credential-only';
+const env = { GITHUB_APP_CLIENT_ID: 'fixture', GITHUB_APP_CLIENT_SECRET: 'fixture', ALLOWED_ORIGINS: site };
 const main = 'a'.repeat(40);
-const repo = 'joshrnoll/joshrnoll.github.io';
+const repo = 'joshrnoll/website-drafts';
 const files = {};
 for (const directory of ['site', 'blog', 'notes']) {
   for (const file of readdirSync('src/content/' + directory)) {
@@ -15,6 +15,9 @@ for (const directory of ['site', 'blog', 'notes']) {
       files[directory + '/' + file] = readFileSync('src/content/' + directory + '/' + file, 'utf8');
   }
 }
+const overlay = {};
+const publicPath = '/repos/joshrnoll/joshrnoll.github.io';
+let publication;
 let ref;
 let branch;
 let pull;
@@ -25,10 +28,25 @@ function github(request, url) {
   const path = url.pathname.replace('/repos/' + repo, '');
   const body = request.postDataJSON();
   if (expired) return null;
+  if (path === '') return { private: true, full_name: repo };
+  if (path === '/repos/joshrnoll/joshrnoll.github.io/git/ref/heads/main') return { object: { sha: main } };
+  if (path === '/contents/.cms-base') return { content: btoa(main) };
+  if (path.startsWith(publicPath + '/git/ref/heads/cms-publish/')) return undefined;
+  if (path === publicPath + '/git/refs') {
+    assert.equal(body.sha, main);
+    publication = body.ref.slice('refs/heads/'.length);
+    assert.match(publication, /^cms-publish\//);
+    return {};
+  }
+  if (path === publicPath + '/pulls') {
+    if (!body) return [];
+    assert.deepEqual(body, { title: 'Publish site revision', head: publication, base: 'main' });
+    return { number: 84 };
+  }
   if (path === '/user') return { login: 'joshrnoll' };
   if (path === '/pulls' && body) {
     assert.equal(body.base, 'main');
-    assert.equal(body.draft, true);
+    assert.equal(body.draft, undefined);
     assert.equal(body.head, branch);
     assert.equal(pull, undefined);
     pull = {
@@ -44,6 +62,7 @@ function github(request, url) {
   if (path === '/pulls') return pull ? [pull] : [];
   if (path === '/pulls/42') return pull;
   if (path === '/git/ref/heads/main') return { object: { sha: main } };
+  if (path === '/git/trees/' + main) return { tree: [] };
   if (path === '/git/refs') {
     assert.match(body.ref, /^refs\/heads\/cms-revision\//);
     branch = body.ref.slice('refs/heads/'.length);
@@ -54,20 +73,34 @@ function github(request, url) {
   assert.equal(path, '/graphql');
   const { input, ref: expression } = body.variables;
   if (input) {
+    if (input.branch.repositoryNameWithOwner === 'joshrnoll/joshrnoll.github.io') {
+      assert.equal(input.branch.branchName, publication);
+      assert.equal(input.expectedHeadOid, main);
+      assert.equal(input.fileChanges.additions.length, 1);
+      const file = input.fileChanges.additions[0];
+      assert.equal(
+        Buffer.from(file.contents, 'base64').toString(),
+        overlay[file.path.slice('astro/src/content/'.length)],
+      );
+      return { data: { createCommitOnBranch: { commit: { oid: 'e'.repeat(40) } } } };
+    }
+    assert.equal(input.branch.repositoryNameWithOwner, repo);
     assert.equal(input.branch.branchName, branch);
     assert.equal(input.expectedHeadOid, ref);
     for (const file of input.fileChanges.additions) {
+      if (file.path === '.cms-base') continue;
       assert.match(file.path, /^astro\/src\/content\/notes\//);
       const text = Buffer.from(file.contents, 'base64').toString();
       assert.ok(!text.includes(token));
       assert.match(text, /Coffee/);
+      overlay[file.path.slice('astro/src/content/'.length)] = text;
     }
     ref = (++commits === 1 ? 'b' : 'c').repeat(40);
     if (pull) pull.head.sha = ref;
     return { data: { createCommitOnBranch: { commit: { oid: ref } } } };
   }
   const directory = expression.split('/').at(-1);
-  const entries = Object.entries(files)
+  const entries = Object.entries(body.query.includes('website-drafts') ? overlay : files)
     .filter(([key]) => key.startsWith(directory + '/'))
     .map(([key, text]) => ({ name: key.split('/')[1], object: { isTruncated: false, text } }));
   return { data: { repository: { object: { entries } } } };
@@ -111,7 +144,7 @@ try {
       const response = await worker.fetch(new Request(url, { headers: await request.allHeaders() }), env);
       if (url.pathname === '/auth') {
         const redirect = new URL(response.headers.get('location'));
-        assert.equal(redirect.searchParams.get('scope'), 'public_repo');
+        assert.equal(redirect.searchParams.get('scope'), null);
         const state = redirect.searchParams.get('state');
         return route.fulfill({
           headers: { 'set-cookie': response.headers.get('set-cookie') },
@@ -172,15 +205,29 @@ try {
   assert.equal(stored, false);
 
   await page.reload();
+  await page.waitForFunction(() => !!document.getElementById('signin').onclick);
   await page.click('#signin');
   await title.waitFor();
   assert.equal(await title.textContent(), 'Coffee notes');
   await page.click('#save');
-  await page.getByText('Saved PR #42').waitFor();
+  await page.getByText('Saved privately · PR #42').waitFor();
   await frame.locator('.tiptap').fill('Coffee tastes sweeter after two minutes.');
   await page.click('#save');
-  await page.getByText('Saved PR #42').waitFor();
+  await page.getByText('Saved privately · PR #42').waitFor();
   assert.equal(commits, 2);
+  await page.reload();
+  await page.waitForFunction(() => !!document.getElementById('signin').onclick);
+  await page.click('#signin');
+  await title.waitFor();
+  assert.equal(await title.textContent(), 'Coffee notes');
+  assert.equal(publication, undefined);
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await page.click('#publish');
+  await page.getByText(/Publication canceled/).waitFor();
+  assert.equal(publication, undefined);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.click('#publish');
+  await page.getByText('Review public PR #84').waitFor();
   await frame.locator('.back-link').click();
   await frame.locator('.blog-card a').filter({ hasText: 'Coffee notes' }).waitFor();
   await capture('archive');
@@ -214,7 +261,7 @@ try {
   await capture('expired');
   assert.deepEqual(errors, []);
   console.log(
-    'Passed login, local restore, draft PR, second save, archive, Main, logout and expired credentials.',
+    'Passed login, local restore, private PR, second save, remote restore, cancel, publish, archive, Main, logout and expired credentials.',
   );
 } finally {
   await browser.close();

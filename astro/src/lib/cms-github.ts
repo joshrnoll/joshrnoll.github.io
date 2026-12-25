@@ -1,5 +1,5 @@
 import { parseDocument } from 'yaml';
-import type { Files, Snapshot } from './cms-content';
+import { readPost, validate, type Files, type Snapshot } from './cms-content';
 
 export type Save = {
   head: string;
@@ -21,7 +21,8 @@ type Pull = {
   base: { ref: string };
 };
 
-const repo = 'joshrnoll/joshrnoll.github.io';
+const repo = 'joshrnoll/website-drafts';
+const site = 'joshrnoll/joshrnoll.github.io';
 const owner = 'joshrnoll';
 const contentPath =
   /^(?:(?:blog|notes)\/[a-z0-9]+(?:-[a-z0-9]+)*\.md|site\/(?:home|scraps|projects|homelab)\.yaml)$/;
@@ -72,7 +73,7 @@ export async function revisionsApi(token: string, route: string, value?: Save) {
     const user = await github(token, '/user');
     if (user.login.toLowerCase() !== owner)
       throw new Problem(403, 'This GitHub account cannot edit the site.');
-    return;
+    return checkPrivate(token);
   }
   if (route === 'list') return listRevisions(token);
   if (route === 'main' || /^[1-9][0-9]*$/.test(route)) return readRevision(token, route);
@@ -121,15 +122,43 @@ function toBase64(value: string) {
   return btoa(binary);
 }
 
-async function readRevision(token: string, ref: string) {
-  const pr = ref === 'main' ? null : await getPull(token, ref);
-  const head = pr ? pr.head.sha : (await repository(token, '/git/ref/heads/main')).object.sha;
+async function checkPrivate(token: string) {
+  const info = await repository(token, '');
+  if (!info.private || info.full_name !== repo) throw new Problem(403, 'Draft repository must be private.');
+}
+
+// A merged private revision would silently seed later revisions with its contents.
+async function templateHead(token: string): Promise<string> {
+  const head = (await repository(token, '/git/ref/heads/main')).object.sha;
+  const tree = await repository(token, `/git/trees/${head}?recursive=1`);
+  if (
+    tree.truncated ||
+    tree.tree.some(
+      ({ path }: { path: string }) =>
+        path === '.cms-base' ||
+        (path.startsWith('astro/src/content/') &&
+          contentPath.test(path.slice('astro/src/content/'.length))) ||
+        (path.startsWith('astro/public/') && imagePath.test(path.slice('astro/public/'.length))),
+    )
+  )
+    throw new Problem(
+      409,
+      'Private main contains draft files. Restore the empty template before continuing.',
+    );
+  return head;
+}
+
+async function publicHead(token: string): Promise<string> {
+  return (await github(token, `/repos/${site}/git/ref/heads/main`)).object.sha;
+}
+
+async function readFiles(token: string, name: string, head: string) {
   const files: Files = {};
   // Read the three directories at one immutable commit, including unpublished posts.
   for (const directory of ['site', 'blog', 'notes']) {
     const result = await github(token, '/graphql', {
       query: `query Files($ref: String!) {
-        repository(owner: "joshrnoll", name: "joshrnoll.github.io") {
+        repository(owner: "joshrnoll", name: "${name.split('/')[1]}") {
           object(expression: $ref) { ... on Tree {
             entries { name object { ... on Blob { text isTruncated } } }
           } }
@@ -148,10 +177,51 @@ async function readRevision(token: string, ref: string) {
       files[path] = entry.object.text;
     }
   }
-  return { head, files, revision: pr ? summary(pr) : null };
+  return files;
 }
 
-function prepareChanges(data: Save) {
+async function readOverlay(token: string, head: string) {
+  const marker = await repository(token, `/contents/.cms-base?ref=${head}`);
+  const base = atob(marker.content).trim();
+  if (!sha.test(base)) throw new Problem(422, 'Invalid public base in .cms-base.');
+  const [original, edits] = await Promise.all([readFiles(token, site, base), readFiles(token, repo, head)]);
+  const files = { ...original, ...edits };
+  return { base, original, edits, files };
+}
+
+async function readRevision(token: string, ref: string): Promise<Snapshot> {
+  if (ref === 'main') {
+    const head = await publicHead(token);
+    return { head, files: await readFiles(token, site, head), revision: null };
+  }
+  const pr = await getPull(token, ref);
+  const head = pr.head.sha;
+  const { files, edits } = await readOverlay(token, head);
+  return { head, files, revision: summary(pr), uploads: await readUploads(token, head, edits) };
+}
+
+async function readUploads(token: string, head: string, files: Files) {
+  const paths = new Set<string>();
+  for (const text of Object.values(files)) {
+    for (const match of text.matchAll(/\/(uploads\/[a-f0-9-]{36}\.(?:png|jpg|webp|gif))\b/g))
+      paths.add(match[1]);
+  }
+  const images: Files = {};
+  if (!paths.size) return images;
+  const tree = await repository(token, `/git/trees/${head}?recursive=1`);
+  if (tree.truncated) throw new Problem(422, 'Cannot list all private uploads.');
+  for (const entry of tree.tree) {
+    const path = entry.path.slice('astro/public/'.length);
+    if (!entry.path.startsWith('astro/public/') || !paths.has(path)) continue;
+    if (entry.type !== 'blob' || entry.size > 5 * 1024 * 1024 || !sha.test(entry.sha))
+      throw new Problem(422, 'Invalid private upload.');
+    const blob = await repository(token, '/git/blobs/' + entry.sha);
+    images[path] = blob.content.replace(/\s/g, '');
+  }
+  return images;
+}
+
+function prepareChanges(data: Pick<Save, 'files' | 'images'>) {
   const entries = Object.entries(data.files ?? {});
   const images = Object.entries(data.images ?? {});
   if (!entries.length || entries.length > 50 || images.length > 20) {
@@ -213,13 +283,16 @@ function readSave(data: Save) {
 
 async function saveRevision(token: string, data: Save) {
   const additions = prepareChanges(data);
+  await checkPrivate(token);
+  if (data.number == null) additions.push({ path: '.cms-base', contents: toBase64(data.head + '\n') });
   let pr = data.number == null ? null : await getPull(token, data.number);
   const branch = pr?.head.ref ?? branchPrefix + data.id;
   const retryMarker = `CMS save ${data.operation}`;
   const refPath = `/git/ref/heads/${branch}`;
   let current = (await repository(token, refPath, undefined, { missing: true }))?.object.sha;
 
-  if (current && current !== data.head) {
+  const expected = data.number == null ? await templateHead(token) : data.head;
+  if (current && current !== expected) {
     const commit = await repository(token, `/git/commits/${current}`);
     if (commit.message.trimEnd().split('\n').at(-1) !== retryMarker) {
       throw new Problem(
@@ -229,28 +302,11 @@ async function saveRevision(token: string, data: Save) {
     }
   } else {
     if (!current && data.number != null) throw new Problem(409, 'The revision branch has been removed.');
-    const main = (await repository(token, '/git/ref/heads/main')).object.sha;
-    if (!current && main !== data.head)
-      throw new Problem(409, 'Main has changed. Your draft is still in this browser.');
 
     if (!current) {
-      await repository(token, '/git/refs', { ref: `refs/heads/${branch}`, sha: data.head });
+      await repository(token, '/git/refs', { ref: `refs/heads/${branch}`, sha: expected });
     }
-    const result = await github(token, '/graphql', {
-      query:
-        'mutation Save($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
-      variables: {
-        input: {
-          branch: { repositoryNameWithOwner: repo, branchName: branch },
-          expectedHeadOid: data.head,
-          message: { headline: 'Save site revision', body: retryMarker },
-          fileChanges: { additions },
-        },
-      },
-    });
-    current = result.data?.createCommitOnBranch?.commit?.oid;
-    if (!current)
-      throw new Problem(409, 'GitHub could not update the branch. Your draft is still in this browser.');
+    current = await commitFiles(token, repo, branch, expected, additions, retryMarker);
   }
 
   if (!pr) {
@@ -266,10 +322,100 @@ async function saveRevision(token: string, data: Save) {
         body: data.description,
         base: 'main',
         head: branch,
-        draft: true,
       });
     }
   }
 
   return { head: current, revision: summary(pr) };
+}
+
+async function commitFiles(
+  token: string,
+  target: string,
+  branch: string,
+  expected: string,
+  additions: ReturnType<typeof prepareChanges>,
+  marker: string,
+): Promise<string> {
+  const result = await github(token, '/graphql', {
+    query:
+      'mutation Save($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
+    variables: {
+      input: {
+        branch: { repositoryNameWithOwner: target, branchName: branch },
+        expectedHeadOid: expected,
+        message: { headline: 'Save site revision', body: marker },
+        fileChanges: { additions },
+      },
+    },
+  });
+  const current = result.data?.createCommitOnBranch?.commit?.oid;
+  if (!current)
+    throw new Problem(409, 'GitHub could not update the branch. Your draft is still in this browser.');
+  return current;
+}
+
+// Publication starts with a fresh read of the saved, immutable private snapshot.
+// Never copy private PR metadata, commit messages, or Git ancestry into the site.
+export async function publishRevision(
+  token: string,
+  number: number,
+  head: string,
+  approve: (paths: string[]) => boolean,
+) {
+  await checkPrivate(token);
+  await templateHead(token);
+  const checkHead = async () => {
+    if ((await getPull(token, number)).head.sha !== head)
+      throw new Problem(409, 'Private revision changed. Reopen it before publishing.');
+  };
+  await checkHead();
+  const { base, original, edits } = await readOverlay(token, head);
+  const main = await publicHead(token);
+  const latest = main === base ? original : await readFiles(token, site, main);
+  const files: Files = {};
+  for (const [path, text] of Object.entries(edits)) {
+    if (text === latest[path] || text === original[path]) continue;
+    if (original[path] !== latest[path])
+      throw new Problem(409, 'Public main changed. Reconcile ' + path + ' before publishing.');
+    if (path.endsWith('.md') && readPost(text).meta.get('draft'))
+      throw new Problem(422, 'Clear the hidden setting before publishing ' + path);
+    files[path] = text;
+  }
+  if (!Object.keys(files).length) throw new Problem(422, 'No changes to publish.');
+  validate({ ...latest, ...files }, files);
+  const images = await readUploads(token, head, files);
+  const additions = prepareChanges({ files, images });
+  if (!approve(additions.map((file) => file.path))) return;
+  await checkHead();
+  if ((await publicHead(token)) !== main) throw new Problem(409, 'Public main changed. Try again.');
+  return createPublicPull(token, main, additions);
+}
+
+async function createPublicPull(token: string, main: string, additions: ReturnType<typeof prepareChanges>) {
+  const request = (path: string, body?: unknown, missing = false) =>
+    github(token, `/repos/${site}${path}`, body, { missing });
+  // Retry the same publication after a network failure without duplicating the public commit.
+  const bytes = new TextEncoder().encode(JSON.stringify([main, additions]));
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const id = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const branch = 'cms-publish/' + id.slice(0, 24);
+  const marker = 'CMS publication ' + id;
+  const ref = await request('/git/ref/heads/' + branch, undefined, true);
+  if (!ref) await request('/git/refs', { ref: 'refs/heads/' + branch, sha: main });
+  if (!ref || ref.object.sha === main) {
+    await commitFiles(token, site, branch, main, additions, marker);
+  } else {
+    const commit = await request('/git/commits/' + ref.object.sha);
+    if (!commit.message.trimEnd().endsWith(marker))
+      throw new Problem(409, 'Check the existing public branch.');
+  }
+  const pulls: Pull[] = await request(
+    '/pulls?state=all&base=main&head=' + encodeURIComponent(owner + ':' + branch),
+  );
+  const existing = pulls.find((pr) => pr.head.repo?.full_name === site && pr.head.ref === branch);
+  if (existing && existing.state !== 'open') throw new Problem(409, 'Public PR already closed.');
+  const pr =
+    existing ?? (await request('/pulls', { title: 'Publish site revision', head: branch, base: 'main' }));
+  return pr.number as number;
 }

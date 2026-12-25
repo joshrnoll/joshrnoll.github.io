@@ -1,9 +1,15 @@
 import { get } from 'idb-keyval';
 import type { Files } from './cms-content';
 
+let privateUploads: Files = {};
+export function setPrivateUploads(uploads: Files = {}) {
+  privateUploads = uploads;
+}
+
 export async function loadImage(image: HTMLImageElement, src: string, head: string) {
   if (src.startsWith('/uploads/')) {
-    const data = await get<string>('image/' + src.slice(1)).catch(() => undefined);
+    const data =
+      privateUploads[src.slice(1)] ?? (await get<string>('image/' + src.slice(1)).catch(() => undefined));
     if (data) {
       const ext = src.split('.').pop();
       image.src = 'data:image/' + (ext === 'jpg' ? 'jpeg' : ext) + ';base64,' + data;

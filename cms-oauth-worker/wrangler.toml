@@ -1,4 +1,4 @@
-# Cloudflare Worker that signs Decap CMS users in with GitHub.
+# Cloudflare Worker that signs the site editor in with a GitHub App.
 # Deploy steps and secrets: see README.md in this folder.
 name = "cms-oauth"
 main = "src/index.js"
@@ -10,5 +10,5 @@ workers_dev = true
 # the CMS against a local `npm run dev`.
 ALLOWED_ORIGINS = "https://joshrnoll.com"
 
-# GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are Worker secrets, set with
+# GITHUB_APP_CLIENT_ID and GITHUB_APP_CLIENT_SECRET are Worker secrets, set with
 # `npx wrangler secret put`. Never put them in this file.

@@ -1,21 +1,6 @@
-// GitHub OAuth proxy for Decap CMS.
-//
-// Decap opens GET /auth in a popup. The Worker sends the browser to GitHub,
-// GitHub returns to GET /callback with a code, and the Worker trades the code
-// for a token using the client secret. The callback page hands the token to
-// the Decap window with the postMessage handshake Decap expects:
-//
-//   popup  -> opener  "authorizing:github"            (any origin; no token)
-//   opener -> popup   "authorizing:github"            (reveals the opener's origin)
-//   popup  -> opener  "authorization:github:success:{...}"  (only to ALLOWED_ORIGINS)
-//
-// Environment:
-//   GITHUB_CLIENT_ID      secret, from the GitHub OAuth App
-//   GITHUB_CLIENT_SECRET  secret, from the GitHub OAuth App
-//   ALLOWED_ORIGINS       var, comma-separated origins allowed to receive a token
-
-const STATE_COOKIE = 'decap_oauth_state';
-const SCOPES = new Set(['public_repo', 'repo']);
+// Exchange a GitHub App authorization code for an in-memory user token.
+// The installation determines repository access. Never request OAuth App scopes.
+const STATE_COOKIE = 'cms_app_state';
 
 export default {
   async fetch(request, env) {
@@ -28,18 +13,19 @@ export default {
 };
 
 function startAuth(url, env) {
+  // Older editors ask for public_repo and would write every save to the public site.
+  if (url.searchParams.has('scope')) {
+    return new Response('Reload the updated private editor before signing in.', { status: 400 });
+  }
   const provider = url.searchParams.get('provider') ?? 'github';
   if (provider !== 'github') return new Response('Unsupported provider', { status: 400 });
-  if (!env.GITHUB_CLIENT_ID) return new Response('GITHUB_CLIENT_ID is not set', { status: 500 });
+  if (!env.GITHUB_APP_CLIENT_ID) return new Response('GITHUB_APP_CLIENT_ID is not set', { status: 500 });
 
-  const requested = url.searchParams.get('scope') ?? '';
-  const scope = SCOPES.has(requested) ? requested : 'public_repo';
   const state = randomHex(16);
 
   const authorize = new URL('https://github.com/login/oauth/authorize');
-  authorize.searchParams.set('client_id', env.GITHUB_CLIENT_ID);
+  authorize.searchParams.set('client_id', env.GITHUB_APP_CLIENT_ID);
   authorize.searchParams.set('redirect_uri', `${url.origin}/callback`);
-  authorize.searchParams.set('scope', scope);
   authorize.searchParams.set('state', state);
 
   return new Response(null, {
@@ -69,10 +55,10 @@ async function finishAuth(request, url, env) {
   try {
     const response = await fetch('https://github.com/login/oauth/access_token', {
       method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'decap-cms-oauth-worker' },
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'site-cms-worker' },
       body: JSON.stringify({
-        client_id: env.GITHUB_CLIENT_ID,
-        client_secret: env.GITHUB_CLIENT_SECRET,
+        client_id: env.GITHUB_APP_CLIENT_ID,
+        client_secret: env.GITHUB_APP_CLIENT_SECRET,
         code,
         redirect_uri: `${url.origin}/callback`,
       }),
@@ -82,8 +68,8 @@ async function finishAuth(request, url, env) {
     return callbackPage('error', { message: 'Could not reach GitHub to exchange the code.' }, allowed);
   }
 
-  if (!body.access_token) {
-    return callbackPage('error', { message: body.error_description ?? body.error ?? 'GitHub returned no token.' }, allowed);
+  if (!body.access_token?.startsWith('ghu_')) {
+    return callbackPage('error', { message: body.error_description ?? body.error ?? 'Expected a GitHub App user token.' }, allowed);
   }
   return callbackPage('success', { token: body.access_token, provider: 'github' }, allowed);
 }

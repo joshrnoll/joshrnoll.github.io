@@ -2,7 +2,7 @@ export async function login(worker: URL): Promise<string> {
   if (worker.protocol !== 'https:') throw new Error('GitHub sign-in requires an HTTPS Worker.');
   if (window.top !== window) throw new Error('Open the editor in its own tab to sign in.');
 
-  const url = new URL('/auth?provider=github&scope=public_repo', worker);
+  const url = new URL('/auth?provider=github', worker);
   const popup = window.open(url, '_blank', 'popup,width=560,height=720');
   if (!popup) throw new Error('Allow pop-ups to sign in with GitHub.');
 
@@ -34,7 +34,12 @@ export async function login(worker: URL): Promise<string> {
           if (event.data.startsWith(prefix)) {
             try {
               const { provider, token } = JSON.parse(event.data.slice(prefix.length));
-              if (provider === 'github' && typeof token === 'string' && /^[!-~]+$/.test(token)) {
+              if (
+                provider === 'github' &&
+                typeof token === 'string' &&
+                token.startsWith('ghu_') &&
+                /^[!-~]+$/.test(token)
+              ) {
                 resolve(token);
                 return;
               }
