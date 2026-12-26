@@ -3,7 +3,8 @@ import { common, createLowlight } from 'lowlight';
 import powershell from 'highlight.js/lib/languages/powershell';
 import dockerfile from 'highlight.js/lib/languages/dockerfile';
 import { bindDrag } from './block-drag';
-import { Editor } from '@tiptap/core';
+import { Editor, getMarkRange } from '@tiptap/core';
+import { TextSelection } from '@tiptap/pm/state';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import { Markdown } from '@tiptap/markdown';
@@ -156,7 +157,12 @@ export class NoteEditor extends HTMLElement {
   }
 
   private keydown(event: KeyboardEvent) {
-    if (this.menu.hidden || event.isComposing) return false;
+    if (event.isComposing) return false;
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      this.editLink();
+      return true;
+    }
+    if (this.menu.hidden) return false;
     const buttons = this.menu.querySelectorAll('button');
     if (event.key === 'Enter') buttons[this.selected]?.click();
     else if (event.key === 'Escape') {
@@ -168,6 +174,68 @@ export class NoteEditor extends HTMLElement {
       buttons[this.selected].scrollIntoView({ block: 'nearest' });
     } else return false;
     return true;
+  }
+
+  private canLink() {
+    const editor = this.editor;
+    if (!editor?.isEditable || editor.isActive('codeBlock') || editor.isActive('code')) return false;
+    const { $from, $to } = editor.state.selection;
+    return $from.parent.isTextblock && $from.sameParent($to);
+  }
+
+  private editLink() {
+    if (!this.canLink()) return;
+    const editor = this.editor!;
+    const { doc, selection, schema } = editor.state;
+    const { $from, to } = selection;
+    const range = getMarkRange($from, schema.marks.link);
+    const existing = range && range.to >= to ? range : undefined;
+    const start = existing?.from ?? $from.pos - this.slash.length;
+    const end = existing?.to ?? to;
+    const text = this.slash ? '' : doc.textBetween(start, end);
+    const dialog = window.parent.document.querySelector<HTMLDialogElement>('#link-dialog')!;
+    const url = dialog.querySelector<HTMLInputElement>('[name=href]')!;
+    const label = dialog.querySelector<HTMLInputElement>('[name=label]')!;
+    dialog.querySelector('h1')!.textContent = existing ? 'Edit link' : 'Add link';
+    dialog.querySelector<HTMLButtonElement>('[value=remove]')!.hidden = !existing;
+    const mark = existing ? schema.marks.link.isInSet(doc.nodeAt(start)!.marks) : undefined;
+    url.value = mark?.attrs.href ?? '';
+    label.value = text;
+    url.setCustomValidity('');
+    url.oninput = () => url.setCustomValidity('');
+    dialog.querySelector('form')!.onsubmit = (event) => {
+      if (event.submitter?.getAttribute('value') === 'remove') return;
+      const href = url.value.trim();
+      if (!/^(https?:\/\/[^/]|mailto:.|tel:.|\/(?!\/)|#.)/i.test(href) ||
+          /[\s\\<>]/.test(href) || !URL.canParse(href, 'https://joshrnoll.com')) {
+        event.preventDefault();
+        url.setCustomValidity('Enter a web address, site path, #anchor, mailto: or tel: link.');
+        url.reportValidity();
+      }
+    };
+    this.closeMenu();
+    dialog.returnValue = '';
+    dialog.onclose = () => {
+      dialog.onclose = null;
+      if (editor.isDestroyed || !editor.isEditable || editor.state.doc !== doc) return;
+      const tr = editor.state.tr;
+      if (dialog.returnValue === 'remove') {
+        tr.removeMark(start, end, schema.marks.link);
+      } else if (dialog.returnValue === 'apply') {
+        const href = url.value.trim().replace(/\(/g, '%28').replace(/\)/g, '%29');
+        const value = label.value.trim() || href;
+        if (value !== text) tr.insertText(value, start, end);
+        tr.addMark(start, start + value.length, schema.marks.link.create({ ...mark?.attrs, href }));
+        tr.setSelection(TextSelection.create(tr.doc, start + value.length));
+      }
+      if (tr.docChanged) {
+        tr.removeStoredMark(schema.marks.link);
+        editor.view.dispatch(tr);
+      }
+      editor.commands.focus();
+    };
+    dialog.showModal();
+    url.select();
   }
 
   private refresh() {
@@ -207,6 +275,7 @@ export class NoteEditor extends HTMLElement {
     };
     const choices: Record<string, () => void> = {
       Text: () => chain().clearNodes().run(),
+      ...(this.canLink() ? { Link: () => this.editLink() } : {}),
       Heading: () => chain().setHeading({ level: 2 }).run(),
       Subheading: () => chain().setHeading({ level: 3 }).run(),
       'Bullet list': () => chain().toggleBulletList().run(),

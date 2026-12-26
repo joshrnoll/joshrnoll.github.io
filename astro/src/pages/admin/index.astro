@@ -77,6 +77,19 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
       </form>
     </dialog>
 
+    <dialog id="link-dialog" aria-labelledby="link-heading">
+      <form method="dialog">
+        <h1 id="link-heading">Add link</h1>
+        <label>URL<input name="href" required inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://… or /path/" /></label>
+        <label>Link text<input name="label" placeholder="Use the URL" /></label>
+        <div class="controls">
+          <button value="apply">Apply link</button>
+          <button type="button" data-close="link-dialog">Cancel</button>
+          <button value="remove" formnovalidate>Remove link</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="panel">
       <form id="panel-form">
         <div class="controls"><h2 id="panel-title"></h2><button type="button" data-close="panel">Close</button></div>
