@@ -5,7 +5,7 @@ draft: false
 author: Josh Noll
 tags:
   - Kubernetes
-image: /k8s.svg.png
+image: /uploads/blog/how-to-manage-your-kubernetes-contexts/kubernetes-logo.png
 toc: true
 ---
 

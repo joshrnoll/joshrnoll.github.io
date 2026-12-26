@@ -3,7 +3,7 @@ title: 'Experimenting with NixOS: The Immutable Distro'
 date: '2023-10-23T01:25:17+00:00'
 author: 'Josh Noll'
 draft: false
-image: /wp-content/uploads/2023/10/logo.webp
+image: /uploads/blog/experimenting-with-nixos-the-immutable-distro/nixos-logo.webp
 tags:
   - Automation
   - Linux
@@ -29,7 +29,7 @@ What does this mean for an operating system? Well, immutability can protect you 
 
 ## Enter NixOS
 
-![](/wp-content/uploads/2023/10/logo.webp)
+![](/uploads/blog/experimenting-with-nixos-the-immutable-distro/nixos-logo.webp)
 
 NixOS has just that. It takes an Infrastructure as Code (IaC) approach to your operating system. Instead of manually configuring your system after install by poking around in the settings, running endless commands in the terminal, and rebooting several times, you can declare your configuration in a single file. Installing a new package, enabling a service, or even changing your desktop experience from KDE to GNOME can be done by simply adding or removing a few lines in the configuration.nix file, located at /etc/nixos/configuration.nix, and running:
 
@@ -39,7 +39,7 @@ sudo nixos-rebuild switch
 
  This command will immediately make all the necessary changes declared in your configuration.nix file and make that configuration the default for booting. Because NixOS doesn’t overwrite your previous configurations, it’s possible to rollback to any previous configuration in the boot menu.
 
-![](/wp-content/uploads/2023/10/boot_menu.jpeg)
+![](/uploads/blog/experimenting-with-nixos-the-immutable-distro/boot-menu.jpeg)
 
 You can also roll back to the most recent previous configuration by running:
 
@@ -57,7 +57,7 @@ sudo cp /etc/nixos/configuration.nix /path/to/backup/configuration.nix.bak
 
 NixOS has a pre-built VirtualBox VM that you can deploy instantly and play with. You can download it [here.](https://nixos.org/download#nixos-virtualbox) Be warned: I found this box to be a little finnicky. First, I wanted to check out the configurartion.nix file. So, I logged in with the credentials demo/demo:
 
-![](/wp-content/uploads/2023/10/nix-01.png)
+![](/uploads/blog/experimenting-with-nixos-the-immutable-distro/nix-example.png)
 
 Then I ran:
 
@@ -118,7 +118,7 @@ sudo nixos-rebuild switch
 
 This didn’t appear to have the desired affect. This brought me into a TTY; something that looked like this.
 
-![](/wp-content/uploads/2023/10/tty-1024x247.jpeg)
+![](/uploads/blog/experimenting-with-nixos-the-immutable-distro/tty-1024x247.jpeg)
 
 I logged into the TTY and ran the reboot command. Afterwards the system did boot into a GNOME desktop environment. After witnessing this I assume that it’s best practice in NixOS to reboot the system after making major changes like adding or removing a desktop environment. This could be done by running:
 
@@ -139,7 +139,7 @@ I can only attribute this behavior to one of two things:
 1. I have no idea what I am doing
 2. The VirtualBox demo from Nix’s website has a special configuration that is causing it to behave differently than a machine built with the graphical installer would.
 
-![](/wp-content/uploads/2023/10/graphical_installer.webp)
+![](/uploads/blog/experimenting-with-nixos-the-immutable-distro/graphical-installer.webp)
 
 It’s also possible that both of these things are causing this behavior. Regardless, I decided at this point to nuke the demo machine and build my own VM with the NixOS graphical installer ISO. The installer is very intuitive and easy to work with. It boots into a live environment with a GNOME desktop so you can play around a bit before you run the install. I, however, sent it with the full install immediately. It is a VM after all.
 

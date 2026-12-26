@@ -5,4 +5,4 @@ title: Kubernetes Components
 tags:
   - Kubernetes
 ---
-![Kubernetes components](/notes/kubernetes-components.png)
+![Kubernetes components](/uploads/notes/kubernetes-components/cluster-diagram.png)

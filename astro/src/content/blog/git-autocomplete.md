@@ -5,7 +5,7 @@ draft: false
 author: Josh Noll
 tags:
   - Git
-image: /Git-Icon.png
+image: /uploads/shared/logos/git.png
 toc: true
 ---
 

@@ -8,7 +8,7 @@ tags:
   - Kubernetes
   - Automation
   - Homelab
-image: /securely-exposing-applications-on-kubernetes-with-tailscale/tailscale-kubernetes.png
+image: /uploads/blog/securely-exposing-applications-on-kubernetes-with-tailscale/tailscale-kubernetes.png
 description: Installing the Tailscale Kubernetes operator and using it to securely expose applications to my Tailnet.
 toc: true
 ---
@@ -59,12 +59,12 @@ Now, we need to create an [Oauth client](https://tailscale.com/kb/1215/oauth-cli
 
 *Settings* --> *Oauth clients* --> *Generate Oauth client...*
 
-<img src="/securely-exposing-applications-on-kubernetes-with-tailscale/create-oauth-client-1.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/securely-exposing-applications-on-kubernetes-with-tailscale/create-oauth-client-1.png" HSPACE=15 VSPACE=15>
 
 Ensure you give read/write access to *devices/core* and *keys/authkeys*. Add the *k8s-operator* tag to both. If there are no tag options, double check that you added the correct info to your Tailscale ACL file from the previous step.
 
-<img src="/securely-exposing-applications-on-kubernetes-with-tailscale/create-oauth-client-2.png" HSPACE=15 VSPACE=15 width=350>
-<img src="/securely-exposing-applications-on-kubernetes-with-tailscale/create-oauth-client-3.png" HSPACE=15 VSPACE=15 width=350>
+<img src="/uploads/blog/securely-exposing-applications-on-kubernetes-with-tailscale/create-oauth-client-2.png" HSPACE=15 VSPACE=15 width=350>
+<img src="/uploads/blog/securely-exposing-applications-on-kubernetes-with-tailscale/create-oauth-client-3.png" HSPACE=15 VSPACE=15 width=350>
 
 ### Install the Tailscale Operator
 
@@ -167,7 +167,7 @@ kubectl port-forward service/uptimekuma-service 3001:3001
 
 This will make uptime-kuma available in your browser at ```http://localhost:3001```
 
-<img src="/securely-exposing-applications-on-kubernetes-with-tailscale/uptime-kuma-port-forward.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/securely-exposing-applications-on-kubernetes-with-tailscale/uptime-kuma-port-forward.png" HSPACE=15 VSPACE=15>
 
 But, as I said in the intro... this isn't desirable. Luckily, with the Tailscale Kubernetes operator installed, we can change this by editing two lines:
 
@@ -190,7 +190,7 @@ spec:
 
 Now, open your Tailscale admin console in another window and, in the search bar, enter ```tag:k8s```. It should return zero results right now.
 
-<img src="/securely-exposing-applications-on-kubernetes-with-tailscale/admin-console-no-results.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/securely-exposing-applications-on-kubernetes-with-tailscale/admin-console-no-results.png" HSPACE=15 VSPACE=15>
 
 
 Keep that window open while you re-run:
@@ -201,7 +201,7 @@ kubectl apply -f uptime-kuma.yaml
 
 In a few moments, you should see a machine populate in Tailscale called ```default-uptimekuma-service```:
 
-<img src="/securely-exposing-applications-on-kubernetes-with-tailscale/admin-console-service.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/securely-exposing-applications-on-kubernetes-with-tailscale/admin-console-service.png" HSPACE=15 VSPACE=15>
 
 The reason for the off-putting name, is that the operator will name a LoadBalancer service using this format:
 
@@ -211,7 +211,7 @@ Since we didn't create a namespace for Uptime Kuma, it was added to the default 
 
 Now, we can access Uptime Kuma over Tailscale (using [Magic DNS](https://tailscale.com/kb/1081/magicdns)) at ```http://default-uptimekuma-service:3001```. You could also use the Tailscale IP shown in the admin console rather than the hostname.
 
-<img src="/securely-exposing-applications-on-kubernetes-with-tailscale/uptime-kuma-tailscale-service.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/securely-exposing-applications-on-kubernetes-with-tailscale/uptime-kuma-tailscale-service.png" HSPACE=15 VSPACE=15>
 
 Awesome! Now I have a way to access services running on Kubernetes from outside the cluster. And, it's through Tailscale, so I can it securely from outside of my LAN as well. But, it could be even better...
 
@@ -267,13 +267,13 @@ kubectl apply -f uptime-kuma.yaml
 
 In a few moments, you'll notice ```default-uptimekuma-service``` disappear in Tailscale, and a new machine called simply ```uptimekuma``` will appear.
 
-<img src="/securely-exposing-applications-on-kubernetes-with-tailscale/admin-console-ingress.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/securely-exposing-applications-on-kubernetes-with-tailscale/admin-console-ingress.png" HSPACE=15 VSPACE=15>
 
 Now, we can access Uptime Kuma from ```https://uptimekuma.tailnet-name.ts.net```. 
 
 If you don't know what your tailnet FQDN is, you can find it by going to the *DNS* tab under *Tailnet name*.
 
-<img src="/securely-exposing-applications-on-kubernetes-with-tailscale/uptime-kuma-ingress.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/securely-exposing-applications-on-kubernetes-with-tailscale/uptime-kuma-ingress.png" HSPACE=15 VSPACE=15>
 
 Uptime Kuma is now exposed to our Tailnet over HTTPS with a valid certificate!
 

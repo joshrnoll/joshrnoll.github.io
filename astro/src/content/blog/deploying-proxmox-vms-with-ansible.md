@@ -3,7 +3,7 @@ title: 'Deploying Proxmox VMs with Ansible'
 date: '2024-01-16T22:13:05+00:00'
 author: 'Josh Noll'
 draft: false
-image: /wp-content/uploads/2024/01/1507452.png
+image: /uploads/blog/deploying-proxmox-vms-with-ansible/cover.png
 tags:
   - Ansible
   - Automation
@@ -24,7 +24,7 @@ So far, I’ve gotten a few things figured out. I’ve automated baseline config
 
 ## A Tour of My Proxmox Cluster
 
-![](https://joshrnoll.com/wp-content/uploads/2024/01/promxox-cluster.jpg)
+![](/uploads/blog/deploying-proxmox-vms-with-ansible/proxmox-cluster.jpg)
 
 For context, it’s important that you understand what my proxmox setup looks like. I have a three-node [cluster](https://pve.proxmox.com/wiki/Cluster_Manager) with shared storage configured via [ceph](https://pve.proxmox.com/wiki/Deploy_Hyper-Converged_Ceph_Cluster). Each node is a dell optiplex (two 7040s and one 7050) with one 128gb SSD as a boot drive and an additional mechanical drive for VM storage (varying capacities). These mechanical hard drives are added as OSDs to my Ceph pool (ceph-pool-01) for shared storage and high availability across the cluster.
 
@@ -202,7 +202,7 @@ FAILED! =&gt; {“changed”: false, “msg”: “Reached timeout while waiting
 
 It took me a minute to figure this out. But I realized that this was an issue with the way Ansible uses parallelism. By default, Ansible will run your tasks against the desired hosts in batches, or forks. The default fork value for forks is 5. This means that if our proxmox group had 9 hosts, Ansible would run its tasks against the first 5 all at once, and then the remaining 4 all at once. So what was happening (since I added all 3 of my proxmox nodes to the proxmox group in my hosts file) was that Ansible was trying to clone and start the exact same VM, with the same machine ID, from 3 different hosts all at once. This is what caused the ‘trying to acquire lock’ error. Flipping over to the Proxmox GUI we see this:
 
-![](https://joshrnoll.com/wp-content/uploads/2024/01/Screenshot_20240116_081233-1024x368.png)
+![](/uploads/blog/deploying-proxmox-vms-with-ansible/vm-lock-error-1024x368.png)
 
 You’ll see that there are three simultaneous tasks with the file lock error. One succeeded and two timed out.
 
@@ -247,7 +247,7 @@ There are several fixes for this. We could change the default fork value in our 
 
 After fixing the node value and the parallelism issues, I finally had a completely successful playbook run. The only issue was that my VM didn’t have any network connection. I quickly realized this was because the cloud-init template doesn’t have a VLAN tag.
 
-![](https://joshrnoll.com/wp-content/uploads/2024/01/Screenshot_20240116_083304.png)
+![](/uploads/blog/deploying-proxmox-vms-with-ansible/cloud-init-vlan.png)
 
 Since I have my home network segmented with VLANs, I use the ‘VLAN aware’ feature on my network brigde in proxmox. This allows me to connect the host to a trunk (or tagged) port on the switch, and select the VLAN in the Proxmox GUI when I create a VM. The host will send traffic over the wire pre-tagged with the selected VLAN, allowing it to traverse the trunk port. This gives me added flexibility when creating VMs and it’s something I was previously doing manually after cloning my cloud-init template.
 

@@ -3,7 +3,7 @@ title: 'What is SSL and How Does it Work?'
 date: '2023-10-08T04:17:15+00:00'
 author: 'Josh Noll'
 draft: false
-image: /wp-content/uploads/2023/10/SSL-Certificate-https.jpg
+image: /uploads/blog/what-is-ssl-and-how-does-it-work/ssl-certificate-https.jpg
 description: An overview on TLS/SSL and how it works
 tags:
   - Cybersecurity
@@ -19,7 +19,7 @@ Staying secure on the internet in the early days went about as far as locking up
 
 As the internet expanded, so did the threat landscape. Quickly, it was realized that sending information in plain text was just asking for a man-in-the-middle attack. This is when someone intercepts your communications and either steals it or alters it. A layer of security needed to be added to HTTP as it quickly became the face of the internet.
 
-![](https://joshrnoll.com/wp-content/uploads/2023/10/https-vs-http.jpg)
+![](/uploads/blog/what-is-ssl-and-how-does-it-work/https-vs-http.jpg)
 
 Enter SSL (Secure Sockets Layer). SSL was a protocol created to provide the necessary encryption for HTTP — sparking the birth of HTTPS. You may often hear SSL and TLS (Transport Layer Security) used interchangeably. This is because SSL was technically deprecated in the late 90s in favor of the more modern TLS. At this point, it’s just semantics. Many still refer to it as SSL. Some use the term SSL/TLS. But just know that everything nowadays is most likely using TLS, even if it’s referred to as SSL. I will stick to the term SSL throughout this post for consistency’s sake. Cloudflare does a good job of explaining the semantics here:
 
@@ -31,39 +31,39 @@ To understand SSL, certificates and certificate authorities we first need to und
 
 In symmetric encryption, all parties use the same shared key to encrypt and decrypt data. Let’s take the following example with our friends Bob and Alice. Bob has a message that he wants to send to Alice, but he wants the message to be private. He only wants himself and Alice to be able to read the message. So Bob starts by sending a copy of the shared encryption key to Alice.
 
-![](https://joshrnoll.com/wp-content/uploads/2023/10/SSL-symmertric-01.drawio-edited-1.png)
+![](/uploads/blog/what-is-ssl-and-how-does-it-work/ssl-symmetric-01-edited-1.png)
 
 Now that Bob and Alice both have a copy of the encryption key, Bob can confess his love for Alice without anyone else seeing the message.
 
-![](https://joshrnoll.com/wp-content/uploads/2023/10/SSL-symmetric-02.drawio-edited.png)
+![](/uploads/blog/what-is-ssl-and-how-does-it-work/ssl-symmetric-02-edited.png)
 
 Bob encrypts his love letter with the shared key and sends the encrypted message to Alice. If anyone were to intercept the message along the way, they would be unable to read it since they do not have the encryption key.
 
-![](https://joshrnoll.com/wp-content/uploads/2023/10/SSL-symmetric-03.drawio-edited.png)
+![](/uploads/blog/what-is-ssl-and-how-does-it-work/ssl-symmetric-03-edited.png)
 
 When Alice receives the encrypted message, she is able to decrypt it because she has a copy of the shared key. Now Alice can do the same thing in reverse to gently crush Bob’s hopes and dreams by informing him that she does not share in his feelings of affection.
 
-![](https://joshrnoll.com/wp-content/uploads/2023/10/SSL-symmetric-04.drawio-edited.png)
+![](/uploads/blog/what-is-ssl-and-how-does-it-work/ssl-symmetric-04-edited.png)
 
 But there’s a flaw with this type of encryption. Remember the first step? Where Bob sent the shared key to Alice? Well let’s say someone intercepted that exchange… Now a third party has a copy of the shared key. Because anyone with a copy of this key can encrypt and decrypt messages, this bad actor now has access to Bob’s love letter.
 
-![](https://joshrnoll.com/wp-content/uploads/2023/10/SSL-symmetric-05.drawio-edited.png)
+![](/uploads/blog/what-is-ssl-and-how-does-it-work/ssl-symmetric-05-edited.png)
 
 Now, this doesn’t mean that symmetric encryption isn’t used. There are plenty of techniques and technologies that make symmetric encryption very secure. In fact, near the end of this post, you’ll see exactly how it’s used in SSL. There is , however, a more robust form of encryption is known as asymmetric encryption; also commonly referred to as public key cryptography.
 
 Let’s visit our friend’s Bob and Alice again. Bob and Alice have each generated what is known as a public/private key pair. This is exactly what it sounds like. Each party has their own unique set of keys. One is public and one is private. Your public key is meant to be shared; anyone can have a copy of it. Your private key is meant to be held by you and only you.
 
-![](https://joshrnoll.com/wp-content/uploads/2023/10/SSL-asymmetric-01.drawio-edited.png)
+![](/uploads/blog/what-is-ssl-and-how-does-it-work/ssl-asymmetric-01-edited.png)
 
 “Gasp!” you say. A public encryption key? How can that be secure? Well, although we can encrypt something with just one key of any kind, the magic lies in the fact that to *decrypt* something, you need **both keys**.
 
 So, Bob and Alice each publish their public keys… well, publicly. Bob has access to Alice’s public key and Alice has access to Bob’s public key.
 
-![](https://joshrnoll.com/wp-content/uploads/2023/10/SSL-asymmetric-02.drawio-edited.png)
+![](/uploads/blog/what-is-ssl-and-how-does-it-work/ssl-asymmetric-02-edited.png)
 
 So how does Bob send his secret love letter to Alice? Well, since we can encrypt something with a single key, and Bob has access to Alice’s public key, Bob is going to encrypt his love letter with **Alice’s public key**. Then Alice can decrypt the message with her private key. This ensures that even if someone were to intercept the message, no one in the world but Alice will be able to read it.
 
-![](https://joshrnoll.com/wp-content/uploads/2023/10/SSL-asymmetric-03.drawio-edited.png)
+![](/uploads/blog/what-is-ssl-and-how-does-it-work/ssl-asymmetric-03-edited.png)
 
 ### What is an SSL Certificate?
 
@@ -105,7 +105,7 @@ So, what we do from here, is generate a session key (a symmetric encryption key)
 
 At this point, both you and the server hold a symmetric session key which can encrypt and decrypt your messages; you are now safely sharing encrypted data with the server and at this point, you see the shiny padlock at the top left of your browser.
 
-![](https://joshrnoll.com/wp-content/uploads/2023/10/SSL-full-diagram.drawio.png)
+![](/uploads/blog/what-is-ssl-and-how-does-it-work/ssl-full-diagram.png)
 
 ### Why a Session Key?
 

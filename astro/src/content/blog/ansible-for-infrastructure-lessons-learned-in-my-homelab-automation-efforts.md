@@ -3,7 +3,7 @@ title: 'Ansible for Infrastructure: Lessons Learned In My Homelab Automation Eff
 date: '2024-02-25T18:07:15+00:00'
 author: 'Josh Noll'
 draft: false
-image: /wp-content/uploads/2024/01/1507452-2.png
+image: /uploads/shared/logos/ansible-proxmox.png
 tags:
   - Ansible
   - Automation
@@ -42,7 +42,7 @@ I’ll give a quick example of how parallelism can increase efficiency. Let’s 
 
 Here’s our problem. If we have all of our Proxmox hosts in an Ansible group… and we run a playbook against that group which creates a VM on our Proxmox cluster… what’s really happening under the hood, is that we’re accessing all of our hosts in the cluster at the same time, and asking them to create the exact same VM, all at the same time. This is true of all operations against VMs in the cluster to include modifying and deleting. In testing, I noticed that sometimes the task would be successful on one host and just fail with a file lock error on the remaining hosts, but oftentimes it would be unsuccessful altogether. The image below illustrates this issue.
 
-![](https://joshrnoll.com/wp-content/uploads/2024/02/ansible-proxmox-example.drawio-1.png)
+![](/uploads/blog/ansible-for-infrastructure-lessons-learned-in-my-homelab-automation-efforts/ansible-proxmox-example.png)
 
 Luckily there is a workaround for this. Although not ideal, as it does increase the runtime of our playbook and can cause issues when running other tasks that *should* work in parallel. We can simply set the ‘batch’ size (what Ansible calls a ‘fork’) to one. We do this by adding this line at the playbook level:
 

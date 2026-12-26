@@ -5,7 +5,7 @@ draft: false
 author: Josh Noll
 tags:
   - Azure
-image: /azure.png
+image: /uploads/shared/logos/azure.png
 description: How I migrated my website from a hosted WordPress to a Hugo site running on Azure
 toc: true
 ---
@@ -90,7 +90,7 @@ Now, we haven't uploaded any files so this URL won't produce anything just yet. 
 ### Generate a Shared Access Signature (SAS) Token
 We'll need a way for the ```hugo deploy``` command to authenticate into our storage account. We can accomplish this by creating a [Shared Access Signature or SAS token](https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview). An SAS token allows you to provide secure, delegated access to a storage account. You can set expirations and limit the level of access the token has, but most importantly, for our use case, we can use this to access the account programmatically from the CLI. The following permissions on the SAS token should suffice, be sure to set the expiration date appropriately: 
 
-![](/migrating-my-website-to-azure/sas-generation.png)
+![](/uploads/blog/migrating-my-website-to-azure/sas-generation.png)
 
 Once you click *Generate SAS and connection string* you will be presented with the SAS token. Make sure you copy it because once you close this screen you cannot go back to it without creating a new SAS token. I recommend that you save this in a secure password manager like [Bitwarden](https://bitwarden.com/).
 
@@ -157,14 +157,14 @@ There are two options to produce valid HTTPS certificates for your site. [Azure 
 ### Create a CDN Profile and Endpoint
 Go to your storage account and click on *Front Door and CDN.* Here, you will be able to easily provision either an Azure Front Door profile and endpoint, or an Azure CDN profile and endpoint. 
 
-![](/migrating-my-website-to-azure/cdn-generation.png)
+![](/uploads/blog/migrating-my-website-to-azure/cdn-generation.png)
 
 If you're following along with me, you'll click on Azure CDN, then select *create new*. You can call the profile and the endpoint whatever you like, however you will need to make note of the endpoint url to create a CNAME record in Cloudflare later, so I would pick something with a naming convention that is easy to remember. Select **Ignore Query String** for the query string behavior option. Finally, click *create*.
 
 ### Add a Custom Domain to your CDN Endpoint
 It will take a few minutes for the resources to be created. Once they're done, go to your CDN endpoint resource. In the overview pane you will see the option to add a custom domain. 
 
-![](/migrating-my-website-to-azure/custom-domain-button.png)
+![](/uploads/blog/migrating-my-website-to-azure/custom-domain-button.png)
 
 Click on this and you will be prompted to provide your *custom hostname* -- enter your domain name in this field. You will see a message stating:
 
@@ -186,13 +186,13 @@ Make sure you've created a Cloudflare account if you don't already have one. You
 
 Once there, click on *DNS* then click *Add record*. 
 
-![](/migrating-my-website-to-azure/cloudflare-add-record.png)
+![](/uploads/blog/migrating-my-website-to-azure/cloudflare-add-record.png)
 
 Under type, select *CNAME* then enter cdnverify.yourdomain.com under *Name* and under *Target* enter cdnverify.cdn-endpoint-mystorageaccount.azureedge.net (obviously replacing mydomain.com and mystorageaccountname with the real values).
 
 ***IMPORTANT: Ensure you DE-SELECT Proxy status for now***
 
-![](/migrating-my-website-to-azure/cloudflare-add-record-2.png)
+![](/uploads/blog/migrating-my-website-to-azure/cloudflare-add-record-2.png)
 
 Be sure to do this process for **both the root domain name and the www subdomain**. Then, repeat the process **omitting the cdnverify prefix**.
 

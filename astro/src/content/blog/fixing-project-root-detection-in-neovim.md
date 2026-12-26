@@ -5,7 +5,7 @@ draft: false
 author: Josh Noll
 tags:
   - Neovim
-image: /neovim.svg
+image: /uploads/shared/logos/neovim.svg
 toc: true
 ---
 

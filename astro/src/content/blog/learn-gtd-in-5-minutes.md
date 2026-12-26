@@ -6,7 +6,7 @@ author: Josh Noll
 tags:
   - GTD
   - Books
-image: /checklists.jpg
+image: /uploads/blog/learn-gtd-in-5-minutes/checklists.jpg
 description: My overview on David Allen's 'Getting Things Done' methodology
 toc: true
 ---
@@ -15,7 +15,7 @@ toc: true
 
 For years, we had two copies of this book floating around our house. They got packed with every move, and sat around in boxes, bins, drawers... just about anywhere they had no chance of being read. My dog even chewed up the back cover to one of the copies and, for some reason, we just never threw it away.
 
-<img src="/learn-gtd-in-5-minutes/gtd-cover.jpg" height=150 align=left HSPACE=15>
+<img src="/uploads/blog/learn-gtd-in-5-minutes/gtd-cover.jpg" height=150 align=left HSPACE=15>
 
 The book was [**Getting Things Done: The Art of Stress-Free Productivity**](https://www.amazon.com/Getting-Things-Done-Stress-Free-Productivity/dp/0143126563?sr=8-1) by David Allen. My wife's uncle had gifted it to her on two separate Christmases well before we even started dating. One copy was the original from 2001 and the other (the one my dog chewed) was the updated edition from 2014. Attached to the updated edition (and somehow not in my dog's belly) was a note from her uncle:
 
@@ -37,7 +37,7 @@ That system will look a little different for everyone, but the foundation should
 
 ## A Visual
 This diagram provides a visual representation for how the GTD methodology works. "Stuff" is captured, clarified, organized, and regularly reflected upon during a weekly review. 
-<img src="/learn-gtd-in-5-minutes/GTD.png" VSPACE=15>
+<img src="/uploads/blog/learn-gtd-in-5-minutes/gtd.png" VSPACE=15>
 
 ### 1. Capture
 The first stage is to capture. You need to have a way to get "stuff" out of your head. 
@@ -54,7 +54,7 @@ What is "stuff"? It's anything occupying your mind:
 All of these things are taking up your mental bandwidth and causing you stress because you're using the wrong tool to keep track of them -- your brain. Your brain isn't good at keeping track of things; it wasn't designed for it. It was designed to make you run away when a sabertooth was trying to eat you.
 
 
-<img src="/learn-gtd-in-5-minutes/my-in-tray.jpeg" height= 300 align=right HSPACE=15>
+<img src="/uploads/blog/learn-gtd-in-5-minutes/my-in-tray.jpeg" height= 300 align=right HSPACE=15>
 
 All of this stuff needs to be captured somehow. This will look a little different for everyone, but a near universal tool is a *physical in-tray*. Somewhere you can gather physical items to be processed in the next step. Nothing fancy, just one of those cheap, wire/mesh trays you can get at any office supply store. Here's what mine looks like right now (I have some clarifying to do).
 

@@ -7,7 +7,7 @@ tags:
   - SSO
   - Cybersecurity
   - Authentik
-image: /authentik-and-npm.drawio.png
+image: /uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/authentik-nginx-proxy-manager.png
 description: How I implemented SSO in my homelab using Authentik and Nginx Reverse Proxy Manager
 toc: true
 ---
@@ -198,43 +198,43 @@ To do this NPM will need to conduct a DNS challenge to verify that you own the d
 
 To create a cloudflare API token, log in to your Cloudflare dashboard. On the left-hand panel go to **Manage Account** --> **Account API Tokens**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token1.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token1.png)
 
 Click on **Create Token**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token2.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token2.png)
 
 Use the **Edit zone DNS** template.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token3.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token3.png)
 
 Under *Permissions* make sure **Zone** --> **DNS** --> **Edit** is selected. Under *Zone Resources* select **Include** --> **Specific zone** --> your domain name. You can leave client IP address filtering, or enter the public IP used by your NPM instance here.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token4.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token4.png)
 
 Click **Continue to summary**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token5.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token5.png)
 
 Finally, click **Create Token**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token6.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/cloudflare-dns-token6.png)
 
 Make sure you save the token somewhere secure like a password manager.
 
 ### Requesting the Certificate in NPM
 Log in to your NPM server. Then, go to **SSL Certificates** then click **Add SSL Certificate**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-a-certificate.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-a-certificate.png)
 
 Under **Domain Names** add ```*.example.com``` where example.com is the domain name that you own. Ensure your email address is correct, then select **Cloudflare** under **DNS Provider**. In the **Credentials File Content** section, replace the string beginning in *0123* with your Cloudflare API token. Select *I Agree to the Let's Encrypt Terms of Service* and then click save.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-a-certificate2.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-a-certificate2.png)
 
 ## Adding Proxy Hosts
 Now that we have our wildcard certificate, we can add our first proxy host. The first proxy host we'll need to add is for Authentik itself. Go to the *Hosts* tab in NPM and click **Add Proxy Host**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-proxy-host.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-proxy-host.png)
 
 Enter the domain name you wish to access Authentik at. For example, *authentik.example.com*. In the **Forward Hostname/IP** enter the internal hostname or IP address of your Authentik server. Keep in mind, of the 4 containers that make up authentik, this is the ***Server*** -- not the worker, db or redis instance. 
 
@@ -244,11 +244,11 @@ In my case, since each container is added separately to Tailscale, I will add th
 
 Select all of the options -- **Cache Assets**, **Websockets Support** and **Block Common Exploits**
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-proxy-host2.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-proxy-host2.png)
 
 Under the **SSL** tab, select the certificate we added earlier in the drop-down menu. Then select the options **Force SSL**, **HSTS Enabled**, and **HTTP/2 Support**. Finally, click **Save**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-proxy-host3.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-proxy-host3.png)
 
 ### Adding DNS records to access your services
 
@@ -273,53 +273,53 @@ Now that we have our proxy hosts working, let's make the necessary configuration
 
 log in to our Authentik server. At the dashboard go to **Applications** --> **Applications**. 
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-application1.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-application1.png)
 
 Then click on the **Create with Wizard** button. This will create both the Application and the associated Provider in one wizard.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-app-wizard.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-app-wizard.png)
 
 Enter a name for the application. For example **nginx**. It will auto-fill the slug. Then click **Next**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-application2.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-application2.png)
 
 Select **Forward Auth (Single Application)**. This provider type works with an existing reverse proxy and the *forward_auth* directive. This configuration in a reverse proxy effectively sends the requestor to a third party for authentication. If the authentication server returns a 401, the proxy will deny access. 
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-application3.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-application3.png)
 
 You can choose to alter the name of the provider if you wish. Select the **default-authentication-flow (Welcome to authentik!)** and the **default-provider-authorization-explicit-consent (Authorize Applicaiton)**. Enter the external url of your service in **External host**. This is the *public domain name* that we configured in the proxy host, not the internal IP/hostname and port. 
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-application4.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-application4.png)
 
 After submitting, go to **Applications** --> **Providers** and verify that the provider was created and has a green check mark indicating that it is associated with your application. 
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-application5.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/add-application5.png)
 
 ### Configuring the Outpost
 
 Now, we need to configure the Outpost. Go to **Applications** --> **Outposts**. Then click on the edit button for the authentik Embedded Outpost.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost1.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost1.png)
 
 Select the provider we created int he previous step and use the arrow button to move it from **Available applications** to **Selected Applications**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost4.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost4.png)
 
 Then, expand the **Advanced settings** tab.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost2.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost2.png)
 
 You will see a configuration that looks like this. Look for the ```authentik_host:``` field. Ensure this field matches the full url (including https://) of the *public domain* of your authentik instance. **This would be the domain name you configured in the proxy host in NPM**. Depending on how you installed Authentik, this may have something else by default. Change it if necessary.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost3.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost3.png)
 
 Finally, click **Update**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost5.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost5.png)
 
 Verify that you have a green checkmark under *authentik Embedded Outpost* and that you are logging in via the correct public URL that you configured for Authentik in NPM.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost6.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost6.png)
 
 ## Getting the forward auth configuration for NPM
 
@@ -404,55 +404,55 @@ For the intellectually curious, here's where you *should* get the code snippet f
 
 At the Outposts menu, click on the provider we configured for nginx in the *providers* column. 
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost7.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/configure-outpost7.png)
 
 At the bottom, under **Setup** you will see several tabs for different reverse proxies. Select **Nginx (Proxy Manager)**. Here you will see the code snippet that Authentik provides. Feel free to compare and contrast to the working code snippet that I provided above. 
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/forward-auth-config1.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/forward-auth-config1.png)
 
 ### Adding the forward auth configuration to NPM
 
 Log back in to NPM and edit the proxy host for your nginx server. In the **Advanced** tab, paste the code snippet I provided above, double checking that you replaced the URL with your Authentik's URL.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/forward-auth-config2.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/forward-auth-config2.png)
 
 ## Testing authentication
 
 If you haven't done so already, create a user to test with. Go to **Directory** --> **Users**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/create-user1.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/create-user1.png)
 
 Then click **Create**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/create-user2.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/create-user2.png)
 
 Fill out the necessary info. Be sure to select **Internal** for **User type**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/create-user3.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/create-user3.png)
 
 To set the password, click on the username after it has been created.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/create-user4.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/create-user4.png)
 
 Then click **Set password**.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/create-user5.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/create-user5.png)
 
 Finally, we're ready to test! Open a browser and navigate to https://nginx.example.com -- you should be redirected to an Authentik login screen.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/login1.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/login1.png)
 
 Log in with the test user we just created.
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/login2.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/login2.png)
 
 Click **continue** when prompted. (This is the *explicit* part of the authorization flow we selected -- using implicit will bypass this).
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/login3.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/login3.png)
 
 After logging in, you should be greeted with the nginx splash page!
 
-![](/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/nginx.png)
+![](/uploads/blog/implementing-sso-using-authentik-and-nginx-reverse-proxy-manager/nginx.png)
 
 ## Conclusion
 

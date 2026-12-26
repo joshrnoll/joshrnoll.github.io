@@ -6,7 +6,7 @@ author: Josh Noll
 tags:
   - Automation
   - Ansible
-image: /ansiblelogo.png
+image: /uploads/shared/logos/ansible.png
 description: How to use dynamically named variables in ansible
 toc: true
 ---

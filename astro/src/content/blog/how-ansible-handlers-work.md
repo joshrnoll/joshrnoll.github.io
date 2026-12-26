@@ -6,7 +6,7 @@ author: Josh Noll
 tags:
   - Automation
   - Ansible
-image: /ansiblelogo.png
+image: /uploads/shared/logos/ansible.png
 description: A quick overview of Ansible handlers
 toc: true
 ---

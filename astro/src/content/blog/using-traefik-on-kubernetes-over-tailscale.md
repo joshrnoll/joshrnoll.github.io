@@ -8,7 +8,7 @@ tags:
   - Traefik
   - Tailscale
   - Homelab
-image: /using-traefik-on-kubernetes-over-tailscale/traefik-k8s-tailscale.png
+image: /uploads/blog/using-traefik-on-kubernetes-over-tailscale/traefik-k8s-tailscale.png
 description: How I use Traefik as an ingress controller alongside tailscale in my homelab Kubernetes cluster.
 toc: true
 ---
@@ -16,7 +16,7 @@ toc: true
 ## Introduction
 In [my last post](https://joshrnoll.com/securely-exposing-applications-on-kubernetes-with-tailscale/), I went over how to use the [Tailscale Kubernetes operator](https://tailscale.com/kb/1236/kubernetes-operator) to securely expose applications outside of the cluster. There's only two things I don't like about this setup:
 
-<img src="/using-traefik-on-kubernetes-over-tailscale/more.png" HSPACE=15 VSPACE=15 width=400 align=right>
+<img src="/uploads/blog/using-traefik-on-kubernetes-over-tailscale/more.png" HSPACE=15 VSPACE=15 width=400 align=right>
 
 1. **A separate Tailscale machine is added for every service you expose.** Tailscale's free tier generously allows you to have up to 100 devices on your Tailnet. For most people, this might not be an issue... but for a Tailscale psycho like me, it can fill up quickly... at which point, I channel my inner Kylo Ren...
 
@@ -37,7 +37,7 @@ Here's the concept...
 
 A drawing for the visual learners like me:
 
-<img src="/using-traefik-on-kubernetes-over-tailscale/traefik-tailscale-diag.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/using-traefik-on-kubernetes-over-tailscale/traefik-tailscale-diag.png" HSPACE=15 VSPACE=15>
 
 The benefit of this setup is that I can significantly reduce the amount of machines on my Tailnet. The only machines will be Traefik and any of my personal client machines (laptop, phone, ipad etc.)
 
@@ -298,7 +298,7 @@ spec:
 
 Before applying this manifest, I'll need to make sure there is a DNS record in cloudflare for ```uptimekume.mydomain.com``` pointing to the IP of the traefik service object that we found earlier. (Notice the entry looks like it's just for ```uptimekuma``` -- cloudflare automatically appends the domain at the end of the entry).
 
-<img src="/using-traefik-on-kubernetes-over-tailscale/cloudflare-dns-record.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/using-traefik-on-kubernetes-over-tailscale/cloudflare-dns-record.png" HSPACE=15 VSPACE=15>
 
 With that complete, I can apply the manifest:
 
@@ -308,7 +308,7 @@ kubectl apply -f uptime-kuma.yaml
 
 Alright, cross your fingers, open a browser tab to ```https://uptimekuma.mydomain.com``` and...
 
-<img src="/using-traefik-on-kubernetes-over-tailscale/staging-cert.png" HSPACE=15 VSPACE=15 height=500 >
+<img src="/uploads/blog/using-traefik-on-kubernetes-over-tailscale/staging-cert.png" HSPACE=15 VSPACE=15 height=500 >
 
 We get an invalid certificate... Why?
 
@@ -367,7 +367,7 @@ This will drop us into the shell of that pod. We only have one certificate, so w
 
 If there are other certificates that you want to keep, you'll want to selectively delete the uptimekuma cert from the file. But be aware, the traefik container doesn't have nano, so you'll have to brush up on those vim skills!
 
-<img src="/using-traefik-on-kubernetes-over-tailscale/vim-meme.jpg" VSPACE=15 HSPACE=15 height=350>
+<img src="/uploads/blog/using-traefik-on-kubernetes-over-tailscale/vim-meme.jpg" VSPACE=15 HSPACE=15 height=350>
 
 Upgrading helm doesn't automatically redeploy the traefik pods, so they'll still be running with the configuration for the staging certificate server. We can redeploy the traefik pods with:
 
@@ -389,13 +389,13 @@ kubectl apply -f uptime-kuma.yaml
 
 Now, if we visit ```https://uptimekuma.mydomain.com``` we should have a valid certificate!
 
-<img src="/using-traefik-on-kubernetes-over-tailscale/prod-cert-1.png" VSPACE=15 HSPACE=15 width=350>
+<img src="/uploads/blog/using-traefik-on-kubernetes-over-tailscale/prod-cert-1.png" VSPACE=15 HSPACE=15 width=350>
 
-<img src="/using-traefik-on-kubernetes-over-tailscale/prod-cert-2.png" VSPACE=15 HSPACE=15 width=350>
+<img src="/uploads/blog/using-traefik-on-kubernetes-over-tailscale/prod-cert-2.png" VSPACE=15 HSPACE=15 width=350>
 
 And of, of course, if we were to turn off Tailscale on our client, we would get no response from the server.
 
-<img src="/using-traefik-on-kubernetes-over-tailscale/no-tailscale.png" VSPACE=15 HSPACE=15 width=350>
+<img src="/uploads/blog/using-traefik-on-kubernetes-over-tailscale/no-tailscale.png" VSPACE=15 HSPACE=15 width=350>
 
 ## Conclusion
 Traefik can be a lot to wrap your head around (kind of like Kubernetes), but once you get it working it is an incredibly powerful and customizable tool. With this setup, I can have an app deployed and running over HTTPS with a custom domain in minutes. 

@@ -12,7 +12,7 @@ import '../../../styles/prose.css';
         <p><a href="/archives/homelab/hardware/"><strong>&lt;&lt; BACK</strong></a></p>
 
         <h2 id="diagram">Diagram</h2>
-        <img src="/homelab-diagram.svg" alt="Homelab architecture diagram" style="max-width:100%;" />
+        <img src="/uploads/site/homelab/architecture/diagram.svg" alt="Homelab architecture diagram" style="max-width:100%;" />
         <h4><a href="/homelab-diagram.html">Click to Expand</a></h4>
 
         <h2 id="automation">Automation</h2>
@@ -36,7 +36,7 @@ import '../../../styles/prose.css';
           That node is Traefik, a proxy server that forwards requests to the container or server providing the service. Public DNS records will point you to the Tailscale IP of Traefik, which forwards your requests on to the corresponding service based on information in the HTTP headers. You won't have direct access to any servers other than Traefik, and if I ever decided to cut you off completely, I would simply unshare Traefik with you via Tailscale.
         </p>
         <p>Here's a pretty picture for the visual learners like myself:</p>
-        <img src="/homelab-architecture/tailscale-public-dns.png" alt="Tailscale and public DNS diagram" style="max-width:100%;margin:1.5rem 0;" />
+        <img src="/uploads/site/homelab/architecture/tailscale-public-dns.png" alt="Tailscale and public DNS diagram" style="max-width:100%;margin:1.5rem 0;" />
 
         <h3 id="authentik">Creating an Account in Authentik</h3>
         <p>
@@ -46,14 +46,14 @@ import '../../../styles/prose.css';
           I use <a href="https://goauthentik.io">Authentik</a> for Single Sign-On (SSO) and Identity and Access Management (IAM). So, the second thing I'll ask you to do, if I'm sharing my homelab with you, is to go to the root of my internal homelab domain. Let's call it https://joshrnoll.homelab
         </p>
         <p>You'll be presented with a login page that looks like this:</p>
-        <img src="/homelab-architecture/login.png" height="500" alt="Authentik login page" style="margin:1.5rem 0;" />
+        <img src="/uploads/site/homelab/architecture/login.png" height="500" alt="Authentik login page" style="margin:1.5rem 0;" />
         <p>From here, you can click on 'Sign Up' and create an account with basic access to most of my homelab services.</p>
 
         <h3 id="accessing-services">Accessing Services</h3>
         <p>
           Reloading https://joshrnoll.homelab will bring you to the Heimdall dashboard which looks something like this:
         </p>
-        <img src="/homelab-architecture/dashboard.png" alt="Heimdall dashboard" style="max-width:100%;margin:1.5rem 0;" />
+        <img src="/uploads/site/homelab/architecture/dashboard.png" alt="Heimdall dashboard" style="max-width:100%;margin:1.5rem 0;" />
         <p>
           I have a wiki page to answer questions about how to use things like Calibre Web and Mealie. You'll notice there is a link to 'Admin Apps' where I keep the links to things like Portainer and Gitea. But you won't be able to log in to those unless I give you access to them via Authentik.
         </p>
@@ -76,7 +76,7 @@ import '../../../styles/prose.css';
           Will have its data synced to TrueNAS. The catch is that all of its data needs to be nested inside of a directory with the same name as the container. But I don't worry about that because I automate it with Ansible.
         </p>
         <p>Another picture for the visual learners:</p>
-        <img src="/homelab-architecture/nautical-backups.png" alt="Nautical Backup diagram" style="max-width:100%;margin:1.5rem 0;" />
+        <img src="/uploads/site/homelab/architecture/nautical-backups.png" alt="Nautical Backup diagram" style="max-width:100%;margin:1.5rem 0;" />
         <p>
           Now, since two is one and one is none, I also sync my container backups between TrueNAS and my Synology through an Rsync task that runs every night.
         </p>

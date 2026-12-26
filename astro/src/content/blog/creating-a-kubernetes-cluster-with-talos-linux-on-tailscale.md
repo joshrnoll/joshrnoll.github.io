@@ -10,7 +10,7 @@ tags:
   - Automation
   - GitOps
   - Homelab
-image: /creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/talos-tailscale.png
+image: /uploads/blog/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/talos-tailscale.png
 description: Creating Kubernetes clusters in my homelab using Talos linux and connecting them to Tailscale.
 toc: true
 ---
@@ -34,7 +34,7 @@ At the time of this writing, the link is for Talos version 1.9. You should see a
 
 I'm using [Proxmox](https://proxmox.com), so I need to upload the ISO to my node's storage so that I can create VM's with it. Click on the node --> local (or whatever storage you're using) --> ISO Images --> Upload.
 
-<img src="/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/iso-upload-proxmox.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/iso-upload-proxmox.png" HSPACE=15 VSPACE=15>
 
 I have a three-node cluster and don't currently have a shared storage medium that hold's ISOs, so I need to do this three times... YMMV.
 
@@ -44,13 +44,13 @@ Once the ISO is uploaded we need to create a virtual machine template. Right cli
 
 After the VM is created -- right click on it and select *convert to template*.
 
-<img src="/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/create-vm-template-1.png" width=300 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/create-vm-template-1.png" width=300 HSPACE=15 VSPACE=15>
 
-<img src="/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/create-vm-template-2.png" width=300 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/create-vm-template-2.png" width=300 HSPACE=15 VSPACE=15>
 
-<img src="/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/create-vm-template-3.png" width=300 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/create-vm-template-3.png" width=300 HSPACE=15 VSPACE=15>
 
-<img src="/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/create-vm-template-4.png" width=300 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/create-vm-template-4.png" width=300 HSPACE=15 VSPACE=15>
 
 Be aware of the [hardware requirements](https://www.talos.dev/v1.9/introduction/system-requirements/) for Talos. You'll need a minimum of 2GB of memory and 2 cores for a control plane node and 1GB of memory and 1 core for a worker node. 
 
@@ -119,7 +119,7 @@ Keep this URL handy, we'll need it when we generate the configs with ```talosctl
 
 Once you have a Talos node booted up, in its console will be a screen that looks like this:
 
-<img src="/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/talos-console.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/talos-console.png" HSPACE=15 VSPACE=15>
 
 If you try to log in or interact with the VM via command line in any way, you won't be able to. *You can only interact with Talos via an API.*
 
@@ -229,7 +229,7 @@ Note the *deviceSelector* section. This is applying the configuration to **all p
 
 #### Tailscale Patch File
 
-<img src="/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/generate-authkey.png" HSPACE=15 VSPACE=15 height=500 align=right>
+<img src="/uploads/blog/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/generate-authkey.png" HSPACE=15 VSPACE=15 height=500 align=right>
 
 Before creating the Tailscale patch file, you'll need to generate an [Authkey](https://tailscale.com/kb/1085/auth-keys). To do this, go to your Tailscale admin console, go to *settings* --> *Keys* (located under personal settings). 
 
@@ -309,7 +309,7 @@ You'll be running this command against each node, modifying the IP as necessary 
 
 Once you apply the config, you should see the IP and hostname change in the Talos console and the node will likely reboot. Within a few minutes, the node should appear in your Tailscale admin console:
 
-<img src="/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/node-in-admin-console.png">
+<img src="/uploads/blog/creating-a-kubernetes-cluster-with-talos-linux-on-tailscale/node-in-admin-console.png">
 
 ## Bootstrap the Cluster
 

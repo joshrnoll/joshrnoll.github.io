@@ -3,7 +3,7 @@ title: 'Set up a Free AWS Account'
 date: '2023-08-25T18:37:17+00:00'
 author: 'Josh Noll'
 draft: false
-image: /wp-content/uploads/2023/08/Amazon-Web-Services-AWS-Logo.png
+image: /uploads/blog/set-up-a-free-aws-account/aws-logo.png
 tags:
   - AWS
 description: How to set up a free tier AWS account for learning and labbing
@@ -25,15 +25,15 @@ It’s best practice to set up multi-factor authentication (MFA) on all of your 
 
 After your account is set up, log in as your root user with your email and password. Once logged in to your AWS console, click on the ***IAM*** button. If it’s not on the main screen, you can type IAM in the search bar and find it that way:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_094607-1024x390.png)
+![](/uploads/blog/set-up-a-free-aws-account/iam-dashboard-1024x390.png)
 
 In the IAM dashboard, you should see security recommendations for adding MFA to your root user. Click on ***Add MFA***:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_095036.png)
+![](/uploads/blog/set-up-a-free-aws-account/add-root-mfa.png)
 
 You have the option of using an authentication app, a security key or a hardware token. In my case, I’m using an authenticator app called [2FAS](https://2fas.com/) (which I highly recommend as it’s free, open source, works on android and iOS and has great backup and syncing capabilities). Give the device a name; you can call it whatever you want. Then click ***next***:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_095201.png)
+![](/uploads/blog/set-up-a-free-aws-account/choose-mfa-device.png)
 
 #### A Note on MFA:
 
@@ -43,11 +43,11 @@ However, keep your recovery codes either as a printed, physical copy or as an en
 
 Get your authenticator app ready and follow the instructions on the screen. Once you’ve scanned the QR code and entered two consecutive codes, click ***Add MFA***:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_095612.png)
+![](/uploads/blog/set-up-a-free-aws-account/confirm-mfa-codes.png)
 
 If all went well you should be brought back to your IAM dashboard and see a green banner indicating that MFA has been added:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_095902.png)
+![](/uploads/blog/set-up-a-free-aws-account/root-mfa-enabled.png)
 
 ## Create an IAM User
 
@@ -55,9 +55,9 @@ Now we have our root user protected with MFA. But we really shouldn’t be using
 
 Lets go back to our IAM dashboard. Once you’re there, click on ***Users*** then click ***Create User***:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_102145.png)
+![](/uploads/blog/set-up-a-free-aws-account/create-iam-user.png)
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_102340-1024x222.png)
+![](/uploads/blog/set-up-a-free-aws-account/iam-user-console-access-1024x222.png)
 
 On the account creation screen, give your user a name (it can be whatever you want).
 
@@ -65,7 +65,7 @@ Check ***Provide user access to the AWS Management Console***. Then click ***I w
 
 Click ***custom password*** and generate a password for the user. You can uncheck ***User must create a new password at next sign-in*** since this is an account that we will be using ourselves. Finally, click ***next***:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_102727-1024x838.png)
+![](/uploads/blog/set-up-a-free-aws-account/iam-user-password-1024x838.png)
 
 Click the return button on the following window. You will see a warning about having not retrieved the user’s password. You can accept this warning, as we can always reset the IAM user’s password with the Root account.
 
@@ -73,23 +73,23 @@ Click the return button on the following window. You will see a warning about ha
 
 Now that we’ve created our IAM user, we’ll want to set up MFA on that account too. From the IAM dashboard, click on ***users*** again (you should have been brought right back here after creating the user). Then, click on the user’s name:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_113619.png)
+![](/uploads/blog/set-up-a-free-aws-account/iam-user-list.png)
 
 Then, click on the ***Security Credentials*** tab:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_113712.png)
+![](/uploads/blog/set-up-a-free-aws-account/iam-user-details.png)
 
 Click on ***Assign MFA Device***:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_113755.png)
+![](/uploads/blog/set-up-a-free-aws-account/assign-iam-user-mfa.png)
 
 Now repeat the sequence we followed to set up MFA on the Root User account. Once complete, and you have the green banner, click on your account name in the top right of your AWS console. You’ll see a drop down like the one below. *Make note of your **account ID*** then click ***Sign out***:
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_103811.png)
+![](/uploads/blog/set-up-a-free-aws-account/sign-out-root.png)
 
 Once you’re back at the AWS homepage, click ***sign in*** again in the top right corner. At the login screen, select IAM user and enter your ***Account ID*** (*use numbers only — ensure you omit any hyphens or dashes from it*):
 
-![](/wp-content/uploads/2023/08/Screenshot_20230825_120658.png)
+![](/uploads/blog/set-up-a-free-aws-account/iam-user-sign-in.png)
 
 Then, log in with your IAM User’s name and password. You’re all set!
 

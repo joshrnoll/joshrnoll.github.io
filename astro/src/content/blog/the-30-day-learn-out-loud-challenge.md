@@ -5,7 +5,6 @@ draft: false
 author: Josh Noll
 tags:
   - Learn Out Loud
-image: /the-30-day-learn-out-loud-challenge/writing.jpg
 toc: true
 ---
 

@@ -5,7 +5,7 @@ draft: false
 author: Josh Noll
 tags:
   - Books
-image: /books-that-changed-my-life/books-small.png
+image: /uploads/blog/books-that-changed-my-life/books-small.png
 description: A list of books that have made a lasting impact on my outlook on life. 
 toc: true
 ---
@@ -23,7 +23,7 @@ Furthermore, the insights gained from reading have a compounding effect. Lessons
 What follows is a list of books which I feel have had a profound impact on my life. Impacting both the way I see the world, and the actions I take in response.
 
 ### Call Sign Chaos - Jim Mattis
-<img src="/books-that-changed-my-life/call-sign-chaos.jpeg" height=250 align="right" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/call-sign-chaos.jpeg" height=250 align="right" HSPACE=15>
 <blockquote> “If you haven't read hundreds of books, you are functionally illiterate, and you will be incompetent, because your personal experiences alone aren't broad enough to sustain you.”
 </blockquote>
 
@@ -42,7 +42,7 @@ No matter how much you try, whatever it is that you're trying to learn or accomp
 Everything has been done before, and most of it has been written down in some capacity. Put in the effort to read the words of those who came before you. Draw on their experiences, and go make your own. 
 
 ### Steal Like an Artist - Austin Kleon
-<img src="/books-that-changed-my-life/steal-like-an-artist.jpeg" height=250 align="left" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/steal-like-an-artist.jpeg" height=250 align="left" HSPACE=15>
 
 <blockquote> "If we’re free from the burden of trying to be completely original, we can stop trying to make something out of nothing, and we can embrace influence instead of running away from it."
     <br></br>
@@ -56,7 +56,7 @@ For a long time I held back from creating things because I felt like I would jus
 Just as the lesson from *Call Sign Chaos* points out: everything has been done before. Just by virtue of doing something that "has already been done" does not make the work that you do, or the content that you create unoriginal. You aren't stealing, you're drawing on the influence of others that came before you. You will inevitably put your own unique touch on whatever it is that you think has been done before, and it will become original.
 
 ### Show Your Work! - Austin Kleon
-<img src="/books-that-changed-my-life/show-your-work.jpeg" height=250 align="right" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/show-your-work.jpeg" height=250 align="right" HSPACE=15>
 
 <blockquote> "But whatever the nature of your work, there is an art to what you do, and there are people who would be interested in that art..."
     <br></br>
@@ -72,7 +72,7 @@ For a long time I didn't know what to do with the lessons from these two books b
 Since finding my passion for tech and lifelong learning, I've discovered the importance of showing my work. This blog, my socials, my github etc. are all efforts to show my work, learn out loud, share value with others, and connect with other like-minded nerds.
 
 ### Atomic Habits - James Clear
-<img src="/books-that-changed-my-life/atomic-habits.jpeg" height=250 align="left" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/atomic-habits.jpeg" height=250 align="left" HSPACE=15>
 
 <blockquote>
 "Bad habits are autocatalytic: the process feeds itself. They foster the feelings they try to numb."
@@ -93,7 +93,7 @@ What a disciplined person would do, is throw out the junk food. This reduces the
 What does all this mean? It means you are not born with or without discipline. You *choose* to be disciplined by shaping your environment in a way that adds friction around decisions that are not aligned with your goals, and reduces friction around the ones that are.  
 
 ### Everything That Remains - Joshua Fields Milburn & Ryan Nocodemus
-<img src="/books-that-changed-my-life/everything-that-remains.jpeg" height=250 align="right" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/everything-that-remains.jpeg" height=250 align="right" HSPACE=15>
 
 <blockquote> "Ultimately most of us come to believe there’s more value in a paycheck—and all the stuff that paycheck can buy us—than there is in life itself."
     <br></br>
@@ -116,7 +116,7 @@ In the case of the latter, you don't own the coffee mugs. The coffee mugs own yo
 Now, if you visited my house, you would not think that my family or I are minimalists. Minimalism isn't about fitting everything you own into a carry-on. Minimalism is about asking yourself that hard question about every item you own, being unafraid to let go of things that don't add value, and keeping only the items that do. 
 
 ### Getting Things Done: The Art of Stress Free Productivity - David Allen
-<img src="/books-that-changed-my-life/getting-things-done.jpeg" height=250 align="left" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/getting-things-done.jpeg" height=250 align="left" HSPACE=15>
 
 <blockquote>
 "Here's how I define "stuff": anything you have allowed into your psychological or physical world that doesn't belong where it is, but for which you haven't yet determined what, exactly, it means to you, with a desired outcome and next action step."
@@ -133,7 +133,7 @@ One day, I picked it up with the intention of finally getting rid of it. It had 
 Even if you don't read this book in its entirety, [familiarizing yourself with the methodology](https://gettingthingsdone.com/what-is-gtd/) will be well worth your time. 
 
 ### The Phoenix Project - Gene Kim
-<img src="/books-that-changed-my-life/the-phoenix-project.jpeg" height=250 align="right" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/the-phoenix-project.jpeg" height=250 align="right" HSPACE=15>
 
 <blockquote>
 "Every time that we let Brent fix something that none of us can replicate, Brent gets a little smarter, and the entire system gets dumber."
@@ -157,7 +157,7 @@ This means you need to do two things if you are trying to optimize a workflow:
 Optimizations made elsewhere ultimately don't matter. Why? Because the work is going to flow to that constraint and become bottlenecked there anyway. Increasing the speed at which work flows toward your constraint is unhelpful if you have made no improvements to the constraint's ability to process work.
 
 ### Sapiens - Yuval Noah Harari
-<img src="/books-that-changed-my-life/sapiens.jpeg" height=250 align="left" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/sapiens.jpeg" height=250 align="left" HSPACE=15>
 
 <blockquote>
 "Money is not coins and banknotes. Money is anything that people are willing to use in order to represent systematically the value of other things for the purpose of exchanging goods and services.
@@ -182,7 +182,7 @@ At the end of the day, these things are just metal, paper, or electricity passin
 My personal takeaway from this, as I reflect again on it while writing this, is that the cliche saying -- "Money isn't everything." -- is true at a very deep level. Money isn't everything. *Money isn't even real.*  
 
 ### Financial Peace Revisited & The Total Money Makeover - Dave Ramsey
-<img src="/books-that-changed-my-life/financial-peace-revisited.jpeg" height=250 align="left" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/financial-peace-revisited.jpeg" height=250 align="left" HSPACE=15>
 
 <blockquote>
 "I have a secret for you: banks are not nonprofit companies."
@@ -192,7 +192,7 @@ My personal takeaway from this, as I reflect again on it while writing this, is 
 
 [***VIEW ON AMAZON***](https://www.amazon.com/s?k=Financial+Peace+Dave+Ramsey&i=stripbooks)
 
-<img src="/books-that-changed-my-life/the-total-money-makeover.jpeg" height=250 align="right" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/the-total-money-makeover.jpeg" height=250 align="right" HSPACE=15>
 
 <blockquote align="right">
 “Winning at money is 80 percent behavior and 20 percent head knowledge. What to do isn’t the problem; doing it is. Most of us know what to do, but we just don’t do it. If I can control the guy in the mirror, I can be skinny and rich.”
@@ -223,7 +223,7 @@ Finding Dave's show, books and overall outlook on personal finance was one of th
 Read Dave's books. If you don't read the books, listen to the podcast. If you don't listen to the podcast, watch the videos on youtube. If you don't watch the youtube videos, watch the shorts or the tiktoks. Whatever your do, adopt his ethos. Learn and follow the baby steps as soon as possible, get out of debt, stay out of debt and take control. 
 
 ### Re-coding america
-<img src="/books-that-changed-my-life/re-coding-america.jpeg" height=250 align="right" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/re-coding-america.jpeg" height=250 align="right" HSPACE=15>
 
 <blockquote>
 "...nowhere in government documents will you find a requirement that the service actually works for the people who are supposed to use it. The systems are designed instead to meet the needs of the bureaucracies that create them -- they are risk mitigation strategies for dozens of internal stakeholders."
@@ -260,7 +260,7 @@ The thing is... you can live without access to an AI-powered app that shows you 
 What is the fix? Well, I'm not sure. Maybe it's legislation that adds a requirement of every system to actually meet the needs of the consumer. But that feels like digging a fishhook out of your thumb with another fishhook. Regardless, this book definitely has me in deep thought about it. Especially since I work in government IT myself. 
 
 ### The Kill Chain - Christian Brose
-<img src="/books-that-changed-my-life/the-kill-chain.jpeg" height=250 align="left" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/the-kill-chain.jpeg" height=250 align="left" HSPACE=15>
 
 <blockquote>
 “The entire basis by which the US military understands events, makes decisions, and takes actions—how it closes the kill chain—will not withstand the future of warfare. It is too linear and inflexible, too manual and slow, too brittle and unresponsive to dynamic threats, and too incapable of scaling to confront multiple dilemmas at once.”
@@ -285,7 +285,7 @@ I wish I was kidding.
 So, my big takeaway from this book was that bureaucracy kills innovation, and innovation is needed to win a war against a near-peer adversary. I don't want to pretend to have all the answers, because I barely know what I'm talking about. I'm just a guy that read a book. But, I feel something has to change. We need to move faster, or we will be fighting an uphill battle in the next world conflict.
 
 ### Range - David Epstein
-<img src="/books-that-changed-my-life/range.jpeg" height=250 align="right" HSPACE=15>
+<img src="/uploads/blog/books-that-changed-my-life/range.jpeg" height=250 align="right" HSPACE=15>
 
 <blockquote>
 "The most successful experts also belong to a wider world."

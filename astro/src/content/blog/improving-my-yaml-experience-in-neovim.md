@@ -5,7 +5,7 @@ draft: false
 author: Josh Noll
 tags:
   - Neovim
-image: /neovim.svg
+image: /uploads/shared/logos/neovim.svg
 toc: true
 ---
 
@@ -21,13 +21,13 @@ It offers a bunch of commands that make navigating YAML in NeoVim a bit easier. 
 
 The `:YAMLTelescope` command allows you to search the YAML file's keys and values using [Telescope](https://github.com/nvim-telescope/telescope.nvim) as a fuzzy finder. This functions essentially the exact same as searching the current file with live grep (Telescope's native feature) with one added benefit: it shows the full YAML path in your search results:
 
-![YAMLTelescope Screenshot](/improving-my-yaml-experience-in-neovim/screenshot1.png)
+![YAMLTelescope Screenshot](/uploads/blog/improving-my-yaml-experience-in-neovim/screenshot1.png)
 
 ### YAMLView
 
 Ever find yourself 400 lines into a deeply nested `values.yaml` file? I didn't either until I started my internship. I found myself smashing `j` and `k` to orient myself to where I was in the YAML. Well, with the `YAMLView` command, you can have the full YAML path of where your cursor is spat out at you from anywhere:
 
-![YAMLView Screenshot](/improving-my-yaml-experience-in-neovim/screenshot2.png)
+![YAMLView Screenshot](/uploads/blog/improving-my-yaml-experience-in-neovim/screenshot2.png)
 
 ### YAMLYank, YAMLYankKey, YAMLYankValue
 

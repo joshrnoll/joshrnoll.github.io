@@ -3,7 +3,7 @@ title: My Story
 date: "2023-08-03T16:25:13+00:00"
 draft: false
 author: "Josh Noll"
-image: /avatar.png
+image: /uploads/site/avatar.png
 slug: my-story
 tags:
   - Career
@@ -14,7 +14,7 @@ decription: My full "about me" post
 
 I was born in the frigid winter of central Wisconsin (go Packers!) and I grew up wanting to do one thing with my life: join the Army, and do ‘cool guy’ stuff. I was determined to become one of the guys who jumped out of planes and blew stuff up. You know, the guys in the movies and TV shows, with the face paint and guns. The ones who rappel out of a helicopter, onto the roof of a building, scoop up a bad guy, and save the day with no fewer than 3 large explosions in the background.
 
-<img align="right" src="/wp-content/uploads/2023/08/IMG_0568-edited.jpeg" height=300 width=auto HSPACE=15 VSPACE=15>
+<img align="right" src="/uploads/blog/my-story/cadet-portrait.jpeg" height=300 width=auto HSPACE=15 VSPACE=15>
 
 <!-- A cheesy picture of Cadet Noll -->
 
@@ -32,13 +32,13 @@ See, by my junior year I had been through some Army training already, and I real
 
 ### My Transition to IT
 
-<img align="left" src="/wp-content/uploads/2023/08/IMG_3989.jpeg" width=auto height=200 HSPACE=15 VSPACE=15>
+<img align="left" src="/uploads/blog/my-story/army-portrait.jpeg" width=auto height=200 HSPACE=15 VSPACE=15>
 
 Fast forward to 2020. I barely speak German anymore, and I’m still in the Infantry trying to wrap my brain around what my professional future looked like. Requesting to stay in the Infantry was an option since I had done well at my ‘cool guy’ stuff up until this point. I had done some of the hardest things in my life. I graduated Ranger school. I jumped out of planes, I earned an Expert Infantryman’s Badge. I learned a lot about myself and what I was capable of.
 
 However, my heart wasn’t even set on being in the Army for 20 years, let alone being in the Infantry for that long. But, at this point in my life, I had absolutely no IT experience. I didn’t even know how to map a printer. This made me apprehensive about my inevitable switch over to the Signal Corps.
 
-<img align="right" src="/wp-content/uploads/2023/08/IMG_0633-3-edited.jpg" height=500 width=auto HSPACE=15 VSPACE=15>
+<img align="right" src="/uploads/blog/my-story/it-transition.jpg" height=500 width=auto HSPACE=15 VSPACE=15>
 
 I wanted more specialized training to help wash away that creeping feeling of impostor syndrome. So, I started throwing darts at the dartboard to see what would stick. I flipped through the broadening catalog looking for technically oriented opportunities and, by October 2020, I had thrown a dart that seemed to stick. I applied to a broadening opportunity called the Artificial Intelligence Scholar Program from Army Futures Command. This program involved taking off the uniform for a couple of years to earn a Masters in Computational Data Science from Carnegie Mellon University.
 
@@ -52,7 +52,7 @@ After discussing options with my branch manager, I had taken interest in what th
 
 That block of instruction was CCNA (Cisco Certified Networking Associate). I sat in this course as an infantryman who didn't know what an IP address was. I thought a "switch" was a gaming system made by Nintendo and I still didn't know how to map a printer. Within 60 days, I had earned my CCNA certificate. This was one of the most mentally challenging things I have ever done and quickly overwrote Ranger school as one of my proudest accomplishments.
 
-<img align="left" src="/wp-content/uploads/2023/08/IMG_3131-edited.jpeg" height=350 width=auto HSPACE=15 VSPACE=15>
+<img align="left" src="/uploads/blog/my-story/ccna-training.jpeg" height=350 width=auto HSPACE=15 VSPACE=15>
 
 I learned a few things through this process beyond how to segment a network with VLANs or configure static and dynamic routing. I learned that I can learn anything. And not only can I do it, but I actually love doing it. I fell in love with IT. I fell in love with learning all things technology. By the end of the Systems Engineer Course I had earned every certification that was offered to us.
 

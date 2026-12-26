@@ -1,4 +1,4 @@
-The JN sticky note in ../favicon.svg is drawn from the J and N glyphs of Josh
+The JN sticky note in favicon.svg is drawn from the J and N glyphs of Josh
 Noll Hand (../fonts/josh-noll-hand/josh-noll-hand.woff2), converted to paths so
 the icon doesn't load the font. The glyph outlines were flattened, simplified to
 about 0.1 icon units, and stroked 2.4 units heavier so they read at small sizes.

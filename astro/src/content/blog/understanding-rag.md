@@ -6,7 +6,7 @@ author: Josh Noll
 tags:
   - AI
   - RAG
-image: /understanding-rag/featured.png
+image: /uploads/blog/understanding-rag/featured.png
 toc: true
 ---
 

@@ -6,7 +6,7 @@ author: Josh Noll
 tags:
   - Homelab
   - Database
-image: /jellyfin.png
+image: /uploads/shared/logos/jellyfin.png
 description: How I restored my jellyfin admin account permissions after breaking them.
 toc: true
 ---

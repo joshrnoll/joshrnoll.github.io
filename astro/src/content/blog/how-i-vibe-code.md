@@ -7,7 +7,6 @@ tags:
   - Vibe Coding
   - AI
   - Goose
-image: /how-i-vibe-code/featured.jpg
 toc: true
 ---
 

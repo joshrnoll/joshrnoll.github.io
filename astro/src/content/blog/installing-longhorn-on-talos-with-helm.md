@@ -9,7 +9,7 @@ tags:
   - Storage
   - Automation
   - Homelab
-image: /installing-longhorn-on-talos-with-helm/longhorn-helm.png
+image: /uploads/blog/installing-longhorn-on-talos-with-helm/longhorn-helm.png
 description: How I installed Longhorn for persistent storage on my Talos cluster using Helm.
 toc: true
 ---
@@ -33,7 +33,7 @@ When running Uptime Kuma on Docker, this volume is generally correlated to a fol
 
 **So how do we replicate this in Kubernetes?**
 
-<img src="/installing-longhorn-on-talos-with-helm/longhorn-storage-diag.png" HSPACE=15 VSPACE=15 align=right>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/longhorn-storage-diag.png" HSPACE=15 VSPACE=15 align=right>
 
 The short answer is -- with [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/). But what is the best way to run your persistent volumes? Well, there are an overwhelming amount of options. From hostPath, to NFS/SMB shares, or even cloud storage. The popular option I settled on, was [Longhorn](https://longhorn.io). 
 
@@ -134,7 +134,7 @@ This command will run in the foreground by default, so it might be easiest to op
 
 The UI should look like this:
 
-<img src="/installing-longhorn-on-talos-with-helm/longhorn-dashboard.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/longhorn-dashboard.png" HSPACE=15 VSPACE=15>
 
 ## Creating a Deployment that Uses Longhorn
 
@@ -214,9 +214,9 @@ kubectl apply -f uptime-kuma.yaml
 
 Now, let's take a look at the Longhorn UI. We'll see that a volume has been automatically provisioned from the dashboard. Clicking on the volume graphic from the dashboard will bring you to a filtered list of all volumes in the cluster where you can inspect their details, conduct snapshots and configure backups.
 
-<img src="/installing-longhorn-on-talos-with-helm/dashboard-volume.png" HSPACE=15 VSPACE=15 width=150>
-<img src="/installing-longhorn-on-talos-with-helm/longhorn-volume-details-1.png" HSPACE=15 VSPACE=15 width=550>
-<img src="/installing-longhorn-on-talos-with-helm/longhorn-volume-details-2.png" HSPACE=15 VSPACE=15 width=750>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/dashboard-volume.png" HSPACE=15 VSPACE=15 width=150>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/longhorn-volume-details-1.png" HSPACE=15 VSPACE=15 width=550>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/longhorn-volume-details-2.png" HSPACE=15 VSPACE=15 width=750>
 
 Now, let's delete the deployment (and, subsequently, the PVC since they are defined in the same manifest file) and see what happens:
 
@@ -228,15 +228,15 @@ Going back to the Longhorn UI, we'll see that the volume is now orphaned, or in 
 
 If we inspect the volume's details we can see the last PVC it was bound to, along with the namespace and workload details.
 
-<img src="/installing-longhorn-on-talos-with-helm/longhorn-dashboard-orphaned.png" HSPACE=15 VSPACE=15 width=150>
-<img src="/installing-longhorn-on-talos-with-helm/longhorn-volume-details-detached-1.png" HSPACE=15 VSPACE=15 width=550>
-<img src="/installing-longhorn-on-talos-with-helm/longhorn-volume-details-detached-2.png" HSPACE=15 VSPACE=15 width=750>
-<img src="/installing-longhorn-on-talos-with-helm/longhorn-volume-details-detached-3.png" HSPACE=15 VSPACE=15 width=750>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/longhorn-dashboard-orphaned.png" HSPACE=15 VSPACE=15 width=150>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/longhorn-volume-details-detached-1.png" HSPACE=15 VSPACE=15 width=550>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/longhorn-volume-details-detached-2.png" HSPACE=15 VSPACE=15 width=750>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/longhorn-volume-details-detached-3.png" HSPACE=15 VSPACE=15 width=750>
 
 If we simply re-apply our manifest, we'll end up creating a new PVC and, subsequently, a new volume in Longhorn, leaving us with one that is detached and one that is bound. Deleting the manifest again will leave us with two detached volumes:
 
-<img src="/installing-longhorn-on-talos-with-helm/re-attached-volume.png" HSPACE=15 VSPACE=15 width=250>
-<img src="/installing-longhorn-on-talos-with-helm/two-detached.png" HSPACE=15 VSPACE=15 width=250>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/re-attached-volume.png" HSPACE=15 VSPACE=15 width=250>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/two-detached.png" HSPACE=15 VSPACE=15 width=250>
 
 
 ### Re-Attaching a Volume
@@ -308,7 +308,7 @@ kubectl apply -f uptime-kuma.yaml
 
 We should now see the volume in an attached state in the Longhorn UI. 
 
-<img src="/installing-longhorn-on-talos-with-helm/re-attached-volume.png" HSPACE=15 VSPACE=15 width=250>
+<img src="/uploads/blog/installing-longhorn-on-talos-with-helm/re-attached-volume.png" HSPACE=15 VSPACE=15 width=250>
 
 ## Conclusion
 Longhorn is a powerful, flexible storage option for Kubernetes. I'm excited to start deploying things to my cluster now! My next step will be to install Tailscale and Traefik to use as ingress controllers and service objects. 

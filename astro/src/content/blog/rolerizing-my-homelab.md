@@ -6,7 +6,7 @@ author: Josh Noll
 tags:
   - Automation
   - Ansible
-image: /ansiblelogo.png
+image: /uploads/shared/logos/ansible.png
 description: How I'm converting my messy homelab playbook into Ansible roles
 toc: true
 ---

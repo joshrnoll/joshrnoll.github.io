@@ -6,7 +6,7 @@ author: Josh Noll
 tags:
   - Linux
   - Programming
-image: /bluefin-linux-a-just-works-distro-for-devs/bluefin.svg
+image: /uploads/blog/bluefin-linux-a-just-works-distro-for-devs/bluefin.svg
 toc: true
 ---
 

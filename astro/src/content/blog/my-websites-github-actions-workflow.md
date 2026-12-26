@@ -7,7 +7,7 @@ tags:
   - Automation
   - CI/CD
   - Learn Out Loud
-image: /my-websites-github-actions-workflow/github-actions.png
+image: /uploads/blog/my-websites-github-actions-workflow/github-actions.png
 toc: true
 ---
 
