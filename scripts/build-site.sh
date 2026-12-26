@@ -12,3 +12,4 @@ mkdir -p astro/dist/resume
 # /resume/index.html is the Astro page (site navbar + status bar).
 # Copy assets only; do not replace that page with the generated resume document.
 find resume/src -mindepth 1 -maxdepth 1 ! -name 404.html ! -name index.html -exec cp -R {} astro/dist/resume/ \;
+node astro/scripts/check-markdown-images.mjs
