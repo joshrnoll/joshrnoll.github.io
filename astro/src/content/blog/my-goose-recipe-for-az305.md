@@ -7,7 +7,7 @@ tags:
   - Goose
   - Azure
   - Learn Out Loud
-image: /azure.png
+image: /uploads/shared/logos/azure.png
 toc: true
 ---
 

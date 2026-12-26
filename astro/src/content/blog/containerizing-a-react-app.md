@@ -6,7 +6,7 @@ author: Josh Noll
 tags:
   - React
   - Linux
-image: /containerizing-a-react-app/react-logo.png
+image: /uploads/blog/containerizing-a-react-app/react-logo.png
 toc: true
 ---
 

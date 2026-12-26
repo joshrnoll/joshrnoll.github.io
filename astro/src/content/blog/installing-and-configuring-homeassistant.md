@@ -9,7 +9,7 @@ tags:
   - Homelab
   - Linux
   - IoT
-image: /homeassistant.svg
+image: /uploads/blog/installing-and-configuring-homeassistant/home-assistant.svg
 description: My Home Assistant initial setup and configuration
 toc: true
 ---
@@ -34,7 +34,7 @@ The other option was Home Assistant OS. This means an entire operating system th
 
 ***The Hardware***
 
-<img src="/installing-and-configuring-homeassistant/intel-nuc.png" HEIGHT=350 ALIGN=LEFT HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/installing-and-configuring-homeassistant/intel-nuc.png" HEIGHT=350 ALIGN=LEFT HSPACE=15 VSPACE=15>
 
 The hardware that I used is an old Intel NUC that a friend gave me for free. It has a 7th gen i7 and 16GB of DDR4 RAM. The SSD is only 120GB, but I figured if I end up running anything that requires large amounts of storage, I would use a network share from my NAS anyway. 
 
@@ -48,7 +48,7 @@ After determining that my usual way of running services in my homelab doesn't ji
 
 I ultimately decided to let Home Assistant live on the IoT subnet and opened the port temporarily for setup. Once I got Tailscale set up, I was able to close the port back up and access Home Assistant exclusively through Tailscale. Here's a picture for the visual learners like myself:
 
-<img src="/installing-and-configuring-homeassistant/homeassistant-setup.png" VSPACE=15>
+<img src="/uploads/blog/installing-and-configuring-homeassistant/homeassistant-setup.png" VSPACE=15>
 
 ## Installing
 Home Assistant has some great documentation overall. Including their installation docs. I navigated to the section on installing on x86-64 hardware, which conveniently provides an example of using an intel NUC (the exact hardware that I'm using). 
@@ -72,14 +72,14 @@ After sleeping on it, I decided to simply try another version of Ubuntu -- 22.04
 The image on the left is what you will see in the Ubuntu 22.04 installer (the one that worked), and the image on the right is the Ubuntu 24.04 installer which did not work. 
 
 <div>
-    <img src="/installing-and-configuring-homeassistant/try-ubuntu-2204.jpeg" width=350 HSPACE=15 VSPACE=15>
-    <img src="/installing-and-configuring-homeassistant/try-ubuntu-2404.png" width=350 HSPACE=15 VSPACE=15>
+    <img src="/uploads/blog/installing-and-configuring-homeassistant/try-ubuntu-2204.jpeg" width=350 HSPACE=15 VSPACE=15>
+    <img src="/uploads/blog/installing-and-configuring-homeassistant/try-ubuntu-2404.png" width=350 HSPACE=15 VSPACE=15>
 </div>
 
 ## Initial Set-Up
 Since HA sits on my IoT subnet; it isn't on the same subnet as my computer. So, the given http://homeassistant.local:8123 url didn't work for me. I had to use http://ip-of-home-assistant:8123 (after opening port 8123 between the IoT subnet and the Home subnet that my computer is on).
 
-<img src="/installing-and-configuring-homeassistant/static-ip.png" height=250 align=left HSPACE=15>
+<img src="/uploads/blog/installing-and-configuring-homeassistant/static-ip.png" height=250 align=left HSPACE=15>
 
 I knew I would want to provide my HA instance a static IP. After creating an admin account, I navigated to **Settings** --> **System** --> **Network**. Here, under the *Configure network interfaces* section, you can statically assign an IP address to your Home Assistant instance. Once you click *save* your connection will stop working; you'll need to adjust the URL that you're connecting to by changing it to Home Assistant's new IP address. 
 
@@ -93,7 +93,7 @@ You already know the next thing I needed to do was get Home Assistant up on my T
 
 Well, the Home Assistant iOS and android apps allow you to share your phone's location data with your server. This allows you to set up automations which are triggered when you get home, when you leave home, etc. For instance, when I get home, I want an automation that unlocks the doors, and turns the lights on. 
 
-<img src="/installing-and-configuring-homeassistant/installing-tailscale.png" height=350 align=right HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/installing-and-configuring-homeassistant/installing-tailscale.png" height=350 align=right HSPACE=15 VSPACE=15>
 
 Tailscale on Home Assistant is installed through an Add-On:
 
@@ -103,13 +103,13 @@ After logging in, I navigated to **Settings** --> **Add-Ons**. I clicked on the 
 ### Adjusting the Tailscale Configuration
 There seemed to be some funky defaults to the configuration... I noticed that Home Assistant advertised itself as a [subnet router](https://tailscale.com/kb/1019/subnets) and an [exit node](https://tailscale.com/kb/1103/exit-nodes) by default. I didn't want my HA instance doing either of these, so I opened the **Configuration** tab of the add-on, but both of these options were already deselected. I had to play around with removing HA from the tailnet and restarting the add-on with, and then again without these options selected in order to get my desired state. 
 
-<img src="/installing-and-configuring-homeassistant/exit-node-config.png" VSPACE=15>
+<img src="/uploads/blog/installing-and-configuring-homeassistant/exit-node-config.png" VSPACE=15>
 
 One configuration that I *did* want on my Tailscale configuration was the [Tailscale serve](https://tailscale.com/kb/1312/serve) feature. This would allow my HA instance to accept incoming requests from https://homeassistant.my-tailnet.ts.net rather than http://tailscale-ip:8123.
 
 Confusingly, the Home Assistant add-on calls this feature *Tailscale Proxy* rather than *Tailscale Serve.* Turning it on is simple enough. However, once I made the change I was not able to reach my instance via the expected URL. Turns out, it's because I, once again, did not read the instructions.
 
-<img src="/installing-and-configuring-homeassistant/tailscale-proxy.png" VSPACE=15>
+<img src="/uploads/blog/installing-and-configuring-homeassistant/tailscale-proxy.png" VSPACE=15>
 
 After some digging, I realized that I never properly read the "Documentation" tab of the add-on. Enabling this feature requires adding the following to your Home Assistant configuration:
 
@@ -123,8 +123,8 @@ http:
 To do this, you'll need yet another add-on (if you don't already have it) -- *File editor*. Once you have it installed you should see a wrench icon in the dock on the left side. Clicking on it will open the file editor and in the top left there should be a file button that will allow you to browse for your configuration file. 
 
 <div>
-    <img src="/installing-and-configuring-homeassistant/file-editor.png" width=350 HSPACE=15 VSPACE=15>
-    <img src="/installing-and-configuring-homeassistant/homeassistant-configuration-yaml.png" width=350 HSPACE=15 VSPACE=15>
+    <img src="/uploads/blog/installing-and-configuring-homeassistant/file-editor.png" width=350 HSPACE=15 VSPACE=15>
+    <img src="/uploads/blog/installing-and-configuring-homeassistant/homeassistant-configuration-yaml.png" width=350 HSPACE=15 VSPACE=15>
 </div>
 
 Once this change was made, I restarted the Tailscale add-on and was able to reach my instance from the correct URL with a valid HTTPS certificate.
@@ -137,13 +137,13 @@ Additionally, I didn't want the backups being saved to the local machine's disk.
 
 To do this you'll first need to set up the network storage system-wide in settings. Go to **Settings** --> **System** --> **Storage** click **add network storage**. 
 
-<img src="/installing-and-configuring-homeassistant/add-network-storage.png" align=left width=350 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/installing-and-configuring-homeassistant/add-network-storage.png" align=left width=350 HSPACE=15 VSPACE=15>
 
 Enter the information for your network share and click save. Keep in mind the name that you provide for the storage is how you will reference it later, and from what I can tell it **cannot be changed.**
 
 Then, go back to **Settings** --> **Backups** --> **Settings and history**. Under the *Locations* section, ensure you select the remote storage target that you just configured. If you don't see it as an option here, you may have fudged the previous step.
 
-<img src="/installing-and-configuring-homeassistant/backup-storage.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/installing-and-configuring-homeassistant/backup-storage.png" HSPACE=15 VSPACE=15>
 
 ## Conclusion
 At this point I was ready to start playing with Home Assistant. The auto-discovery of my devices has been seamless, and the app on my phone works great over Tailscale. Covering my automations and dashboard is deserving of its own write-up, so I will save that for a later post. For now, I'll just say that there is a ***LOT*** that Home Assistant can do. If you're interested in it, definitely give it a shot. Hopefully this post helps you in your setup.

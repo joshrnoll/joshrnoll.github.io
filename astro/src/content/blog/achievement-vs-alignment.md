@@ -5,7 +5,7 @@ draft: false
 author: Josh Noll
 tags:
   - Career
-image: /achievement-vs-alignment/hedgehog-concept-small.png
+image: /uploads/blog/achievement-vs-alignment/hedgehog-concept-small.png
 toc: true
 ---
 
@@ -69,7 +69,7 @@ So when *should* you follow your passion?
 
 The idea is this. The fox is sly and cunning. Every day it comes up with a new plan to attack the hedgehog. One day it creeps up from behind a bush. The next day it climbs a tree and pounces from above. But, no matter what the fox does, no matter what his strategy is today... the hedgehog has one, perfected strategy: to ball up and present his quills. The fox gets poked (again) and goes back to the drawing board (again).
 
-<img src="/achievement-vs-alignment/hedgehog-concept.png" HSPACE=15 VSPACE=15 width=500 align=right>
+<img src="/uploads/blog/achievement-vs-alignment/hedgehog-concept.png" HSPACE=15 VSPACE=15 width=500 align=right>
 
 Companies that become great are like the hedgehog. They find the one core competence that they can be the best in the world at, and they ***consider anything else a distraction.*** Finding that core competence requires, what collins calls, the intersection of the three circles, by answering three questions:
 
@@ -104,7 +104,7 @@ Finally, the question of passion. Do you like doing it? Are you interested in it
 
 ### Intersecting fewer than three circles
 
-<img src="/achievement-vs-alignment/hedgehog-concept.excalidraw.png" HSPACE=15 VSPACE=15 width=500 align=left>
+<img src="/uploads/blog/achievement-vs-alignment/hedgehog-concept.excalidraw.png" HSPACE=15 VSPACE=15 width=500 align=left>
 
 Once again, you need to intersect all three circles in order to find your Hedgehog concept.
 

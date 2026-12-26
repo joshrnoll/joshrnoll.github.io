@@ -11,7 +11,7 @@ tags:
   - Ansible
   - Talos
   - Homelab
-image: /my-plan-for-homelab-as-code/homelab-as-code.png
+image: /uploads/blog/my-plan-for-homelab-as-code/homelab-as-code.png
 toc: true
 ---
 

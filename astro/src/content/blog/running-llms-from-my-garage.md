@@ -9,7 +9,7 @@ tags:
   - Docker
   - Ansible
   - Homelab
-image: /running-llms-from-my-garage/robots-in-garage_resized.png
+image: /uploads/blog/running-llms-from-my-garage/robots-in-garage-resized.png
 toc: true
 ---
 
@@ -30,7 +30,7 @@ Oh, and if you're a masochist like me, you can even run it on an old mac-mini fr
 
 The end result looks like this:
 
-<img src="/running-llms-from-my-garage/openwebui-chat.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/openwebui-chat.png" HSPACE=15 VSPACE=15>
 
 I think it looks pretty slick for something that's completely self-hosted.
 
@@ -64,7 +64,7 @@ Finally, there are several options for image generation. But, because of my hard
 
 As always, a picture for the visually inclined:
 
-<img src="/running-llms-from-my-garage/ollama-openwebui.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/ollama-openwebui.png" HSPACE=15 VSPACE=15>
 
 I won't cover the Traefik setup in this post; that's a topic deserving of its own post. Note that OpenWebUI runs on HTTP only and you'll require a reverse proxy to serve it over HTTPS. *Certain features, such as text to speech, will not work if you run your instance using only HTTP.* Everything I cover in this post, however, should work over HTTP.
 
@@ -343,17 +343,17 @@ In the admin panel, go to *settings* --> *connections* and verify that your Olla
 
 To download a model, click the *Manage* button (which looks like a download icon, in previous versions of OpenWebUI it was a wrench). 
 
-<img src="/running-llms-from-my-garage/pull-a-model1.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/pull-a-model1.png" HSPACE=15 VSPACE=15>
 
 This will bring up the following screen. Enter the name of the model in the first text entry box along with the model size in the format of *model:size*. If you don't know what you're looking for, go to the [Ollama library](https://ollama.com/library) to find models to download. 
 
-<img src="/running-llms-from-my-garage/pull-a-model.png" align=right width=350 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/pull-a-model.png" align=right width=350 HSPACE=15 VSPACE=15>
 
 Clicking the download button to the right of the text entry box will initiate the download of the model. Once the download is complete, you can go back to the main page to chat with the LLM. 
 
 If you download multiple models, you can select the desired model in the chat window using the dropdown menu as shown below.
 
-<img src="/running-llms-from-my-garage/select-a-model.png" width=350 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/select-a-model.png" width=350 HSPACE=15 VSPACE=15>
 
 ## Setting up Image Generation with an OpenAI API Key
 OpenWebUI has a couple of [self-hosted options](https://docs.openwebui.com/tutorials/images/) for image generation. However, because I'm not working with a GPU, I opted to use OpenAI's API for this. 
@@ -364,13 +364,13 @@ To get started you'll need to go to **https://platform.openai.com** and make an 
 
 OpenAI API keys need to be associated to a "project." You can either use the default project or create a new one. Once you've generated your API key, I recommend saving it in a password manager. 
 
-<img src="/running-llms-from-my-garage/openai-api-key.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/openai-api-key.png" HSPACE=15 VSPACE=15>
 
 Finally, go to *billing* and set up your payment method. Once you have a payment method set up, you can click *Add to credit balance* and load some money onto your account. I loaded $5 several months ago and have only used $0.20 of that so far. YMMV.
 
 Now, go back to your OpenWebUI instance and go to the *admin panel*. Click on *settings* --> *images*:
 
-<img src="/running-llms-from-my-garage/image-settings.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/image-settings.png" HSPACE=15 VSPACE=15>
 
 - Ensure the image generation and image prompt generation settings are switched on. 
 - Enter your API key in the provided field
@@ -381,7 +381,7 @@ Finally, click *save* and go back to the main screen.
 
 When starting a new chat, you should now be able to select the *Image* button before giving your prompt to generate an image.
 
-<img src="/running-llms-from-my-garage/image-generation.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/image-generation.png" HSPACE=15 VSPACE=15>
 
 I wish I could grow a beard like that...
 
@@ -398,16 +398,16 @@ To do this, click on *workspaces* --> *knowledge* and create a workspace. Give i
 
 Then, click on the workspace you just created, click on the + button --> *upload files*. I uploaded my CCNA certificate for this demonstration
 
-<img src="/running-llms-from-my-garage/create-a-knowledge-workspace.png" align=left width=350 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/create-a-knowledge-workspace.png" align=left width=350 HSPACE=15 VSPACE=15>
 
-<img src="/running-llms-from-my-garage/add-content-to-workspace.png" align=right width=350 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/add-content-to-workspace.png" align=right width=350 HSPACE=15 VSPACE=15>
 
 ### Referencing Files
 To reference a file or knowledge collection, use the # symbol at the prompt.
 
-<img src="/running-llms-from-my-garage/reference-a-workspace.png" align=left width=350 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/reference-a-workspace.png" align=left width=350 HSPACE=15 VSPACE=15>
 
-<img src="/running-llms-from-my-garage/reference-a-workspace2.png" align=right width=350 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/running-llms-from-my-garage/reference-a-workspace2.png" align=right width=350 HSPACE=15 VSPACE=15>
 
 ## Conclusion
 2025 is a wild time to be alive. Not only can AI do some incredible things, but it can be done locally on hardware you already own. You don't need thousands of GPUs. You don't need a datacenter. And you don't need to pay a subscription and give your data to a third party either. You can run a full suite of AI from your garage (or your office, closet, bathroom... whatever). 

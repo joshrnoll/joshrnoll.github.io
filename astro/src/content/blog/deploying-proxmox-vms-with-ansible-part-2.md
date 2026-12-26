@@ -3,7 +3,7 @@ title: 'Deploying Proxmox VMs with Ansible - Part 2'
 date: '2024-01-21T20:03:13+00:00'
 author: 'Josh Noll'
 draft: false
-image: /wp-content/uploads/2024/01/1507452-2.png
+image: /uploads/shared/logos/ansible-proxmox.png
 slug: deploying-proxmox-vms-with-ansible-part-2
 tags:
   - Ansible
@@ -15,7 +15,7 @@ description: Polishing up my playbooks for deploying Proxmox VMs
 
 Earlier this week I tried using Ansible to declaratively define the VMs in my homelab’s Proxmox cluster. My method of attack was to basically ‘lift and shift’ my manual methods into an automation platform.
 
-![](https://joshrnoll.com/wp-content/uploads/2024/01/Screenshot_20240119_133827.png)
+![](/uploads/blog/deploying-proxmox-vms-with-ansible-part-2/vm-overview.png)
 
 What do I mean by this? Well, my manual method was to right-click and clone a cloud-init template, modify the VM’s hardware, power up the clone and be off to the races. So, I attempted to use Ansible to do exactly this; to clone a cloud-init template.
 
@@ -29,7 +29,7 @@ The final code requires a cloud-init VM template to exist somewhere in the clust
 
 In my [previous post](https://joshrnoll.com/deploying-proxmox-vms-with-ansible/) I referenced one of TechnoTim’s videos in which he shows us how to configure a cloud-init template. My strategy in that post was to ‘take it from there’ with Ansible — by having Ansible ensure that X amount of clones of my cloud-init template VM existed. However, after realizing my strategy was wrong, I have now set out to essentially translate the commands in TechnoTim’s post into Ansible. What follows is the problems I encountered, and what I learned along the way.
 
-![](https://joshrnoll.com/wp-content/uploads/2024/01/proxmox-cluster.jpg)
+![](/uploads/blog/deploying-proxmox-vms-with-ansible-part-2/proxmox-cluster.jpg)
 
 ## First Attempt
 
@@ -143,7 +143,7 @@ I had a few small syntax issues that seemed to be producing this error — you�
 
 However, there are still two main issues with the VM that this code produces:
 
-![](https://joshrnoll.com/wp-content/uploads/2024/01/Screenshot_20240118_134941.png)
+![](/uploads/blog/deploying-proxmox-vms-with-ansible-part-2/vm-cloud-init-issues.png)
 1. There’s an issue with the serial port required for the VNC console to work. Even attempting to boot the VM causes a loop of ‘Console’ events in the Proxmox GUI
 2. The scsi disk that it’s meant to boot from is just a blank disk, not the cloud-init image that we need
 

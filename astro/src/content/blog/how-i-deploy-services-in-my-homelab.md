@@ -9,7 +9,7 @@ tags:
   - Traefik
   - Authentik
   - Automation
-image: /how-i-deploy-services-in-my-homelab/logo.png
+image: /uploads/blog/how-i-deploy-services-in-my-homelab/logo.png
 description: An explanation of how I use my custom Ansible roles to deploy resources in my homelab.
 toc: true
 ---
@@ -346,7 +346,7 @@ This is where the fun part begins. I found myself deploying containers in the sa
 
 So, I wrote yet *another* role. This one is not published to Ansible Galaxy, it's just contained within the playbook. The premise looks like this:
 
-<img src="/how-i-deploy-services-in-my-homelab/how-my-ansible-playbook-works.excalidraw.png" HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/how-i-deploy-services-in-my-homelab/how-my-ansible-playbook-works.excalidraw.png" HSPACE=15 VSPACE=15>
 
 The below YAML is contained in a file called *template.yml*. Whenever I need to deploy a new service, I simply copy this file and add the necessary variables based on the comments. Some services take a little more tweaking, like ones that require a separate database or redis container, but this works as-is for most things. By simply copying a file and adding a few pieces of information, I can have a new service deployed on my Tailnet and accessible over HTTPS with a valid certificate retrieved by Traefik in a matter of a few seconds. 
 
@@ -395,7 +395,7 @@ In either case, there are a few quick configuration changes that need to happen 
 
 #### End Result
 
-<img src="/how-i-deploy-services-in-my-homelab/authentik-login.png" height=350 align=right HSPACE=15 VSPACE=15> 
+<img src="/uploads/blog/how-i-deploy-services-in-my-homelab/authentik-login.png" height=350 align=right HSPACE=15 VSPACE=15>
 
 After the playbook for a service is ran and I've made the necessary configurations in Authentik, I'm able to reach the service at **https://service-name.mydomain.com** with valid HTTPS certificates over Tailscale. I have no ports opened in my firewall and nothing is exposed to the internet. If you aren't on my Tailnet, or don't have my Traefik instance shared with you over Tailscale, then the connection fails.
 

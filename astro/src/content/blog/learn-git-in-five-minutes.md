@@ -6,7 +6,7 @@ author: Josh Noll
 tags:
   - Git
   - Automation
-image: /Git-Icon.png
+image: /uploads/shared/logos/git.png
 description: A quick lesson on how to get started with git.
 toc: true
 ---

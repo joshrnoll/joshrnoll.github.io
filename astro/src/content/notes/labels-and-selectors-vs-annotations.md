@@ -5,4 +5,4 @@ title: Labels and Selectors vs Annotations
 tags:
   - Kubernetes
 ---
-![Labels and selectors vs annotations](/notes/labels-selectors-vs-annotations.excalidraw.png)
+![Labels and selectors vs annotations](/uploads/notes/labels-and-selectors-vs-annotations/labels-selectors-vs-annotations.excalidraw.png)

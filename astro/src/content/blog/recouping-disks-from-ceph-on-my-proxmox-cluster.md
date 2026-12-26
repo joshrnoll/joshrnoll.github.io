@@ -7,7 +7,7 @@ tags:
   - Proxmox
   - Storage
   - Homelab
-image: /ceph-logo.png
+image: /uploads/shared/logos/ceph-logo.png
 description: How I recouped disks from my Ceph pool on Proxmox and migrated my VMs to faster storage.
 toc: true
 ---
@@ -47,7 +47,7 @@ I have three disks (one per node) in my existing Ceph pool. The plan was to reco
 ### Adding Temporary Storage
 So, first I needed a temporary form of storage to move my VMs to. I would have just used **local-lvm** but unfortunately I wouldn't have had enough space. I created an NFS share on my TrueNAS server for this, but there are several other options if you ever find yourself in a similar situation. To add storage options to your proxmox cluster, go to **Datacenter** --> **Storage** ---> **Add**.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/add-storage.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/add-storage.png)
 
 Adding an NFS share is fairly self-explanatory from that point forward. But be sure the **content type** is set to **Disk image**.
 
@@ -56,19 +56,19 @@ Once I had a temporary, alternate storage option for my VMs, I needed to migrate
 
 You'll notice that my VM has a CloudInit Drive. These drives cannot be migrated. However, since they're meant to be ephemeral, they can just be deleted and recreated on the proper storage.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/move-disk1.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/move-disk1.png)
 
 After highlighting the hard disk, select the **Disk action** dropdown menu and click **Move storage**.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/move-disk2.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/move-disk2.png)
 
 In the pop-up, there will be another dropdown menu for target storage. Select the desired storage here. In my case, this will be my NFS share. 
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/move-disk3.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/move-disk3.png)
 
 Then select **Move disk**. I chose *not* to check the **Delete source** box. On the off chance that something went wrong, I wanted the ability to revert back to the original disk. This will leave your VM with an additional *unused* hard disk attached to it that will need to be deleted once you verify that everything is working properly. Repeat this process for each VM.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/move-disk4.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/move-disk4.png)
 
 ### Removing Disks from Ceph
 
@@ -76,23 +76,23 @@ I originally wanted to remove Ceph completely from my system. Unfortunately, as 
 
 First, we need to remove the Ceph pool as a storage option in Proxmox. Otherwise, Proxmox won't let us destroy the pool. Go to **Datacenter** --> **Storage** and select the Ceph pool. Then click **Remove**.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/remove-ceph-storage.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/remove-ceph-storage.png)
 
 Then we can destroy the pool. Now, you would think you could do this from the **Datacenter** section, but actually you need to do this from one of your nodes in the cluster. Go to a node, then **Ceph** --> **Pools**. Then select the pool and click **Destroy**.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/destroy-pool.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/destroy-pool.png)
 
 Once the pool was destroyed, I could out the OSDs, stop the OSDs and then destroy the OSDs. Once again, go to a node in your cluster, then **Ceph** --> **OSD**. Select an OSD, then click **Out**. Repeat this for every OSD.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/out-osd.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/out-osd.png)
 
 Once all of the OSDs are in an out state, stop each one individually through the same process, this time clicking the **Stop** button. 
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/stop-osd.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/stop-osd.png)
 
 After stopping the first OSD, you'll receive a warning that it's unsafe to stop any more. Since I won't be using Ceph for anything anymore, I selected **Stop OSD** anyway.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/unsafe-warning.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/unsafe-warning.png)
 
 Once all of the OSDs are stopped, you can destroy each one by clicking the **More** dropdown and selecting **Destroy**. (It might have been **Remove**... I forgot to take screenshots of that part, sorry).
 
@@ -100,11 +100,11 @@ Once all of the OSDs are stopped, you can destroy each one by clicking the **Mor
 
 Finally, the disks are ready to be repurposed. First, we'll need to wipe each disk. Do this by going to each node, select **Disks** then select the disk and click **Wipe disk**.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/wipe-disk.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/wipe-disk.png)
 
 Now, we can reformat this disk to ZFS. From the same node, select **ZFS** and then **Create ZFS**. 
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/create-zfs.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/create-zfs.png)
 
 In the pop-up menu, give the pool a name and select your disk. **You must give each pool on each node the same name in order for HA to work**. If you have multiple disks per node that you are adding to the pool (RAID array), be sure to select the RAID level in the dropdown. 
 
@@ -112,15 +112,15 @@ In the pop-up menu, give the pool a name and select your disk. **You must give e
 
 On the ***first node only*** select the **Add storage** checkbox. As you repeat this process for other nodes, do ***not*** select that box. This is also important for HA to work properly.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/create-zfs2.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/create-zfs2.png)
 
 Once you've completed this process on each node, go to **Datacenter** --> **Storage** and select your ZFS pool, then click **Edit**.
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/edit-zfs-storage.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/edit-zfs-storage.png)
 
 In the pop-up menu, under **Nodes**, select all of the nodes in your cluster. This will make the separate ZFS pools on each node appear to Proxmox as shared storage for HA. 
 
-![](/recouping-disks-from-ceph-on-my-proxmox-cluster/select-nodes-for-zfs.png)
+![](/uploads/blog/recouping-disks-from-ceph-on-my-proxmox-cluster/select-nodes-for-zfs.png)
 
 ### Migrating VMs Back to Original Disks
 

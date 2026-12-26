@@ -8,7 +8,7 @@ tags:
   - DNS
   - Linux
   - Homelab
-image: /tailscale.jpg
+image: /uploads/blog/my-tailscale-dns-woes/tailscale.jpg
 description: My frustrations with Tailscale's MagicDNS in Docker
 toc: true
 ---

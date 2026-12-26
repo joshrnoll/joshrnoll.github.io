@@ -6,7 +6,7 @@ author: Josh Noll
 tags:
   - CI/CD
   - Gitea
-image: /automating-my-notes.png
+image: /uploads/blog/automating-my-notes-with-gitea-actions/cover.png
 description: How I automated the publishing of my notes to https://notes.joshrnoll.com with Gitea actions.
 toc: true
 ---
@@ -124,9 +124,9 @@ The ```{{date}}``` and ```{{time}}``` fields are variables which will automatica
 
 With all of this set up, I can create a new, blank note in Obsidian and just start writing. If I decide that I want to publish the note, I simply click on the *Insert Template* button on the sidebar, select this template, and set **```publishNote```** to **```true```**.
 
-<img src="/automating-my-notes-with-gitea-actions/obsidian-template-1.png" height=350 HSPACE=15 VSPACE=15>
-<img src="/automating-my-notes-with-gitea-actions/obsidian-template-2.png" height=350 HSPACE=15 VSPACE=15>
-<img src="/automating-my-notes-with-gitea-actions/obsidian-template-3.png" height=350 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/automating-my-notes-with-gitea-actions/obsidian-template-1.png" height=350 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/automating-my-notes-with-gitea-actions/obsidian-template-2.png" height=350 HSPACE=15 VSPACE=15>
+<img src="/uploads/blog/automating-my-notes-with-gitea-actions/obsidian-template-3.png" height=350 HSPACE=15 VSPACE=15>
 
 ### The Gitea action
 

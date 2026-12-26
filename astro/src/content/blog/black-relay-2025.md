@@ -9,7 +9,7 @@ tags:
   - Programming
   - React
   - JavaScript
-image: /black-relay-2025/ahrbrlogo.png
+image: /uploads/blog/black-relay-2025/ahrbrlogo.png
 description: How we built a real-time sensor intelligence platform for first responders during a 100-day engineering sprint with Arrowhead Research
 toc: true
 ---
@@ -110,7 +110,7 @@ The following diagram was the original plan for the overall architecture, though
 
 I'll go over everything that was different on gameday:
 
-![Architecture diagram](/black-relay-2025/architecture.png)
+![Architecture diagram](/uploads/blog/black-relay-2025/architecture.png)
 
 #### srsRAN
 
@@ -134,7 +134,7 @@ Instead, we opted for a simple Docker deployment. I wrote GitHub actions that wo
 
 Ultimately, what we ended up with looked a lot like this:
 
-![New architecture diagram](/black-relay-2025/new-architecture.png)
+![New architecture diagram](/uploads/blog/black-relay-2025/new-architecture.png)
 
 The Minisforum remained plugged in to the local network at our host's facility on a standard internet connection, and edge devices communicated to it via Tailscale. Robbie built out a [Headscale](https://headscale.net) server on a VPS so that we weren't reliant on Tailscale's control servers. This was really fun to work with and it worked great to get devices to communicate over standard internet connections.
 
@@ -387,7 +387,7 @@ app.use('/event', authCheck, eventRoutes)
 
 The React frontend tied everything together. Using React-Leaflet and an [OpenStreetMap tiling server](https://switch2osm.org/), Fernando, our frontend dev, built an interactive map that displayed sensor locations and their most recent events. (This took some coordination with the edge compute team to ensure that each sensor sent a LAT and LONG in their data payload). The map would update in near-real-time as new events were stored in the database.
 
-![Dashboard screenshot](/black-relay-2025/dashboard.png)
+![Dashboard screenshot](/uploads/blog/black-relay-2025/dashboard.png)
 
 You'll notice that the dashboard says "Black Dragon"...
 
@@ -552,10 +552,10 @@ It wasn't perfect. There were still bugs. There were sensors that stopped transm
 
 ## Photos
 
-<img alt="collaborating with edge compute team" src="/black-relay-2025/photo1.jpg" HSPACE=15 VSPACE=15 />
-<img alt="raspberry pi camera" src="/black-relay-2025/photo2.jpeg" HSPACE=15 VSPACE=15 />
-<img alt="briefing the role players" src="/black-relay-2025/photo4.jpeg" HSPACE=15 VSPACE=15 />
-<img alt="raspberry pi camera on the pirate radio mesh" src="/black-relay-2025/photo3.jpg" HSPACE=15 VSPACE=15 />
+<img alt="collaborating with edge compute team" src="/uploads/blog/black-relay-2025/photo1.jpg" HSPACE=15 VSPACE=15 />
+<img alt="raspberry pi camera" src="/uploads/blog/black-relay-2025/photo2.jpeg" HSPACE=15 VSPACE=15 />
+<img alt="briefing the role players" src="/uploads/blog/black-relay-2025/photo4.jpeg" HSPACE=15 VSPACE=15 />
+<img alt="raspberry pi camera on the pirate radio mesh" src="/uploads/blog/black-relay-2025/photo3.jpg" HSPACE=15 VSPACE=15 />
 
 ## What's Next
 

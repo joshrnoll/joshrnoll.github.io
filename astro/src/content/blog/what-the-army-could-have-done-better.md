@@ -5,11 +5,11 @@ draft: false
 author: Josh Noll
 tags:
   - Career
-image: /what-the-army-could-have-done-better/image.jpg
+image: /uploads/blog/what-the-army-could-have-done-better/image.jpg
 toc: true
 ---
 
-![Uniform Hanging](/what-the-army-could-have-done-better/image.jpg)
+![Uniform Hanging](/uploads/blog/what-the-army-could-have-done-better/image.jpg)
 
 Ever since I was a little kid, I was enamored with the idea of being a soldier. I remember staying up late with my uncle, a now retired Special Forces team sergeant and veteran of the Iraq war with countless deployments to combat, to help him shine his boots. He always exuded a confidence that I didn't see in other men. Not even in my own father. The stories he told, the things he knew, and the cool guns he had... these were all things I wanted for my own future.
 
