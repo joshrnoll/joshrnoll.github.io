@@ -74,6 +74,12 @@ Draft posts (`draft: true` in frontmatter) are excluded from production builds.
 
 `https://joshrnoll.com`
 
+## CMS feature parity
+
+The web editor at `/admin/` provides the Astro editor source bundled by `my-cms-app` on iOS, macOS, and Linux. Follow the shared CMS parity guidance in `$HOME/repos/home-repo/AGENTS.md`. When changing CMS behavior, content schemas, revision handling, or the OAuth Worker, check `$HOME/repos/my-cms-app/AGENTS.md` and update the native integration as needed. When updating the Worker, check the native sign-in routes in `my-cms-app/worker.patch` and keep them compatible.
+
+Use the web editor checks in [CMS setup](docs/cms-setup.md), including the narrow browser viewport for layout changes. Verify the changed workflow in the native apps using their own checks.
+
 ## Content publishing
 
 Content flow goes through `joshrnoll/website-drafts`. Unless the user explicitly asks you to write content directly to `joshrnoll/joshrnoll.github.io`, create or update a pull request in `joshrnoll/website-drafts` for drafts and their images.
