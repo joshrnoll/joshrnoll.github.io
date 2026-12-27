@@ -2,7 +2,7 @@ name: T3 issue trigger
 
 on:
   issues:
-    types: [opened]
+    types: [labeled]
 
 permissions:
   contents: read
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   trigger-t3:
-    if: github.actor == 'joshrnoll' && github.event.issue.user.login == 'joshrnoll'
+    if: github.actor == 'joshrnoll' && github.event.label.name == 't3'
     uses: joshrnoll/gha-workflows/.github/workflows/t3-issue-trigger.yml@main
     with:
       t3_project: ${{ github.repository }}
