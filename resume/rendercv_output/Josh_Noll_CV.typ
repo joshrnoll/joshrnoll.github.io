@@ -213,7 +213,7 @@ Kubernetes, Amazon EKS, AWS, Azure, GCP, Pulumi, Ansible, Python, Linux, Helm, F
   main-column-second-row: [
     - Lead 4 engineering teams building portable systems for temporary sites through Black Relay Safehouse Systems. Coordinate fabrication, detection, survivability, and TAK integration.
 
-    - Built an Express backend that classified incoming MQTT sensor data and stored it in MongoDB. Automated container builds and deployments with GitHub Actions, GHCR, and Docker Compose.
+    - Built a backend that classified incoming sensor data by alert level and stored it for operators to review.
 
     - Presented an open-source contribution to goose at Moonshot Rodeo. Briefed a 5-person panel including the US Army CTO on how open-source work can reveal technical talent in the ranks.
 
@@ -243,7 +243,7 @@ Kubernetes, Amazon EKS, AWS, Azure, GCP, Pulumi, Ansible, Python, Linux, Helm, F
 
 #strong[#link("https://github.com/joshrnoll/ansible-collection-homelab")[Homelab Ansible Collection]:] Published roles on Ansible Galaxy to harden Linux hosts, install Docker, and configure Tailscale networking, Traefik, and Cloudflare DNS.
 
-#strong[#link("https://github.com/joshrnoll/convoy-connect")[Convoy Connect]:] Cut vehicle dispatch from over 3 hours to minutes by digitizing maintenance checks and automating dispatcher workflows.
+#strong[#link("https://github.com/joshrnoll/black-relay")[Black Relay]:] Wrote the Docker Compose configuration and GitHub Actions workflows to build container images, publish them to GitHub Container Registry, and deploy the Express, MQTT, and MongoDB stack.
 
 == Education
 
