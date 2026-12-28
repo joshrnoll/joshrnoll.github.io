@@ -117,27 +117,25 @@ Kubernetes, Amazon EKS, AWS, Azure, GCP, Pulumi, Ansible, Python, Linux, Helm, F
   [
   ],
   main-column-second-row: [
-    - Saved about \$52K annually by leading EKS upgrades across roughly 12 production Dedicated Instances (DIs), avoiding \$4,380 per DI per year in AWS EKS Extended Support fees.
-
-    - Unblocked upgrades across 21 AWS clusters with about \$92K in annual EKS Extended Support exposure. Made Kubernetes versions configurable, added cross-cloud validation, and pinned managed node groups to the control plane version.
+    - Unblocked and led EKS upgrades across 21 AWS clusters with roughly \$92K in annual AWS EKS Extended Support exposure (\$4,380 per cluster per year). Made Kubernetes versions configurable, added cross-cloud validation, and pinned managed node groups to their respective control plane versions.
 
     - Replaced 3 hours of manual kubectl work per configuration revision with self-service authoring. Built upgrade safeguards and a single workflow to preview and apply multiple changes in one rollout.
 
-    - Enabled operators to test each configuration revision on a canary DI before a fleet-wide rollout. Modeled immutable versions as Kubernetes CRDs, enforced them with admission controls, and integrated operator reconciliation with Pulumi and Temporal workflows.
+    - Enabled operators to test each configuration revision on a canary instance before a fleet-wide rollout. Modeled immutable versions as Kubernetes CRDs, enforced them with admission controls, and integrated operator reconciliation with Pulumi and Temporal workflows.
 
-    - Eliminated the need to borrow environments or wait about 45 minutes for provisioning. Built self-service warm pools of ephemeral development DIs across AWS, Azure, and GCP with reservation protection, automatic claim expiry, instance recycling, and automated acceptance tests.
+    - Eliminated the need to borrow environments or wait about 45 minutes for provisioning. Built self-service warm pools of ephemeral development environments across AWS, Azure, and GCP with reservation protection, automatic claim expiry, instance recycling, and automated acceptance tests.
 
-    - Cut Pulumi stack validation time by at least 50\% with an AI agent skill that reserves a development DI over MCP and tests stack changes against a local Temporal server.
+    - Cut Pulumi stack validation time by at least 50\% with an AI agent skill that reserves an ephemeral development environment through the Model Context Protocol (MCP) and tests infrastructure changes against a local Temporal server.
 
     - Automated GCP deployment and teardown to match AWS and Azure, verifying all 11 layers and 3 Helm charts end to end without manual intervention. Enabled keyless worker authentication with Workload Identity Federation and implemented time-limited privilege elevation.
 
-    - Enabled the production Transform cutover for all 5 profiles by replacing manual service certificate distribution across AWS and Azure with hourly refreshes. Verified renewal end to end in staging and production canaries, eliminating the risk of recurring outages from expired credentials.
+    - Enabled a production service cutover across all 5 deployment profiles by replacing manual service certificate distribution across AWS and Azure with hourly refreshes. Verified renewal end to end in staging and production canaries, eliminating the risk of recurring outages from expired credentials.
 
     - Rolled out mandatory mypy type checking across 40+ Python packages with zero CI downtime. Audited 69 directories and found about 2,180 type errors across 37 directories. Scoped pre-merge CI checks to the packages affected by each change.
 
     - Led production upgrades and platform releases through late-stage failures. Halted an unsafe rollout, resolved a plugin mismatch between staging and production, and verified the release end to end.
 
-    - Built a risk-based maintenance and migration plan for 23 DIs by comparing live state with deployment previews. Share on-call duties for infrastructure and the data plane.
+    - Built a risk-based maintenance and migration plan for 23 dedicated instances. Compared live infrastructure with deployment previews to distinguish routine state refreshes from changes requiring intervention. Share on-call duties for infrastructure and the data plane.
 
     - Reduced operator console API payloads by 97.6\% and 91\%, keeping all 7 tested navigations at or below 323 ms.
 
