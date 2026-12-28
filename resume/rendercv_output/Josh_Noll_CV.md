@@ -6,7 +6,7 @@
 
 
 # Summary
-Infrastructure Engineer specializing in Kubernetes, infrastructure as code, and production reliability across AWS, Azure, and GCP. Led fleet upgrades that saved about $52K annually and built tooling that cut validation time by at least 50%. Builds AI agent workflows into engineering and ops.
+Infrastructure Engineer building self-service Kubernetes platforms across AWS, Azure, and GCP. Leads production fleet upgrades and automates provisioning, rollouts, and recovery for engineering teams. Builds AI agent workflows into engineering and ops.
 
 # Skills
 Kubernetes, Amazon EKS, AWS, Azure, GCP, Pulumi, Ansible, Python, Linux, Helm, FluxCD, ArgoCD, Docker, Temporal, GitHub Actions, GitOps, PowerShell, Bash, FastAPI, MCP, OIDC, Traefik, Nginx, Tailscale, WireGuard, VMware, Proxmox, Windows Server, Active Directory
@@ -17,35 +17,37 @@ Kubernetes, Amazon EKS, AWS, Azure, GCP, Pulumi, Ansible, Python, Linux, Helm, F
 # Experience
 ## **Infrastructure Engineer**, Unstructured (*Feb 2026 – present*)
 
-- Saved about $52K annually by leading Kubernetes upgrades on roughly 12 production Dedicated Instances. Moving off AWS EKS Extended Support cut monthly costs by about $365 per instance.
+- Saved about $52K annually by leading EKS upgrades across roughly 12 production Dedicated Instances (DIs), avoiding $4,380 per DI per year in AWS EKS Extended Support fees.
 
-- Unblocked Kubernetes upgrades across 21 AWS EKS clusters by making cluster versions configurable. Added cross-cloud validation for version changes and pinned each managed node group to the Kubernetes version running on its control plane.
+- Unblocked upgrades across 21 AWS clusters with about $92K in annual EKS Extended Support exposure. Made Kubernetes versions configurable, added cross-cloud validation, and pinned managed node groups to the control plane version.
 
-- Cut Pulumi stack validation time by at least 50% by building a self-service reservation system for ephemeral development Dedicated Instances (Dev DIs). Shipped an AI agent skill that reserves a Dev DI over MCP and validates Pulumi changes against a local Temporal server.
+- Replaced 3 hours of manual kubectl work per configuration revision with self-service authoring. Built upgrade safeguards and a single workflow to preview and apply multiple changes in one rollout.
 
-- Led production Dedicated Instance upgrades and platform releases through late-stage failures. Stopped an unsafe promotion, resolved a plugin mismatch between staging and production, then reran and verified the production rollout end to end.
+- Enabled operators to test each configuration revision on a canary DI before a fleet-wide rollout. Modeled immutable versions as Kubernetes CRDs, enforced them with admission controls, and integrated operator reconciliation with Pulumi and Temporal workflows.
 
-- Built a risk-based maintenance and migration plan for 23 instances. Compared live fleet status with deployment previews to distinguish routine state refreshes from changes that required intervention. Share the infrastructure and data plane on-call rotation.
+- Eliminated the need to borrow environments or wait about 45 minutes for provisioning. Built self-service warm pools of ephemeral development DIs across AWS, Azure, and GCP with reservation protection, automatic claim expiry, instance recycling, and automated acceptance tests.
 
-- Enabled teams to test configuration changes on a single canary instance before rolling them out across the fleet. Built immutable, versioned configurations using Kubernetes CRDs, admission controls, operator reconciliation, Pulumi, and Temporal.
+- Cut Pulumi stack validation time by at least 50% with an AI agent skill that reserves a development DI over MCP and tests stack changes against a local Temporal server.
 
-- Extended Dedicated Instance provisioning from AWS and Azure to GCP. Configured Workload Identity Federation for the Temporal worker and adapted the Pulumi stack until the provisioning workflow passed end-to-end acceptance tests.
+- Automated GCP deployment and teardown to match AWS and Azure, verifying all 11 layers and 3 Helm charts end to end without manual intervention. Enabled keyless worker authentication with Workload Identity Federation and implemented time-limited privilege elevation.
 
-- Reduced operator console API payloads by 97.6% and 91% after diagnosing performance bottlenecks at production scale. All 7 tested navigations completed in 323 ms or less.
+- Enabled the production Transform cutover for all 5 profiles by replacing manual service certificate distribution across AWS and Azure with hourly refreshes. Verified renewal end to end in staging and production canaries, eliminating the risk of recurring outages from expired credentials.
 
-- Eliminated a wait of up to 24 hours for accurate drift reports after deployments. Updated the Kubernetes operator to recheck infrastructure immediately and clear stale findings automatically.
+- Rolled out mandatory mypy type checking across 40+ Python packages with zero CI downtime. Audited 69 directories and found about 2,180 type errors across 37 directories. Scoped pre-merge CI checks to the packages affected by each change.
 
-- Built an AI orchestrator that assigns issues to automated workers, monitors CI and pull requests, requests fresh reviews after fixes, and validates changes in production. Added an append-only event log, live dashboard, and terminal interface. Production validation included 321 passing tests.
+- Led production upgrades and platform releases through late-stage failures. Halted an unsafe rollout, resolved a plugin mismatch between staging and production, and verified the release end to end.
 
-- Rolled out mypy to 40+ Python packages with zero CI downtime. Moved type checking into pre-merge checks across the infrastructure codebase so engineers could catch errors during review.
+- Built a risk-based maintenance and migration plan for 23 DIs by comparing live state with deployment previews. Share on-call duties for infrastructure and the data plane.
 
-- Migrated 189 Internal Docs pages to Git and automated updates across 199 repository sessions. Deployed Docusaurus and FastAPI with Docker, Helm, Okta OIDC, and an authenticated MCP server.
+- Reduced operator console API payloads by 97.6% and 91%, keeping all 7 tested navigations at or below 323 ms.
 
-- Gave reviewers authenticated live previews for every documentation pull request, eliminating the need to run Docusaurus locally.
+- Eliminated waits of up to 24 hours for accurate drift reports by making the Kubernetes operator recheck infrastructure immediately after deployment and clear stale findings automatically.
+
+- Built an AI orchestrator for automated issue workers, CI and pull request monitoring, follow-up reviews, and production validation. Verified the system with 321 passing tests.
+
+- Migrated 189 internal documentation pages to Git and automated updates across 199 repository sessions. Deployed Docusaurus and FastAPI with Okta OIDC, live pull request previews, and an authenticated MCP server.
 
 - Migrated ingress from Nginx to Traefik and removed obsolete ingress controllers.
-
-- Reviewed at least 297 pull requests and authored 162 across 11 repositories, with 140 merged. Work spanned infrastructure, release engineering, internal documentation, and developer tooling.
 
 
 
