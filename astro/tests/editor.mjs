@@ -182,6 +182,7 @@ try {
   await capture('login');
   await page.click('#signin');
   await page.locator('#new-note:enabled').waitFor();
+  assert.equal(await page.locator('#recover').count(), 0);
   await capture('documents');
   await page.click('#new-note');
   const title = frame.locator('[data-cms-note-title][contenteditable=plaintext-only]');
