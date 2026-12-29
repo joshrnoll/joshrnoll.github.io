@@ -9,7 +9,8 @@ import {
   type Save,
 } from './cms-github';
 import { renderWriting } from './cms-writing';
-import { pickImage, setPrivateUploads } from './cms-images';
+import { Whiteboards } from './whiteboards';
+import { setPrivateUploads } from './cms-images';
 import { get, set, del, keys } from 'idb-keyval';
 import { editSite } from './cms-site';
 import {
@@ -55,6 +56,11 @@ const message = (text: string) => {
   element('status').textContent = text;
 };
 
+const boards = new Whiteboards(() => session, demo, message);
+element('whiteboard').onclick = () => {
+  more.open = false;
+  void boards.open();
+};
 const collapse = element('collapse');
 function setCollapsed(collapsed: boolean) {
   more.open = false;
@@ -162,7 +168,7 @@ function controls() {
   element('picker-label').hidden = more.hidden = !session;
   element('new-revision').hidden = !session || !!draft;
   for (const key of ['new-note', 'new-article', 'save', 'discard']) element(key).hidden = !editable();
-  element<HTMLButtonElement>('save').disabled = !draft || busy || !Object.keys(draft.changes).length;
+  element<HTMLButtonElement>('save').disabled = !draft || busy || !Object.keys(draft.changes).length && !boards.canRefresh(draft);
   element('metadata').hidden = !path || !editable() || !files()[path];
   element('remove-note').hidden = !path || !editable() || !draft?.changes[path] || !!draft.base.files[path];
   element('delete-revision').hidden = !editable();
@@ -257,7 +263,8 @@ function paintCanvas() {
       markdown,
     );
   const head = demo ? '' : (draft?.base.head ?? main.head);
-  body.pickImage = (insert) => pickImage(files(), head, insert);
+  body.whiteboard = (insert) => void boards.open(insert);
+  body.pickImage = (insert) => void boards.pick(files(), head, insert);
   body.display(
     post,
     markdown,
@@ -357,6 +364,7 @@ async function select(id: string) {
     };
   }
   setPrivateUploads(draft?.base.uploads);
+  if (draft) await boards.refreshDraft(draft);
   autoSlug = false;
   index = postIndex(files());
   message(draft ? 'Tap text to edit or select a post on the site.' : 'Main · Read only');
@@ -364,6 +372,7 @@ async function select(id: string) {
 
 async function connect() {
   const [list, baseline] = await Promise.all([api<Revision[]>('list'), api<Snapshot>('main')]);
+  boards.warm();
   revisions = list;
   main = baseline;
   index = postIndex(main.files);
@@ -580,19 +589,25 @@ element('publish').onclick = () =>
   void run(async () => {
     if (demo || !draft?.base.revision || Object.keys(draft.changes).length) return;
     message('Checking saved revision…');
-    const number = await publishRevision(session, draft.base.revision.number, draft.base.head, (paths) =>
-      confirm(
-        'Create a public GitHub PR? These files become public immediately, before merge.\n\n' +
-          paths.join('\n'),
-      ),
+    const item = draft;
+    const number = draft.base.revision.number;
+    const sha = await publishRevision(session, number, item.base.head, (paths) =>
+      confirm('Publish directly to main? These files become public immediately. The private post PR will close.\n\n' + paths.join('\n')),
     );
-    if (!number) return message('Publication canceled. Draft remains private.');
-    const link = document.createElement('a');
-    link.href = 'https://github.com/joshrnoll/joshrnoll.github.io/pull/' + number;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.textContent = 'Review public PR #' + number;
-    element('status').replaceChildren(link);
+    if (!sha) return message('Publication canceled. Draft remains private.');
+    main = { head: sha, revision: null, files: item.base.files };
+    draft = undefined;
+    revisions = revisions.filter(pr => pr.number !== number);
+    local.delete(storageId(item));
+    setPrivateUploads();
+    try {
+      await del(prefix + storageId(item));
+      await deleteRevision(session, number, item.base.head);
+      main = await api<Snapshot>('main');
+      message('Published to main.');
+    } catch {
+      message('Published to main. Check private PR #' + number + ' and reload. Do not publish again.');
+    }
   });
 
 element('save').onclick = () =>
@@ -609,6 +624,7 @@ element('save').onclick = () =>
       if (!cached) throw new Error('Upload the missing image again before saving.');
       images[name] = cached;
     }
+    if (!(await boards.prepare(item, images))) return;
     if (Object.values(images).reduce((size, value) => size + value.length, 0) > 7900000) {
       throw new Error('Images exceed the save limit. Remove an image or use a smaller file.');
     }
@@ -623,7 +639,8 @@ element('save').onclick = () =>
       files: item.changes,
       images,
     });
-    item.base = { head: result.head, revision: result.revision, files: content, uploads: item.base.uploads };
+    item.base = { head: result.head, revision: result.revision, files: content, uploads: { ...item.base.uploads, ...images } };
+    setPrivateUploads(item.base.uploads);
     item.changes = {};
     item.images = {};
     item.operation = crypto.randomUUID();

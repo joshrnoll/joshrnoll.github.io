@@ -9,8 +9,21 @@ Open `/admin/` and sign in with GitHub as `joshrnoll`. Choose **New revision**, 
 - **More → Post settings** edits metadata. Clear the hidden setting before publishing. Posts with legacy HTML or tables automatically open in Markdown mode to preserve their formatting.
 - Typing autosaves to IndexedDB in this browser. **Save privately** commits to an open private PR in [website-drafts](https://github.com/joshrnoll/website-drafts). Use **More → Open private PR** to collaborate. **Main** shows public main. Sign-out leaves local data on the device.
 - **More → Delete revision** asks for confirmation. It closes the private PR, deletes its private branch and clears local edits on this device. For an unsaved revision it only removes the local copy. Public PRs and published files are unaffected. If the PR closes but the branch remains, check for newer edits before retrying. **Discard local edits** leaves the remote revision intact.
-- **Publish** is enabled after saving. Review the entire private revision first, including comments inside Markdown, image metadata and YAML. Confirm the file list to make those files immediately public on a fresh branch. A public PR opens for CI and manual merge. No private PR descriptions, discussions or history are copied. Cancel before confirmation to keep everything private. If PR creation fails after the commit, the branch is already public. Check GitHub before retrying.
-- Publishing covers the entire revision, up to 50 changed documents and 20 referenced UUID uploads. Deletions and renames are unsupported. After merge, close the private PR without merging. Start a fresh revision for further changes.
+- **Publish** is enabled after saving. Review the entire revision, including Markdown comments, image metadata and YAML. Confirming commits the listed files directly to public main. The site changes after deployment. The editor closes the private revision PR and deletes its branch. If cleanup fails, check the public commit before retrying.
+- Publishing covers up to 50 changed documents and 20 new referenced UUID uploads. Existing public images keep their current contents. Publish replacements separately.
+
+## Whiteboard
+
+Open **More** and choose **Whiteboard**. In a post, use the Whiteboard block command to return a diagram to the insertion point. The apps also offer Whiteboard alongside Writing.
+
+1. Choose **New board**, name it and draw or add a screenshot. The editor autosaves locally. Closing the board keeps your work on that device.
+2. Use **Export PNG** to preview the whole drawing, a selection or a frame. Choose a smaller size if the PNG exceeds 5 MB. The library receives a flattened image. Review the pixels for sensitive details before publishing.
+3. Choose **Save privately** to sync the board, source assets and export history to one open PR on `cms-whiteboard/<uuid>` in `website-drafts`. Never merge that PR. It stays open when you publish a post. If you save a post that uses an unsaved export, confirm the board save first.
+4. In **Site images**, select a diagram and describe it for this post or mark it decorative. **Edit original** opens the linked board. If another device changes a private export, save the draft privately again to refresh its copy before publishing.
+5. In **Exports**, choose **Update** to reuse an image URL. For a live image, review the comparison and known references, then confirm **Publish replacement**. This updates the same URL everywhere. Readers may see cached copies. **Restore PNG** republishes a previous version. **Open as new board** copies a drawing snapshot into a separate board.
+6. **Delete board** removes editable files and snapshots from the current board. Exported PNGs remain available. Earlier Git commits and local copies on other devices can retain originals.
+
+While offline, keep the editor open. You can draw and export locally once the drawing tools have loaded. Reconnecting does not save to GitHub. Signing out leaves local data on the device.
 
 ## Editor performance
 

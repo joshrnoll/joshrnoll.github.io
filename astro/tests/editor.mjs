@@ -41,18 +41,7 @@ function github(request, url) {
   if (path === '') return { private: true, full_name: repo, node_id: 'private-repo' };
   if (path === '/repos/joshrnoll/joshrnoll.github.io/git/ref/heads/main') return { object: { sha: main } };
   if (path === '/contents/.cms-base') return { content: btoa(main) };
-  if (path.startsWith(publicPath + '/git/ref/heads/cms-publish/')) return undefined;
-  if (path === publicPath + '/git/refs') {
-    assert.equal(body.sha, main);
-    publication = body.ref.slice('refs/heads/'.length);
-    assert.match(publication, /^cms-publish\//);
-    return {};
-  }
-  if (path === publicPath + '/pulls') {
-    if (!body) return [];
-    assert.deepEqual(body, { title: 'Publish site revision', head: publication, base: 'main' });
-    return { number: 84 };
-  }
+  if (path.startsWith(publicPath + '/contents/astro/public/uploads/')) return undefined;
   if (path === '/user') return { login: 'joshrnoll' };
   if (path === '/pulls' && body) {
     assert.equal(body.base, 'main');
@@ -114,7 +103,8 @@ function github(request, url) {
   const { input, ref: expression } = body.variables;
   if (input) {
     if (input.branch.repositoryNameWithOwner === 'joshrnoll/joshrnoll.github.io') {
-      assert.equal(input.branch.branchName, publication);
+      assert.equal(input.branch.branchName, 'main');
+      publication = 'main';
       assert.equal(input.expectedHeadOid, main);
       assert.equal(input.fileChanges.additions.length, 1);
       const file = input.fileChanges.additions[0];
@@ -218,6 +208,46 @@ try {
   await title.fill('Coffee notes');
   await frame.locator('.tiptap').fill('Coffee tastes sweeter after it cools.');
   await capture('note');
+  const board = page.locator('dialog.board-room');
+  const boardButton = name => board.getByRole('button', { name, exact: true }).click();
+  await page.click('#more summary');
+  await page.click('#whiteboard');
+  await boardButton('New board');
+  await page.getByLabel('Board name').fill('Coffee process');
+  await page.locator('.board-question button:text-is("Create board")').click();
+  await board.locator('.excalidraw canvas').first().waitFor();
+  await board.getByText(/Local edits/).waitFor();
+  await board.locator(".board-drawing:not([inert])").waitFor();
+  const bounds = await board.locator('.board-drawing').boundingBox();
+  await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.keyboard.press('r');
+  const x = bounds.x + bounds.width * .4, y = bounds.y + bounds.height * .45;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x+100, y+80, {steps: 8});
+  await page.mouse.up();
+  await capture('whiteboard');
+  await boardButton('Export PNG');
+  await page.locator('.whiteboard-preview button:text-is("Use PNG")').click();
+  await page.locator('.board-question button:text-is("Save image")').click();
+  await board.getByText(/Export saved/).waitFor();
+  await boardButton('Close');
+  const editor = frame.locator('.tiptap');
+  await editor.press('End');
+  await editor.press('Enter');
+  await editor.pressSequentially('/site');
+  await frame.getByRole('button',{name:'Site images',exact:true}).click();
+  await page.locator('.image-grid button').filter({hasText:'Coffee process'}).click();
+  await page.click('#image-library button:text-is("Edit original")');
+  await board.locator('.excalidraw canvas').first().waitFor();
+  await boardButton('Exports');
+  await boardButton('Insert');
+  await page.getByLabel('Describe this image in your post').fill('Coffee diagram');
+  await page.locator('.board-question button:text-is("Insert image")').click();
+  await editor.locator('img[alt="Coffee diagram"]').waitFor();
+  assert.match(await editor.innerText(),/Coffee tastes sweeter/);
+  await editor.fill('Coffee tastes sweeter after it cools.');
+
   const stored = await page.evaluate(async (secret) => {
     const entries = [
       JSON.stringify(localStorage),
@@ -265,9 +295,6 @@ try {
   await page.click('#publish');
   await page.getByText(/Publication canceled/).waitFor();
   assert.equal(publication, undefined);
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.click('#publish');
-  await page.getByText('Review public PR #84').waitFor();
   await frame.locator('.back-link').click();
   await frame.locator('.blog-card a').filter({ hasText: 'Coffee notes' }).waitFor();
   await capture('archive');
@@ -300,8 +327,10 @@ try {
   assert.equal(pull.state, 'open');
   assert.ok(ref);
   page.once('dialog', (dialog) => dialog.accept());
-  await page.click('#delete-revision');
-  await page.getByText('Revision deleted.').waitFor();
+  await page.click('#more summary');
+  await page.click('#publish');
+  await page.getByText('Published to main.').waitFor();
+  assert.equal(publication, 'main');
   assert.equal(pull.state, 'closed');
   assert.equal(ref, undefined);
   assert.equal(await page.inputValue('#picker'), 'main');
@@ -319,7 +348,7 @@ try {
   await capture('expired');
   assert.deepEqual(errors, []);
   console.log(
-    'Passed login, local restore, private PR, second save, remote restore, cancel, publish, archive, delete revision, Main, logout and expired credentials.',
+    'Passed whiteboard export, insertion, login, local restore, private PR, second save, remote restore, cancel, publish, archive, private cleanup, Main, logout and expired credentials.',
   );
 } finally {
   await browser.close();

@@ -12,6 +12,7 @@ import { Markdown } from '@tiptap/markdown';
 const lowlight = createLowlight({ ...common, powershell, dockerfile });
 
 export class NoteEditor extends HTMLElement {
+  whiteboard?: (insert: (src: string, alt: string) => void) => void;
   pickImage?: (insert: (src: string, alt: string) => void) => void;
   private editor?: Editor;
   private language = this.querySelector<HTMLSelectElement>('.language')!;
@@ -282,6 +283,12 @@ export class NoteEditor extends HTMLElement {
       'Numbered list': () => chain().toggleOrderedList().run(),
       Quote: () => chain().toggleBlockquote().run(),
       'Code block': () => chain().toggleCodeBlock().run(),
+      Whiteboard: () => {
+        const action = chain();
+        this.whiteboard?.((src, alt) => {
+          if (this.editor === editor) action.setImage({ src, alt }).run();
+        });
+      },
       'Site images': () => {
         const action = chain();
         this.pickImage?.((src, alt) => {

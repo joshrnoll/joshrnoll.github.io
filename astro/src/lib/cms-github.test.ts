@@ -294,6 +294,7 @@ test('publish checks the private head and never copies private metadata or unref
     if (path === '/repos/' + pr.head.repo.full_name)
       return Response.json({ private: true, full_name: pr.head.repo.full_name });
     if (path.endsWith('/pulls/12')) return Response.json(pr);
+    if (path.endsWith('/pulls')) return Response.json([]);
     if (path.endsWith('/contents/.cms-base')) return Response.json({ content: btoa(head) });
     if (path.endsWith('/git/ref/heads/main'))
       return Response.json({ object: { sha: path.includes('website-drafts') ? head : latest } });
@@ -333,6 +334,7 @@ test('publish checks the private head and never copies private metadata or unref
     if (path === '/graphql') {
       const input = body.variables.input;
       assert.equal(input.branch.repositoryNameWithOwner, publicRepo);
+      assert.equal(input.branch.branchName, "main");
       assert.equal(input.expectedHeadOid, head);
       assert.deepEqual(
         input.fileChanges.additions.map((f: { path: string }) => f.path),
@@ -340,14 +342,7 @@ test('publish checks the private head and never copies private metadata or unref
       );
       return Response.json({ data: { createCommitOnBranch: { commit: { oid: saved } } } });
     }
-    assert.ok(path.startsWith('/repos/' + publicRepo + '/'));
-    if (path.includes('/git/ref/heads/cms-publish/')) return new Response(null, { status: 404 });
-    if (path.endsWith('/git/refs')) return Response.json({});
-    assert.ok(path.endsWith('/pulls'));
-    if (!body) return Response.json([]);
-    assert.deepEqual(body, { title: 'Publish site revision', base: 'main', head: body.head });
-    assert.match(body.head, /^cms-publish\//);
-    return Response.json({ number: 83 });
+    assert.fail('Unexpected request ' + path);
   });
   await expect(publishRevision(token, 12, head, () => true)).rejects.toThrow(/Private revision changed/);
   latest = 'c'.repeat(40);
@@ -358,8 +353,8 @@ test('publish checks the private head and never copies private metadata or unref
   hidden = false;
   await expect(publishRevision(token, 12, saved, () => false)).resolves.toBeUndefined();
   expect(requests).toEqual([]);
-  await expect(publishRevision(token, 12, saved, (paths) => paths.length === 2)).resolves.toEqual(83);
-  expect(requests).toHaveLength(5);
+  await expect(publishRevision(token, 12, saved, (paths) => paths.length === 2)).resolves.toEqual(saved);
+  expect(requests).toEqual(['/graphql']);
 });
 
 test('prevents a merged revision from seeding another private branch', async () => {
