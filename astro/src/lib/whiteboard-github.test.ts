@@ -18,6 +18,7 @@ const png =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2NgYGD4DwABBAEAHnOcQAAAAABJRU5ErkJggg==';
 const marked = btoa(atob(png).slice(0, 33) + '\0\0\0\x06tEXtsecret0000' + atob(png).slice(33));
 const main = 'a'.repeat(40);
+const template = 'ac8cd333847cd2d01d37278459ff688fa436bc03';
 const repo = 'joshrnoll/website-drafts';
 const branch = 'cms-whiteboard/' + id;
 const scene = JSON.stringify({ title: '図', files: [{ dataURL: 'data:image/png;base64,' + png }] });
@@ -52,13 +53,13 @@ function mockRepo() {
       if (pathname.endsWith('/git/ref/heads/' + branch))
         return head ? Response.json({ object: { sha: head } }) : new Response(null, { status: 404 });
       if (pathname.endsWith('/git/refs')) {
-        expect(body).toEqual({ ref: 'refs/heads/' + branch, sha: main });
-        head = main;
+        expect(body).toEqual({ ref: 'refs/heads/' + branch, sha: template });
+        head = template;
         return Response.json({});
       }
       if (pathname.includes('/git/trees/'))
         return Response.json({
-          tree: pathname.endsWith(main) ? [] : [...files].map(([path, sha]) => ({ type: 'blob', path, sha })),
+          tree: pathname.endsWith(template) ? [] : [...files].map(([path, sha]) => ({ type: 'blob', path, sha })),
         });
       if (pathname.includes('/git/blobs/'))
         return Response.json({ content: blobs.get(pathname.split('/').at(-1)!) });

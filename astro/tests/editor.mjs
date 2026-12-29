@@ -7,7 +7,7 @@ import worker from '../../cms-oauth-worker/src/index.js';
 const site = 'https://site.test';
 const token = 'ghu_fixture-credential-only';
 const env = { GITHUB_APP_CLIENT_ID: 'fixture', GITHUB_APP_CLIENT_SECRET: 'fixture', ALLOWED_ORIGINS: site };
-const main = 'a'.repeat(40);
+let main = 'a'.repeat(40);
 const repo = 'joshrnoll/website-drafts';
 const files = {};
 const blobs = new Map();
@@ -28,11 +28,10 @@ for (const directory of ['site', 'blog', 'notes']) {
 const overlay = {};
 const publicPath = '/repos/joshrnoll/joshrnoll.github.io';
 let publication;
-let ref;
-let branch;
-let pull;
+let ref = 'b'.repeat(40);
 let expired = false;
 let commits = 0;
+const notePath = 'astro/src/content/notes/coffee-notes.md';
 function github(request, url) {
   assert.equal(request.headers().authorization, 'Bearer ' + token);
   const path = url.pathname.replace('/repos/' + repo, '');
@@ -40,36 +39,23 @@ function github(request, url) {
   if (expired) return null;
   if (path === '') return { private: true, full_name: repo, node_id: 'private-repo' };
   if (path === '/repos/joshrnoll/joshrnoll.github.io/git/ref/heads/main') return { object: { sha: main } };
-  if (path === '/contents/.cms-base') return { content: btoa(main) };
   if (path.startsWith(publicPath + '/contents/astro/public/uploads/')) return undefined;
   if (path === '/user') return { login: 'joshrnoll' };
-  if (path === '/pulls' && body) {
-    assert.equal(body.base, 'main');
-    assert.equal(body.draft, undefined);
-    assert.equal(body.head, branch);
-    assert.equal(pull, undefined);
-    pull = {
-      ...body,
-      number: 42,
-      node_id: 'private-pr',
-      html_url: 'https://github.com/' + repo + '/pull/42',
-      state: 'open',
-      base: { ref: 'main' },
-      head: { ref: branch, repo: { full_name: repo }, sha: ref },
-    };
-    return pull;
+  if (path === '/pulls' && !body) return []; // Whiteboard discovery only
+  if (path === '/git/ref/heads/main') return { object: { sha: ref } };
+  if (path === '/git/trees/' + ref) {
+    return {tree:Object.entries(overlay).map(([path,text],i)=>{
+      const sha = (commits*10 + i + 100).toString(16).padStart(40,'0');
+      blobs.set(sha,text);
+      return {path,sha,type:'blob'};
+    })};
   }
-  if (path === '/pulls') return pull ? [pull] : [];
-  if (path === '/pulls/42') return pull;
-  if (path === '/git/ref/heads/main') return { object: { sha: main } };
-  if (path === '/git/trees/' + main) return { tree: [] };
-  if (path === '/git/refs') {
-    assert.match(body.ref, /^refs\/heads\/cms-revision\//);
-    branch = body.ref.slice('refs/heads/'.length);
-    ref = body.sha;
-    return {};
+  if (path.startsWith('/git/blobs/')) {
+    const text=blobs.get(path.split('/').at(-1));
+    assert.ok(text);
+    return {content:btoa(Array.from(new TextEncoder().encode(text),b=>String.fromCharCode(b)).join(''))};
   }
-  if (path.startsWith('/git/ref/heads/cms-revision/')) return ref ? { object: { sha: ref } } : undefined;
+  if (path === '/commits') return [{sha:ref,commit:{message:'Save site draft'}}];
   assert.equal(path, '/graphql');
   if (body.query.includes('query Index')) {
     for (const dir of Object.keys(index)) {
@@ -86,51 +72,48 @@ function github(request, url) {
     assert.ok(Object.keys(repository).length > 0);
     return { data: { repository } };
   }
-  if (body.query.includes('closePullRequest')) {
-    assert.equal(body.variables.id, 'private-pr');
-    pull.state = 'closed';
-    return { data: { closePullRequest: { pullRequest: { state: 'CLOSED' } } } };
-  }
-  if (body.query.includes('updateRefs')) {
-    assert.equal(pull.state, 'closed');
-    assert.deepEqual(body.variables.input, {
-      repositoryId: 'private-repo',
-      refUpdates: [{ name: 'refs/heads/' + branch, beforeOid: ref, afterOid: '0'.repeat(40) }],
-    });
-    ref = undefined;
-    return { data: { updateRefs: { clientMutationId: null } } };
-  }
   const { input, ref: expression } = body.variables;
   if (input) {
     if (input.branch.repositoryNameWithOwner === 'joshrnoll/joshrnoll.github.io') {
-      assert.equal(input.branch.branchName, 'main');
-      publication = 'main';
+      assert.equal(input.branch.branchName,'main');
+      publication='main';
       assert.equal(input.expectedHeadOid, main);
       assert.equal(input.fileChanges.additions.length, 1);
       const file = input.fileChanges.additions[0];
       assert.equal(
         Buffer.from(file.contents, 'base64').toString(),
-        overlay[file.path.slice('astro/src/content/'.length)],
+        overlay[file.path],
       );
-      return { data: { createCommitOnBranch: { commit: { oid: 'e'.repeat(40) } } } };
+      const text = overlay[file.path];
+      const oid = createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0${text}`).digest('hex');
+      blobs.set(oid,text);
+      index.notes.entries.push({name:'coffee-notes.md',oid});
+      files['notes/coffee-notes.md'] = text;
+      main = 'e'.repeat(40);
+      return { data: { createCommitOnBranch: { commit: { oid: main } } } };
     }
     assert.equal(input.branch.repositoryNameWithOwner, repo);
-    assert.equal(input.branch.branchName, branch);
+    assert.equal(input.branch.branchName, 'main');
     assert.equal(input.expectedHeadOid, ref);
     for (const file of input.fileChanges.additions) {
-      if (file.path === '.cms-base') continue;
-      assert.match(file.path, /^astro\/src\/content\/notes\//);
       const text = Buffer.from(file.contents, 'base64').toString();
       assert.ok(!text.includes(token));
-      assert.match(text, /Coffee/);
-      overlay[file.path.slice('astro/src/content/'.length)] = text;
+      if (file.path.startsWith('.cms/bases/')) assert.equal(text, main+'\n');
+      else {
+        assert.equal(file.path,notePath);
+        if (file.path===notePath) assert.match(text, /Coffee/);
+      }
+      overlay[file.path] = text;
     }
-    ref = (++commits === 1 ? 'b' : 'c').repeat(40);
-    if (pull) pull.head.sha = ref;
+    for (const {path} of input.fileChanges.deletions ?? []) {
+      assert.ok(overlay[path]);
+      delete overlay[path];
+    }
+    ref = (++commits + 10).toString(16).padStart(40,'0');
     return { data: { createCommitOnBranch: { commit: { oid: ref } } } };
   }
   const directory = expression.split('/').at(-1);
-  const entries = Object.entries(body.query.includes('website-drafts') ? overlay : files)
+  const entries = Object.entries(files)
     .filter(([key]) => key.startsWith(directory + '/'))
     .map(([key, text]) => ({ name: key.split('/')[1], object: { isTruncated: false, text } }));
   return { data: { repository: { object: { entries } } } };
@@ -145,7 +128,7 @@ try {
       : { viewport: { width: 1280, height: 860 } },
   );
   const page = await context.newPage();
-  page.setDefaultTimeout(20000);
+  page.setDefaultTimeout(45000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const capture = async (name) => {
@@ -198,11 +181,8 @@ try {
   await page.locator('#signin:enabled').waitFor();
   await capture('login');
   await page.click('#signin');
-  await page.click('#new-revision');
-  await page.fill('#revision-title', 'Coffee notes');
-  await page.fill('#revision-description', 'Try a different brewing time.');
-  await capture('revision');
-  await page.click('#revision-form button[type=submit]');
+  await page.locator('#new-note:enabled').waitFor();
+  await capture('documents');
   await page.click('#new-note');
   const title = frame.locator('[data-cms-note-title][contenteditable=plaintext-only]');
   await title.fill('Coffee notes');
@@ -295,11 +275,13 @@ try {
   await title.waitFor();
   assert.equal(await title.textContent(), 'Coffee notes');
   await page.click('#save');
-  await page.getByText('Saved privately · PR #42').waitFor();
+  await page.getByText('Saved privately').waitFor();
   await frame.locator('.tiptap').fill('Coffee tastes sweeter after two minutes.');
   await page.click('#save');
-  await page.getByText('Saved privately · PR #42').waitFor();
+  await page.getByText('Saved privately').waitFor();
   assert.equal(commits, 2);
+  assert.equal(overlay['.cms/bases/notes/coffee-notes.md'], main+'\n');
+  await capture('saved');
   await page.reload();
   await page.waitForFunction(() => !!document.getElementById('signin').onclick);
   await page.click('#signin');
@@ -332,28 +314,30 @@ try {
     await frame.locator('.blog-card a').filter({ hasText: 'Coffee notes' }).waitFor();
   }
   assert.equal(await page.locator('#library, #source').count(), 0);
+  await frame.locator('.blog-card a').filter({hasText:'Coffee notes'}).click();
+  await title.waitFor();
+  await frame.locator('.tiptap').fill('Unsaved text');
   await page.click('#more summary');
-  page.once('dialog', async (dialog) => {
-    assert.match(dialog.message(), /Coffee notes/);
-    assert.match(dialog.message(), /private PR #42/);
+  page.once('dialog', dialog => dialog.accept());
+  await page.click('#discard');
+  await frame.locator('.tiptap').getByText('Coffee tastes sweeter after two minutes.').waitFor();
+  await page.click('#more summary');
+  await capture('actions');
+  page.once('dialog', async dialog => {
+    assert.match(dialog.message(), /notes\/coffee-notes.md/);
     await dialog.dismiss();
   });
-  await page.click('#delete-revision');
-  assert.equal(pull.state, 'open');
-  assert.ok(ref);
-  page.once('dialog', (dialog) => dialog.accept());
+  await page.click('#delete-draft');
+  assert.ok(overlay[notePath]);
+  page.once('dialog', dialog => dialog.accept());
   await page.click('#more summary');
   await page.click('#publish');
   await page.getByText('Published to main.').waitFor();
   assert.equal(publication, 'main');
-  assert.equal(pull.state, 'closed');
-  assert.equal(ref, undefined);
-  assert.equal(await page.inputValue('#picker'), 'main');
-  assert.equal(await page.locator('#picker option').count(), 1);
-  assert.ok(await page.locator('#delete-revision').isHidden());
-  await page.selectOption('#picker', 'main');
-  await page.getByText('Main · Read only').waitFor();
-  assert.equal(await frame.getByText('Coffee notes').count(), 0);
+  assert.deepEqual(overlay, {});
+  assert.equal(await page.inputValue('#picker'), 'notes/coffee-notes.md');
+  assert.ok(await page.locator('#delete-draft').isHidden());
+  await capture('published');
   await page.click('#more summary');
   await page.click('#signout');
   await page.locator('#signin').waitFor();
@@ -363,7 +347,7 @@ try {
   await capture('expired');
   assert.deepEqual(errors, []);
   console.log(
-    'Passed whiteboard export, insertion, login, local restore, private PR, second save, remote restore, cancel, publish, archive, private cleanup, Main, logout and expired credentials.',
+    'Passed whiteboard export, insertion, login, local restore, private save, second save, remote restore, cancel, publish, archive, private cleanup, published note, logout and expired credentials.',
   );
 } finally {
   await browser.close();

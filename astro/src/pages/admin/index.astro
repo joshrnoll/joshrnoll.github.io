@@ -24,12 +24,11 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
   <body data-worker={worker} data-demo={demo ? 'true' : undefined}>
     <iframe id="site" title="Site canvas" src="/"></iframe>
 
-    <section class="toolbar" aria-label="Site revisions">
+    <section class="toolbar" aria-label="Site documents">
       <button id="collapse" type="button" aria-expanded="true" aria-controls="revision-tools" aria-label="Collapse editor">⌄</button>
       <div id="revision-tools" class="controls">
         <button id="signin" type="button">{demo ? 'Open demo editor' : 'Sign in with GitHub'}</button>
-        <label hidden id="picker-label"><select aria-label="Revision" id="picker"></select></label>
-        <button id="new-revision" type="button" hidden>New revision</button>
+        <label hidden id="picker-label"><select aria-label="Document" id="picker"></select></label>
         <button id="new-article" hidden>New article</button>
         <button id="new-note" type="button" hidden>New note</button>
         <button id="save" type="button" hidden>{demo ? 'Save' : 'Save privately'}</button>
@@ -39,10 +38,9 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
           <div class="more">
             <button id="whiteboard" type="button">Whiteboard</button>
             <button id="metadata">Post settings</button>
-            <button id="remove-note">Remove new post</button>
             <button id="discard" type="button" hidden>Discard local edits</button>
-            <a id="pull" target="_blank" rel="noopener" hidden>Open private PR</a>
-            <button id="delete-revision" type="button" hidden>Delete revision…</button>
+            <button id="recover" type="button" hidden>Download earlier local drafts</button>
+            <button id="delete-draft" type="button" hidden>Delete draft…</button>
             <button id="signout" type="button">Sign out</button>
           </div>
         </details>
@@ -50,18 +48,6 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
       <p id="status" role="status">{demo ? 'Demo saves stay in this browser.' : 'Sign in to edit the site.'}</p>
     </section>
 
-    <dialog id="revision-dialog">
-      <form id="revision-form">
-        <h1>New revision</h1>
-        <label>Private revision title <input id="revision-title" required maxlength="200" /></label>
-        <label>Private description <textarea id="revision-description" rows="4" maxlength="5000"></textarea></label>
-        <p>{demo ? 'Demo saves stay in this browser.' : 'Save creates a private revision. Publish commits the listed files directly to public main.'}</p>
-        <div class="controls">
-          <button type="submit">Start editing</button>
-          <button type="button" data-close="revision-dialog">Cancel</button>
-        </div>
-      </form>
-    </dialog>
 
     <dialog id="image-library" aria-labelledby="image-heading" data-images={JSON.stringify(images)}>
       <form>
@@ -152,7 +138,7 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
   }
   :is(.toolbar, dialog) button { cursor: pointer; }
   :is(.toolbar, dialog) button:disabled { cursor: default; opacity: .6; }
-  #save, #new-revision, #signin { border-color: var(--green); }
+  #save, #signin { border-color: var(--green); }
   .toolbar { font-size: .9rem; border-radius: 1rem; }
   dialog { margin: auto; max-height: 85dvh; }
 
@@ -168,11 +154,11 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
   #image-library .image-grid span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .78rem; }
   #panel { width: min(38rem, 95vw); }
   #panel .controls { justify-content: space-between; }
-  #delete-revision { color: var(--red); }
+  #delete-draft { color: var(--red); }
   #fields { margin-block: 1rem; }
   #fields input:not([type=checkbox]), #fields select { width: 100%; }
   #fields textarea { font: .9rem/1.6 var(--font-mono); }
-  #apply, #new-revision, #signin { background: var(--green); color: var(--surface); }
+  #apply, #signin { background: var(--green); color: var(--surface); }
   .toolbar button, .toolbar summary, dialog button { min-height: 2.4rem; }
   .toolbar button:hover:enabled { border-color: var(--green); }
   #status { color: var(--comment); font-size: .78rem; }
