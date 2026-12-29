@@ -1,4 +1,3 @@
-import { recoverDrafts } from './cms-recovery';
 import { login } from './cms-login';
 import {
   deleteRevision,
@@ -36,7 +35,6 @@ const fields = element('fields');
 const worker = new URL(document.body.dataset.worker!);
 const demo = import.meta.env.DEV && document.body.dataset.demo === 'true';
 const prefix = demo ? 'demo-document/' : 'private-document/';
-const legacy = demo ? 'demo-draft/' : 'private-revision/';
 const sessionKey = prefix + 'session';
 const noteCanvas = '/admin/revisions/note/';
 let session = demo ? (sessionStorage.getItem(sessionKey) ?? '') : '';
@@ -379,18 +377,14 @@ async function connect() {
   for (const item of list) saved.set(item.path, item);
   main = baseline;
   local.clear();
-  const all = await keys<string>();
-  element('recover').hidden = !all.some(key => typeof key === 'string' && key.startsWith(legacy));
-  for (const key of all) {
+  for (const key of await keys<string>()) {
     if (typeof key !== 'string' || !key.startsWith(prefix)) continue;
     const item = await get<Draft>(key);
     if (item) local.set(item.id, item);
   }
   const last = sessionStorage.getItem(prefix + 'active');
   await select(last !== null && (!last || files()[last]) ? last : 'site/home.yaml');
-  if (!element('recover').hidden) message('Earlier local drafts are available for download in More.');
 }
-element('recover').onclick = () => void run(() => recoverDrafts(legacy));
 element('signin').onclick = () =>
   void run(async () => {
     try {
