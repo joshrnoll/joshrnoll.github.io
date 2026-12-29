@@ -18,7 +18,7 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
-    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://api.github.com; img-src 'self' data: https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'" />}
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' data: blob: https://api.github.com; img-src 'self' blob: data: https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'" />}
     <title>Site editor</title>
   </head>
   <body data-worker={worker} data-demo={demo ? 'true' : undefined}>
@@ -37,6 +37,7 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
         <details id="more" hidden>
           <summary>More</summary>
           <div class="more">
+            <button id="whiteboard" type="button">Whiteboard</button>
             <button id="metadata">Post settings</button>
             <button id="remove-note">Remove new post</button>
             <button id="discard" type="button" hidden>Discard local edits</button>
@@ -54,7 +55,7 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
         <h1>New revision</h1>
         <label>Private revision title <input id="revision-title" required maxlength="200" /></label>
         <label>Private description <textarea id="revision-description" rows="4" maxlength="5000"></textarea></label>
-        <p>{demo ? 'Demo saves stay in this browser.' : 'Save creates a private revision. Publish opens a public PR for review.'}</p>
+        <p>{demo ? 'Demo saves stay in this browser.' : 'Save creates a private revision. Publish commits the listed files directly to public main.'}</p>
         <div class="controls">
           <button type="submit">Start editing</button>
           <button type="button" data-close="revision-dialog">Cancel</button>

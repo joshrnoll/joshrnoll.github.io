@@ -9,7 +9,9 @@ export function setPrivateUploads(uploads: Files = {}) {
 export async function loadImage(image: HTMLImageElement, src: string, head: string) {
   if (src.startsWith('/uploads/')) {
     const data =
-      privateUploads[src.slice(1)] ?? (await get<string>('image/' + src.slice(1)).catch(() => undefined));
+      (await get<string>('board-image/' + src.slice(1)).catch(() => undefined)) ??
+      privateUploads[src.slice(1)] ??
+      (await get<string>('image/' + src.slice(1)).catch(() => undefined));
     if (data) {
       const ext = src.split('.').pop();
       image.src = 'data:image/' + (ext === 'jpg' ? 'jpeg' : ext) + ';base64,' + data;
@@ -28,7 +30,12 @@ export async function loadImage(image: HTMLImageElement, src: string, head: stri
   image.src = src;
 }
 
-export function pickImage(files: Files, head: string, insert: (src: string, alt: string) => void) {
+export function pickImage(
+  files: Files,
+  head: string,
+  insert: (src: string, alt: string) => void,
+  boards = new Map<string, { name: string; alt: string; edit?: () => void; pending: boolean }>(),
+) {
   const dialog = document.querySelector<HTMLDialogElement>('#image-library')!;
   const search = dialog.querySelector<HTMLInputElement>('input[type=search]')!;
   const grid = dialog.querySelector<HTMLElement>('.image-grid')!;
@@ -37,7 +44,21 @@ export function pickImage(files: Files, head: string, insert: (src: string, alt:
   const more = dialog.querySelector<HTMLButtonElement>('#more-images')!;
   const status = dialog.querySelector<HTMLElement>('[role=status]')!;
   const catalog: string[] = JSON.parse(dialog.dataset.images!);
-  const paths = new Set<string>();
+  const paths = new Set(boards.keys());
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.textContent = 'Edit original';
+  const decorative = document.createElement('button');
+  decorative.type = 'button';
+  decorative.textContent = 'Insert as decorative';
+  decorative.onclick = () => {
+    dialog.close();
+    insert(selected, '');
+  };
+  const actions = document.createElement('div');
+  actions.className = 'controls';
+  actions.append(edit, decorative);
+  submit.before(actions);
   // Include uploads referenced by the active branch before the next site build.
   for (const text of Object.values(files)) {
     for (const match of text.matchAll(/\/uploads\/[a-f0-9-]{36}\.(?:png|webp|gif|jpg)\b/g))
@@ -52,7 +73,10 @@ export function pickImage(files: Files, head: string, insert: (src: string, alt:
     for (const path of results.slice(count, count + 24)) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.title = decodeURIComponent(path);
+      const board = boards.get(path);
+      button.title = board
+        ? board.name + (board.pending ? ' · Replacement pending' : '')
+        : decodeURIComponent(path);
       button.setAttribute('aria-pressed', 'false');
       const image = document.createElement('img');
       image.loading = 'lazy';
@@ -64,7 +88,13 @@ export function pickImage(files: Files, head: string, insert: (src: string, alt:
       button.onclick = () => {
         grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
         button.setAttribute('aria-pressed', 'true');
-        if (selected !== path) alt.value = '';
+        if (selected !== path) alt.value = board?.alt ?? '';
+        actions.hidden = !board;
+        edit.hidden = !board?.edit;
+        edit.onclick = () => {
+          dialog.close();
+          board?.edit?.();
+        };
         selected = path;
         submit.disabled = false;
         status.textContent = button.title;
@@ -78,12 +108,13 @@ export function pickImage(files: Files, head: string, insert: (src: string, alt:
   function filter() {
     const terms = search.value.toLowerCase().trim().split(/\s+/);
     results = [...paths].filter((path) => {
-      const value = decodeURIComponent(path).toLowerCase();
+      const value = (decodeURIComponent(path) + ' ' + (boards.get(path)?.name ?? '')).toLowerCase();
       return terms.every((term) => value.includes(term));
     });
     count = 0;
     selected = '';
     alt.value = '';
+    actions.hidden = true;
     submit.disabled = true;
     grid.replaceChildren();
     grid.scrollTop = 0;
@@ -94,10 +125,18 @@ export function pickImage(files: Files, head: string, insert: (src: string, alt:
   search.value = '';
   search.oninput = filter;
   more.onclick = nextPage;
-  dialog.onclose = () => grid.replaceChildren();
+  dialog.onclose = () => {
+    grid.replaceChildren();
+    actions.remove();
+  };
   dialog.querySelector('form')!.onsubmit = (event) => {
     event.preventDefault();
     if (!selected) return;
+    if (boards.has(selected) && !alt.value.trim()) {
+      status.textContent = 'Describe the image or choose Insert as decorative.';
+      alt.focus();
+      return;
+    }
     dialog.close();
     insert(selected, alt.value.trim());
   };

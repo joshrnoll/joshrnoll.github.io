@@ -11,7 +11,7 @@ export type Save = {
   title?: string;
   description?: string;
 };
-type Pull = {
+export type Pull = {
   number: number;
   title: string;
   body: string | null;
@@ -21,15 +21,15 @@ type Pull = {
   base: { ref: string };
 };
 
-const repo = 'joshrnoll/website-drafts';
-const site = 'joshrnoll/joshrnoll.github.io';
-const owner = 'joshrnoll';
+export const repo = 'joshrnoll/website-drafts';
+export const site = 'joshrnoll/joshrnoll.github.io';
+export const owner = 'joshrnoll';
 const contentPath =
   /^(?:(?:blog|notes)\/[a-z0-9]+(?:-[a-z0-9]+)*\.md|site\/(?:home|scraps|projects|homelab)\.yaml)$/;
 const imagePath = /^uploads\/[a-f0-9-]{36}\.(png|jpg|webp|gif)$/;
 const branchPrefix = 'cms-revision/';
-const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
-const sha = /^[a-f0-9]{40}$/;
+export const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+export const sha = /^[a-f0-9]{40}$/;
 
 export class Problem extends Error {
   constructor(
@@ -40,7 +40,7 @@ export class Problem extends Error {
   }
 }
 
-async function github(token: string, path: string, body?: unknown, { missing = false } = {}) {
+export async function github(token: string, path: string, body?: unknown, { missing = false } = {}) {
   const response = await fetch(`https://api.github.com${path}`, {
     method: body ? 'POST' : 'GET',
     redirect: 'error',
@@ -87,7 +87,7 @@ export async function revisionsApi(token: string, route: string, value?: Save, r
   throw new Problem(400, 'Invalid revision request.');
 }
 
-const repository = (token: string, path: string, body?: unknown, options?: { missing: boolean }) =>
+export const repository = (token: string, path: string, body?: unknown, options?: { missing: boolean }) =>
   github(token, `/repos/${repo}${path}`, body, options);
 
 function isRevision(pr: Pull) {
@@ -120,7 +120,7 @@ async function getPull(token: string, number: string | number, allowClosed = fal
   return pr;
 }
 
-function toBase64(value: string) {
+export function toBase64(value: string) {
   const bytes = new TextEncoder().encode(value);
   let binary = '';
   for (let i = 0; i < bytes.length; i += 8192) {
@@ -129,7 +129,7 @@ function toBase64(value: string) {
   return btoa(binary);
 }
 
-async function checkPrivate(token: string) {
+export async function checkPrivate(token: string) {
   const info = await repository(token, '');
   if (!info.private || info.full_name !== repo) throw new Problem(403, 'Draft repository must be private.');
   return info.node_id as string;
@@ -179,14 +179,14 @@ export async function deleteRevision(token: string, number: number, head: string
 }
 
 // A merged private revision would silently seed later revisions with its contents.
-async function templateHead(token: string): Promise<string> {
+export async function templateHead(token: string): Promise<string> {
   const head = (await repository(token, '/git/ref/heads/main')).object.sha;
   const tree = await repository(token, `/git/trees/${head}?recursive=1`);
   if (
     tree.truncated ||
     tree.tree.some(
       ({ path }: { path: string }) =>
-        path === '.cms-base' ||
+        path === '.cms-base' || path === 'whiteboard.json' ||
         (path.startsWith('astro/src/content/') &&
           contentPath.test(path.slice('astro/src/content/'.length))) ||
         (path.startsWith('astro/public/') && imagePath.test(path.slice('astro/public/'.length))),
@@ -199,7 +199,7 @@ async function templateHead(token: string): Promise<string> {
   return head;
 }
 
-async function publicHead(token: string): Promise<string> {
+export async function publicHead(token: string): Promise<string> {
   return (await github(token, `/repos/${site}/git/ref/heads/main`)).object.sha;
 }
 
@@ -384,7 +384,7 @@ async function readUploads(token: string, head: string, files: Files) {
 function prepareChanges(data: Pick<Save, 'files' | 'images'>) {
   const entries = Object.entries(data.files ?? {});
   const images = Object.entries(data.images ?? {});
-  if (!entries.length || entries.length > 50 || images.length > 20) {
+  if ((!entries.length && !images.length) || entries.length > 50 || images.length > 20) {
     throw new Problem(422, 'Save between 1 and 50 files and up to 20 images at once.');
   }
   const additions = [];
@@ -442,6 +442,7 @@ function readSave(data: Save) {
 }
 
 async function saveRevision(token: string, data: Save) {
+  if (!data.number && !Object.keys(data.files).length) throw new Problem(422, 'Save a document first.');
   const additions = prepareChanges(data);
   await checkPrivate(token);
   if (data.number == null) additions.push({ path: '.cms-base', contents: toBase64(data.head + '\n') });
@@ -489,13 +490,14 @@ async function saveRevision(token: string, data: Save) {
   return { head: current, revision: summary(pr) };
 }
 
-async function commitFiles(
+export async function commitFiles(
   token: string,
   target: string,
   branch: string,
   expected: string,
   additions: ReturnType<typeof prepareChanges>,
   marker: string,
+  deletions: {path:string}[] = [],
 ): Promise<string> {
   const result = await github(token, '/graphql', {
     query:
@@ -505,7 +507,7 @@ async function commitFiles(
         branch: { repositoryNameWithOwner: target, branchName: branch },
         expectedHeadOid: expected,
         message: { headline: 'Save site revision', body: marker },
-        fileChanges: { additions },
+        fileChanges: { additions, ...(deletions.length ? {deletions} : {}) },
       },
     },
   });
@@ -545,37 +547,30 @@ export async function publishRevision(
   if (!Object.keys(files).length) throw new Problem(422, 'No changes to publish.');
   validate({ ...latest, ...files }, files);
   const images = await readUploads(token, head, files);
+  const paths = new Set(Object.values(files).flatMap(text =>
+    [...text.matchAll(/\/(uploads\/[a-f0-9-]{36}\.png)\b/g)].map(match => match[1])));
+  if (paths.size || Object.keys(images).length) {
+    const tree = await github(token, `/repos/${site}/git/trees/${main}?recursive=1`);
+    if (tree.truncated) throw new Problem(422, 'Cannot verify published images.');
+    // Existing URLs change only through the separate replacement confirmation.
+    for (const entry of tree.tree) {
+      if (!entry.path.startsWith('astro/public/')) continue;
+      const path = entry.path.slice('astro/public/'.length);
+      delete images[path];
+      paths.delete(path);
+    }
+    if (paths.size) {
+      const { latestBoardPngs } = await import('./whiteboard-github');
+      const latest = await latestBoardPngs(token, paths);
+      for (const [path, png] of Object.entries(latest)) {
+        if (png !== images[path])
+          throw new Problem(409, 'Whiteboard image changed. Save privately to refresh it before publishing.');
+      }
+    }
+  }
   const additions = prepareChanges({ files, images });
   if (!approve(additions.map((file) => file.path))) return;
   await checkHead();
   if ((await publicHead(token)) !== main) throw new Problem(409, 'Public main changed. Try again.');
-  return createPublicPull(token, main, additions);
-}
-
-async function createPublicPull(token: string, main: string, additions: ReturnType<typeof prepareChanges>) {
-  const request = (path: string, body?: unknown, missing = false) =>
-    github(token, `/repos/${site}${path}`, body, { missing });
-  // Retry the same publication after a network failure without duplicating the public commit.
-  const bytes = new TextEncoder().encode(JSON.stringify([main, additions]));
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  const id = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
-  const branch = 'cms-publish/' + id.slice(0, 24);
-  const marker = 'CMS publication ' + id;
-  const ref = await request('/git/ref/heads/' + branch, undefined, true);
-  if (!ref) await request('/git/refs', { ref: 'refs/heads/' + branch, sha: main });
-  if (!ref || ref.object.sha === main) {
-    await commitFiles(token, site, branch, main, additions, marker);
-  } else {
-    const commit = await request('/git/commits/' + ref.object.sha);
-    if (!commit.message.trimEnd().endsWith(marker))
-      throw new Problem(409, 'Check the existing public branch.');
-  }
-  const pulls: Pull[] = await request(
-    '/pulls?state=all&base=main&head=' + encodeURIComponent(owner + ':' + branch),
-  );
-  const existing = pulls.find((pr) => pr.head.repo?.full_name === site && pr.head.ref === branch);
-  if (existing && existing.state !== 'open') throw new Problem(409, 'Public PR already closed.');
-  const pr =
-    existing ?? (await request('/pulls', { title: 'Publish site revision', head: branch, base: 'main' }));
-  return pr.number as number;
+  return commitFiles(token, site, 'main', main, additions, 'Publish website content');
 }
