@@ -212,12 +212,15 @@ try {
   const boardButton = name => board.getByRole('button', { name, exact: true }).click();
   await page.click('#more summary');
   await page.click('#whiteboard');
+  await board.getByRole('button',{name:'New board'}).waitFor();
+  await capture('library');
   await boardButton('New board');
   await page.getByLabel('Board name').fill('Coffee process');
   await page.locator('.board-question button:text-is("Create board")').click();
   await board.locator('.excalidraw canvas').first().waitFor();
   await board.getByText(/Local edits/).waitFor();
-  await board.locator(".board-drawing:not([inert])").waitFor();
+  await board.locator('.board-drawing:not([inert])').waitFor();
+  if (mobile) await context.setOffline(true);
   const bounds = await board.locator('.board-drawing').boundingBox();
   await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.keyboard.press('r');
@@ -228,6 +231,8 @@ try {
   await page.mouse.up();
   await capture('whiteboard');
   await boardButton('Export PNG');
+  await page.locator('.whiteboard-preview button:enabled:text-is("Use PNG")').waitFor();
+  await capture('export');
   await page.locator('.whiteboard-preview button:text-is("Use PNG")').click();
   await page.locator('.board-question button:text-is("Save image")').click();
   await board.getByText(/Export saved/).waitFor();
@@ -238,14 +243,24 @@ try {
   await editor.pressSequentially('/site');
   await frame.getByRole('button',{name:'Site images',exact:true}).click();
   await page.locator('.image-grid button').filter({hasText:'Coffee process'}).click();
+  await capture('picker');
   await page.click('#image-library button:text-is("Edit original")');
   await board.locator('.excalidraw canvas').first().waitFor();
   await boardButton('Exports');
+  await capture('exports');
   await boardButton('Insert');
   await page.getByLabel('Describe this image in your post').fill('Coffee diagram');
   await page.locator('.board-question button:text-is("Insert image")').click();
   await editor.locator('img[alt="Coffee diagram"]').waitFor();
-  assert.match(await editor.innerText(),/Coffee tastes sweeter/);
+  assert.match(await editor.innerText(), /Coffee tastes sweeter/);
+  if (mobile) await context.setOffline(false);
+  page.once('dialog', async dialog => {
+    assert.match(dialog.message(), /Save these boards privately first/);
+    await dialog.dismiss();
+  });
+  await page.click('#save');
+  await page.locator('#save:enabled').waitFor();
+  assert.equal(commits, 0);
   await editor.fill('Coffee tastes sweeter after it cools.');
 
   const stored = await page.evaluate(async (secret) => {

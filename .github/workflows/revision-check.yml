@@ -28,5 +28,6 @@ jobs:
         working-directory: astro
         run: |
           npx playwright install --with-deps chromium
+          node tests/whiteboard-canvas.mjs
           node tests/editor.mjs
           MOBILE=1 node tests/editor.mjs

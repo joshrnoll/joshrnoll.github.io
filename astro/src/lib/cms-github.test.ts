@@ -288,6 +288,8 @@ test('publish checks the private head and never copies private metadata or unref
   const requests: string[] = [];
   let latest = head;
   let hidden = false;
+  let live = false;
+  const boards = await import('./whiteboard-github');
   mockGitHub(async (url, init) => {
     const path = new URL(url).pathname;
     const body = init.body && JSON.parse(init.body);
@@ -298,6 +300,8 @@ test('publish checks the private head and never copies private metadata or unref
     if (path.endsWith('/contents/.cms-base')) return Response.json({ content: btoa(head) });
     if (path.endsWith('/git/ref/heads/main'))
       return Response.json({ object: { sha: path.includes('website-drafts') ? head : latest } });
+    if (live && path === '/repos/' + publicRepo + '/git/trees/' + head)
+      return Response.json({ tree: [{ path: 'astro/public/' + image }] });
     if (path.endsWith('/git/trees/' + head)) return Response.json({ tree: [] });
     if (path.endsWith('/git/trees/' + saved))
       return Response.json({
@@ -334,11 +338,11 @@ test('publish checks the private head and never copies private metadata or unref
     if (path === '/graphql') {
       const input = body.variables.input;
       assert.equal(input.branch.repositoryNameWithOwner, publicRepo);
-      assert.equal(input.branch.branchName, "main");
+      assert.equal(input.branch.branchName, 'main');
       assert.equal(input.expectedHeadOid, head);
       assert.deepEqual(
         input.fileChanges.additions.map((f: { path: string }) => f.path),
-        ['astro/src/content/' + name, 'astro/public/' + image],
+        live ? ['astro/src/content/' + name] : ['astro/src/content/' + name, 'astro/public/' + image],
       );
       return Response.json({ data: { createCommitOnBranch: { commit: { oid: saved } } } });
     }
@@ -355,6 +359,15 @@ test('publish checks the private head and never copies private metadata or unref
   expect(requests).toEqual([]);
   await expect(publishRevision(token, 12, saved, (paths) => paths.length === 2)).resolves.toEqual(saved);
   expect(requests).toEqual(['/graphql']);
+  const lookup = vi.spyOn(boards, 'latestBoardPngs').mockResolvedValue({ [image]: 'newer' });
+  try {
+    await expect(publishRevision(token, 12, saved, () => true)).rejects.toThrow(/refresh/);
+    live = true;
+    await expect(publishRevision(token, 12, saved, paths => paths.length === 1)).resolves.toEqual(saved);
+    expect(requests).toEqual(['/graphql', '/graphql']);
+  } finally {
+    lookup.mockRestore();
+  }
 });
 
 test('prevents a merged revision from seeding another private branch', async () => {
