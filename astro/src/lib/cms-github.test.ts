@@ -24,136 +24,183 @@ const operation = '54e49aee-0823-4c3b-a7a6-c07c79a028cb';
 const head = 'a'.repeat(40);
 const saved = 'b'.repeat(40);
 const token = 'github-access-token';
-const branch = `cms-revision/${id}`;
-const pr = {
-  number: 12,
-  title: 'Homepage and note',
-  body: 'One revision.',
-  html_url: 'https://github.com/joshrnoll/website-drafts/pull/12',
-  state: 'open',
-  head: { ref: branch, sha: saved, repo: { full_name: 'joshrnoll/website-drafts' } },
-  base: { ref: 'main' },
-};
+const repo = 'joshrnoll/website-drafts';
+const path = 'notes/sample.md';
+const file = 'astro/src/content/' + path;
+const marker = '.cms/bases/' + path;
+const article = '---\ntitle: Example\ndate: 2026-12-23\n---\nBody';
+const save: Save = { head, operation, path, existing: false, files: { [path]: article } };
+const blob = (path: string, sha: string) => ({ path, sha, type: 'blob' });
+const entries = [blob(file, saved), blob(marker, head)];
+const ref = (sha: string) => Response.json({ object: { sha } });
+const content = (text: string) => Response.json({ content: btoa(text) });
+const commit = (oid: string) => Response.json({ data: { createCommitOnBranch: { commit: { oid } } } });
+const info = () => Response.json({ private: true, full_name: repo });
 
 test('refuses a different GitHub account or an expired token', async () => {
   mockGitHub(async (url) =>
-    Response.json(
-      url.endsWith('/user')
-        ? { login: 'someone-else' }
-        : { private: true, full_name: pr.head.repo.full_name },
-    ),
+    Response.json(url.endsWith('/user') ? { login: 'someone-else' } : { private: true, full_name: repo }),
   );
   await expect(revisionsApi(token, 'owner')).rejects.toThrow(/cannot edit/);
   mockGitHub(async () => new Response(null, { status: 401 }));
   await expect(revisionsApi(token, 'owner')).rejects.toMatchObject({ status: 401 });
 });
 
-test('one commit includes content and uploads and survives a PR creation retry', async () => {
-  const png =
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2NgYGD4DwABBAEAHnOcQAAAAABJRU5ErkJggg==';
-  const article = `---\ntitle: Article\ndate: 2026-12-23\n---\n![Image](/uploads/${id}.png)\n`;
-  let branchHead: string | undefined;
+test('a lost save response can be retried without duplicating the commit', async () => {
   let commits = 0;
-  let pullAttempts = 0;
+  const image = 'uploads/' + id + '.png';
+  const text = article + '\n![](/' + image + ')';
+  const png = 'iVBORw0KGgo=';
   mockGitHub(async (url, init) => {
     const { pathname } = new URL(url);
-    if (pathname === '/repos/joshrnoll/website-drafts')
-      return Response.json({ private: true, full_name: pr.head.repo.full_name });
-    if (pathname.endsWith(`/git/ref/heads/${branch}`)) {
-      return branchHead
-        ? Response.json({ object: { sha: branchHead } })
-        : new Response(null, { status: 404 });
-    }
-    if (pathname.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: head } });
-    if (pathname.endsWith('/git/trees/' + head)) return Response.json({ tree: [] });
-    if (pathname.endsWith('/git/refs')) {
-      assert.deepEqual(JSON.parse(init.body), { ref: `refs/heads/${branch}`, sha: head });
-      branchHead = head;
-      return Response.json({});
-    }
-    if (pathname === '/graphql') {
-      commits++;
-      const { input } = JSON.parse(init.body).variables;
-      assert.equal(input.branch.repositoryNameWithOwner, 'joshrnoll/website-drafts');
-      assert.equal(input.expectedHeadOid, head);
-      assert.equal(input.message.body, `CMS save ${operation}`);
-      assert.deepEqual(
-        input.fileChanges.additions.map((file: { path: string; contents: string }) => [
-          file.path,
-          atob(file.contents),
-        ]),
-        [
-          ['astro/src/content/site/home.yaml', 'tagline: After\nother: keep\n'],
-          [
-            'astro/src/content/notes/example.md',
-            '---\ntitle: Example\ndate: 2026-12-23T12:00:00.000Z\n---\nBody\n',
-          ],
-          ['astro/src/content/blog/example.md', article],
-          [`astro/public/uploads/${id}.png`, atob(png)],
-          ['.cms-base', head + '\n'],
-        ],
-      );
-      branchHead = saved;
-      return Response.json({ data: { createCommitOnBranch: { commit: { oid: saved } } } });
-    }
-    if (pathname.endsWith(`/git/commits/${saved}`)) {
-      return Response.json({ message: `Save site revision\n\nCMS save ${operation}\n` });
-    }
-    if (pathname.endsWith('/pulls') && init.method === 'GET') return Response.json([]);
-    if (pathname.endsWith('/pulls')) {
-      pullAttempts++;
-      assert.deepEqual(JSON.parse(init.body), {
-        title: pr.title,
-        body: pr.body,
-        head: branch,
-        base: 'main',
-      });
-      if (pullAttempts === 1) return new Response(null, { status: 503 });
-      return Response.json(pr);
-    }
-    assert.fail(`Unexpected GitHub request ${url}`);
+    if (pathname === '/repos/' + repo) return info();
+    if (pathname.endsWith('/git/ref/heads/main')) return ref(commits ? saved : head);
+    if (pathname.includes('/git/trees/'))
+      return Response.json({ tree: commits ? [...entries, blob('astro/public/' + image, 'd'.repeat(40))] : [] });
+    if (pathname.endsWith('/git/blobs/' + 'd'.repeat(40))) return Response.json({ content: png });
+    if (pathname.endsWith('/commits'))
+      return Response.json([{ sha: saved, commit: { message: 'CMS save ' + operation } }]);
+    if (pathname.endsWith('/git/blobs/' + saved)) return content(text);
+    assert.equal(pathname, '/graphql');
+    const input = JSON.parse(init.body).variables.input;
+    assert.deepEqual(input.branch, { repositoryNameWithOwner: repo, branchName: 'main' });
+    assert.equal(input.expectedHeadOid, head);
+    assert.equal(input.message.body, 'CMS save ' + operation);
+    assert.deepEqual(input.fileChanges.additions, [
+      { path: file, contents: btoa(text) },
+      { path: 'astro/public/' + image, contents: png },
+      { path: marker, contents: btoa(head + '\n') },
+    ]);
+    commits++;
+    return new Response(null, { status: 503 });
   });
-
-  const save = () =>
-    revisionsApi(token, 'save', {
-      id,
-      operation,
-      head,
-      title: pr.title,
-      description: pr.body,
-      images: { [`uploads/${id}.png`]: png },
-      files: {
-        'site/home.yaml': 'tagline: After\nother: keep\n',
-        'notes/example.md': '---\ntitle: Example\ndate: 2026-12-23T12:00:00.000Z\n---\nBody\n',
-        'blog/example.md': article,
-      },
-    });
-  await expect(save()).rejects.toThrow(/503/);
-  await expect(save()).resolves.toMatchObject({ head: saved, revision: { number: 12 } });
+  const attempt = () =>
+    revisionsApi(token, 'save', { ...save, files: { [path]: text }, images: { [image]: png } });
+  await expect(attempt()).rejects.toThrow(/503/);
+  await expect(attempt()).resolves.toMatchObject({ head: saved, revision: { path, title: 'Example', text } });
   expect(commits).toBe(1);
 });
 
-test('a stale editor can neither overwrite the branch nor open another PR', async () => {
+test('a lost image-only refresh is already saved when the document and uploads match', async () => {
+  const image = 'uploads/' + id + '.png';
+  const text = article + '\n![](/' + image + ')';
+  const png = 'iVBORw0KGgo=';
+  const imageOid = 'd'.repeat(40);
   mockGitHub(async (url, init) => {
     assert.equal(init.method, 'GET');
     const { pathname } = new URL(url);
-    if (pathname === '/repos/joshrnoll/website-drafts')
-      return Response.json({ private: true, full_name: pr.head.repo.full_name });
-    if (pathname.endsWith('/pulls/12')) return Response.json(pr);
-    if (pathname.endsWith(`/git/ref/heads/${branch}`)) return Response.json({ object: { sha: saved } });
-    if (pathname.endsWith(`/git/commits/${saved}`)) return Response.json({ message: 'Saved in another tab' });
-    assert.fail(`Unexpected GitHub request ${url}`);
+    if (pathname === '/repos/' + repo) return info();
+    if (pathname.endsWith('/git/ref/heads/main')) return ref(saved);
+    if (pathname.includes('/git/trees/'))
+      return Response.json({
+        tree: [...entries, blob('astro/public/' + image, pathname.endsWith(saved) ? imageOid : head)],
+      });
+    if (pathname.endsWith('/git/blobs/' + imageOid)) return Response.json({ content: png });
+    if (pathname.endsWith('/git/blobs/' + saved)) return content(text);
+    if (pathname.endsWith('/commits'))
+      return Response.json([{ sha: head, commit: { message: 'Earlier document edit' } }]);
+    assert.fail(url);
   });
-
-  await expect(
-    revisionsApi(token, 'save', {
-      head,
-      operation,
-      number: 12,
-      files: { 'site/home.yaml': 'tagline: Stale edit' },
-    }),
-  ).rejects.toThrow(/newer changes/);
+  const data = { ...save, existing: true, files: { [path]: text }, images: { [image]: png } };
+  await expect(revisionsApi(token, 'save', data)).resolves.toMatchObject({ head: saved });
 });
+
+test('only a current board export may replace an existing private image', async () => {
+  const image = 'uploads/' + id + '.png';
+  const text = article + '\n![](/' + image + ')';
+  const png = 'iVBORw0KGgo=';
+  const boards = await import('./whiteboard-github');
+  const lookup = vi.spyOn(boards, 'latestBoardPngs').mockResolvedValue({});
+  let writes = 0;
+  mockGitHub(async (url, init) => {
+    if (url.endsWith('/repos/' + repo)) return info();
+    if (url.endsWith('/git/ref/heads/main')) return ref(head);
+    if (url.includes('/git/trees/'))
+      return Response.json({ tree: [blob('astro/public/' + image, saved)] });
+    if (url.endsWith('/git/blobs/' + saved)) return content('older bytes');
+    assert.equal(init.method, 'POST');
+    writes++;
+    return commit(saved);
+  });
+  const attempt = () =>
+    revisionsApi(token, 'save', { ...save, files: { [path]: text }, images: { [image]: png } });
+  try {
+    await expect(attempt()).rejects.toMatchObject({ status: 409 });
+    expect(writes).toBe(0);
+    lookup.mockResolvedValue({ [image]: png });
+    await expect(attempt()).resolves.toMatchObject({ head: saved });
+    expect(writes).toBe(1);
+  } finally {
+    lookup.mockRestore();
+  }
+});
+
+test('a concurrent unrelated save retries against the latest private main and preserves the base', async () => {
+  let commits = 0;
+  const latest = 'c'.repeat(40);
+  mockGitHub(async (url, init) => {
+    const { pathname, searchParams } = new URL(url);
+    if (pathname === '/repos/' + repo) return info();
+    if (pathname.endsWith('/git/ref/heads/main')) return ref(commits ? latest : saved);
+    if (pathname.includes('/git/trees/')) return Response.json({ tree: entries });
+    if (pathname.endsWith('/git/blobs/' + saved)) return content('Earlier draft');
+    if (pathname.endsWith('/commits')) {
+      assert.equal(searchParams.get('path'), file);
+      return Response.json([{ sha: saved, commit: { message: 'another save' } }]);
+    }
+    assert.equal(pathname, '/graphql');
+    const { input } = JSON.parse(init.body).variables;
+    assert.equal(input.expectedHeadOid, commits ? latest : saved);
+    assert.deepEqual(input.fileChanges.additions, [{ path: file, contents: btoa(article) }]);
+    return ++commits === 1 ? Response.json({ errors: [{}] }) : commit(head);
+  });
+  await expect(revisionsApi(token, 'save', { ...save, existing: true, head: saved })).resolves.toMatchObject({
+    head,
+  });
+  expect(commits).toBe(2);
+});
+
+test('stale saves and deletes cannot replace a recreated draft even with identical bytes', async () => {
+  let deleted = false;
+  mockGitHub(async (url, init) => {
+    assert.equal(init.method, 'GET');
+    const { pathname, searchParams } = new URL(url);
+    if (pathname === '/repos/' + repo) return info();
+    if (pathname.endsWith('/git/ref/heads/main')) return ref(saved);
+    if (pathname.includes('/git/trees/')) return Response.json({ tree: deleted ? [] : entries });
+    if (pathname.endsWith('/commits'))
+      return Response.json([{ sha: searchParams.get('sha'), commit: { message: 'other' } }]);
+    assert.fail(url);
+  });
+  await expect(revisionsApi(token, 'save', save)).rejects.toMatchObject({ status: 409 });
+  await expect(revisionsApi(token, 'save', { ...save, existing: true })).rejects.toMatchObject({
+    status: 409,
+  });
+  await expect(deleteRevision(token, path, head)).rejects.toMatchObject({ status: 409 });
+  deleted = true;
+  await expect(revisionsApi(token, 'save', { ...save, existing: true })).rejects.toMatchObject({
+    status: 409,
+  });
+  await deleteRevision(token, path, head);
+});
+
+test('listing hides metadata, uploads and unsupported paths', async () => {
+  mockGitHub(async (url) => {
+    if (url.endsWith('/git/ref/heads/main')) return ref(saved);
+    if (url.includes('/git/trees/'))
+      return Response.json({
+        tree: [
+          ...entries,
+          blob('astro/src/content/blog/.gitkeep', head),
+          blob('astro/public/uploads/' + id + '.png', head),
+        ],
+      });
+    if (url.endsWith('/git/blobs/' + saved)) return content(article);
+    assert.fail(url);
+  });
+  expect(await revisionsApi(token, 'list')).toEqual([{ path, title: 'Example', head: saved, text: article }]);
+});
+
 test('reuses only matching published blobs and checks live heads on every switch', async () => {
   const posts = await publishedBlobs(['café']);
   const [oid] = posts.keys();
@@ -166,11 +213,13 @@ test('reuses only matching published blobs and checks live heads on every switch
   mockGitHub(async (url, init) => {
     const path = new URL(url).pathname;
     requests.push(path);
-    if (path.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: head } });
-    if (path.endsWith('/pulls/12')) return Response.json({ ...pr, head: { ...pr.head, sha: privateHead } });
-    if (path.endsWith('/contents/.cms-base')) return Response.json({ content: btoa(base) });
+    if (path.endsWith('/git/ref/heads/main'))
+      return ref(path.includes('website-drafts') ? privateHead : head);
+    if (path.includes('/git/trees/')) return Response.json({ tree: entries });
+    if (path.endsWith('/git/blobs/' + head)) return content(base);
+    if (path.endsWith('/git/blobs/' + saved)) return content(article);
     assert.equal(path, '/graphql');
-    const { query, variables } = JSON.parse(init.body);
+    const { query } = JSON.parse(init.body);
     if (query.includes('query Index')) {
       for (const dir of ['site', 'blog', 'notes'])
         assert.ok(query.includes(base + ':astro/src/content/' + dir));
@@ -190,27 +239,23 @@ test('reuses only matching published blobs and checks live heads on every switch
         data: { repository: { b0: { text: query.includes(older) ? 'earlier' : 'home' } } },
       });
     }
-    assert.ok(variables.ref.startsWith(privateHead + ':astro/src/content/'));
-    const entries = variables.ref.endsWith('/notes')
-      ? [{ name: 'sample.md', object: { text: 'private' } }]
-      : [];
-    return Response.json({ data: { repository: { object: { entries } } } });
+    assert.fail(query);
   });
   const main = await reader.read(token, 'main');
   assert.deepEqual(main.files, { 'blog/sample.md': 'café', 'site/home.yaml': 'home' });
   assert.equal(requests.length, 3);
-  const revision = await reader.read(token, '12');
-  assert.deepEqual(revision.files, { ...main.files, 'notes/sample.md': 'private' });
+  const revision = await reader.read(token, path);
+  assert.deepEqual(revision.files, { ...main.files, 'notes/sample.md': article });
   requests.length = 0;
   await reader.read(token, 'main');
-  await reader.read(token, '12');
+  await reader.read(token, path);
   assert.deepEqual(requests, [
     '/repos/joshrnoll/joshrnoll.github.io/git/ref/heads/main',
-    '/repos/joshrnoll/website-drafts/pulls/12',
+    '/repos/joshrnoll/website-drafts/git/ref/heads/main',
   ]);
   privateHead = 'c'.repeat(40);
   base = older;
-  assert.equal((await reader.read(token, '12')).files['blog/sample.md'], 'earlier');
+  assert.equal((await reader.read(token, path)).files['blog/sample.md'], 'earlier');
 });
 
 test('rejects truncated public blobs and retries without caching partial snapshots', async () => {
@@ -235,7 +280,7 @@ test('rejects truncated public blobs and retries without caching partial snapsho
   assert.equal((await reader.read(token, 'main')).files['site/home.yaml'], 'home');
 });
 
-test('rejects out-of-scope content and image uploads before creating a branch', async () => {
+test('rejects out-of-scope content and image uploads before saving', async () => {
   mockGitHub(async (url, init) => {
     assert.equal(init.method, 'GET');
     if (url.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: head } });
@@ -247,34 +292,19 @@ test('rejects out-of-scope content and image uploads before creating a branch', 
   ];
   for (const changes of invalid) {
     await expect(
-      revisionsApi(token, 'save', { head, id, operation, title: 'Test', description: '', ...changes }),
+      revisionsApi(token, 'save', { ...save, path: 'site/home.yaml', ...changes }),
     ).rejects.toMatchObject({ status: 422 });
   }
 });
-test('excludes forks, unrelated branches and closed revisions', async () => {
-  mockGitHub(async () =>
-    Response.json([
-      pr,
-      { ...pr, head: { ...pr.head, repo: null } },
-      { ...pr, head: { ...pr.head, ref: 'main' } },
-      { ...pr, state: 'closed' },
-    ]),
-  );
-  await expect(revisionsApi(token, 'list')).resolves.toHaveLength(1);
-});
-
 test('refuses to write if the drafts repository becomes public', async () => {
   mockGitHub(async (_url, init) => {
     assert.equal(init.method, 'GET');
-    return Response.json({ private: false, full_name: pr.head.repo.full_name });
+    return Response.json({ private: false, full_name: repo });
   });
   await expect(
     revisionsApi(token, 'save', {
-      id,
-      operation,
-      head,
-      title: 'Draft',
-      description: '',
+      ...save,
+      path: 'site/home.yaml',
       files: { 'site/home.yaml': 'tagline: private' },
     }),
   ).rejects.toThrow(/must be private/);
@@ -293,19 +323,24 @@ test('publish checks the private head and never copies private metadata or unref
   mockGitHub(async (url, init) => {
     const path = new URL(url).pathname;
     const body = init.body && JSON.parse(init.body);
-    if (path === '/repos/' + pr.head.repo.full_name)
-      return Response.json({ private: true, full_name: pr.head.repo.full_name });
-    if (path.endsWith('/pulls/12')) return Response.json(pr);
+    if (path === '/repos/' + repo) return Response.json({ private: true, full_name: repo });
     if (path.endsWith('/pulls')) return Response.json([]);
-    if (path.endsWith('/contents/.cms-base')) return Response.json({ content: btoa(head) });
+    if (path.endsWith('/commits'))
+      return Response.json([{ sha: new URL(url).searchParams.get('sha'), commit: { message: 'other' } }]);
+    if (path.endsWith('/git/blobs/' + saved))
+      return content(hidden ? article.replace('title:', 'draft: true\ntitle:') : article);
+    if (path.endsWith('/git/blobs/' + 'd'.repeat(40))) return content(head);
     if (path.endsWith('/git/ref/heads/main'))
-      return Response.json({ object: { sha: path.includes('website-drafts') ? head : latest } });
+      return Response.json({ object: { sha: path.includes('website-drafts') ? saved : latest } });
     if (live && path === '/repos/' + publicRepo + '/git/trees/' + head)
       return Response.json({ tree: [{ path: 'astro/public/' + image }] });
     if (path.endsWith('/git/trees/' + head)) return Response.json({ tree: [] });
     if (path.endsWith('/git/trees/' + saved))
       return Response.json({
         tree: [
+          blob('astro/src/content/' + name, saved),
+          blob('.cms/bases/' + name, 'd'.repeat(40)),
+          blob(file, head),
           { path: 'astro/public/' + image, type: 'blob', sha: head, size: 8 },
           { path: 'astro/public/uploads/unrelated.png', type: 'blob', sha: saved },
         ],
@@ -348,94 +383,45 @@ test('publish checks the private head and never copies private metadata or unref
     }
     assert.fail('Unexpected request ' + path);
   });
-  await expect(publishRevision(token, 12, head, () => true)).rejects.toThrow(/Private revision changed/);
+  await expect(publishRevision(token, name, head, () => true)).rejects.toThrow(/draft changed/i);
   latest = 'c'.repeat(40);
-  await expect(publishRevision(token, 12, saved, () => true)).rejects.toThrow(/Public main changed/);
+  await expect(publishRevision(token, name, saved, () => true)).rejects.toThrow(/Public main changed/);
   latest = head;
   hidden = true;
-  await expect(publishRevision(token, 12, saved, () => true)).rejects.toThrow(/hidden/);
+  await expect(publishRevision(token, name, saved, () => true)).rejects.toThrow(/hidden/);
   hidden = false;
-  await expect(publishRevision(token, 12, saved, () => false)).resolves.toBeUndefined();
+  await expect(publishRevision(token, name, saved, () => false)).resolves.toBeUndefined();
   expect(requests).toEqual([]);
-  await expect(publishRevision(token, 12, saved, (paths) => paths.length === 2)).resolves.toEqual(saved);
+  await expect(publishRevision(token, name, saved, (paths) => paths.length === 2)).resolves.toEqual(saved);
   expect(requests).toEqual(['/graphql']);
   const lookup = vi.spyOn(boards, 'latestBoardPngs').mockResolvedValue({ [image]: 'newer' });
   try {
-    await expect(publishRevision(token, 12, saved, () => true)).rejects.toThrow(/refresh/);
+    await expect(publishRevision(token, name, saved, () => true)).rejects.toThrow(/refresh/);
     live = true;
-    await expect(publishRevision(token, 12, saved, paths => paths.length === 1)).resolves.toEqual(saved);
+    await expect(publishRevision(token, name, saved, (paths) => paths.length === 1)).resolves.toEqual(saved);
     expect(requests).toEqual(['/graphql', '/graphql']);
   } finally {
     lookup.mockRestore();
   }
 });
 
-test('prevents a merged revision from seeding another private branch', async () => {
+test('delete removes only the selected document and base, preserving shared uploads', async () => {
   mockGitHub(async (url, init) => {
-    assert.equal(init.method, 'GET');
-    if (url.endsWith('/website-drafts'))
-      return Response.json({ private: true, full_name: pr.head.repo.full_name });
-    if (url.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: head } });
+    if (url.endsWith('/repos/' + repo)) return info();
+    if (url.endsWith('/git/ref/heads/main')) return ref(saved);
     if (url.includes('/git/trees/'))
-      return Response.json({ tree: [{ path: 'astro/src/content/blog/old.md' }] });
-    return new Response(null, { status: 404 });
+      return Response.json({
+        tree: [
+          ...entries,
+          blob('astro/src/content/site/home.yaml', head),
+          blob('astro/public/uploads/' + id + '.png', head),
+        ],
+      });
+    assert.equal(new URL(url).pathname, '/graphql');
+    const { input } = JSON.parse(init.body).variables;
+    assert.equal(input.expectedHeadOid, saved);
+    assert.deepEqual(input.fileChanges, { additions: [], deletions: [{ path: file }, { path: marker }] });
+    return commit(head);
   });
-  await expect(
-    revisionsApi(token, 'save', {
-      id,
-      operation,
-      head,
-      title: 'New',
-      description: '',
-      files: { 'site/home.yaml': 'tagline: new' },
-    }),
-  ).rejects.toThrow(/empty template/);
-});
-
-test('deletion closes only the private PR and conditionally removes its branch, including retries', async () => {
-  const repo = pr.head.repo.full_name;
-  const privatePull = { ...pr, node_id: 'pull-id' };
-  let attempts = 0;
-  mockGitHub(async (url, init) => {
-    if (url.endsWith('/repos/' + repo))
-      return Response.json({ private: true, full_name: repo, node_id: 'repo-id' });
-    if (url.endsWith('/pulls/12')) return Response.json(privatePull);
-    if (url.endsWith('/git/ref/heads/' + branch)) return Response.json({ object: { sha: saved } });
-    assert.equal(url, 'https://api.github.com/graphql');
-    const { query, variables } = JSON.parse(init.body);
-    if (query.includes('closePullRequest')) {
-      assert.equal(privatePull.state, 'open');
-      assert.equal(variables.id, 'pull-id');
-      privatePull.state = 'closed';
-      return Response.json({ data: { closePullRequest: { pullRequest: { state: 'CLOSED' } } } });
-    }
-    assert.equal(privatePull.state, 'closed');
-    assert.match(query, /updateRefs/);
-    assert.deepEqual(variables.input, {
-      repositoryId: 'repo-id',
-      refUpdates: [{ name: 'refs/heads/' + branch, beforeOid: saved, afterOid: '0'.repeat(40) }],
-    });
-    attempts++;
-    if (attempts === 1) return Response.json({ errors: [{ message: 'branch protected' }] });
-    return Response.json({ data: { updateRefs: { clientMutationId: null } } });
-  });
-  await expect(deleteRevision(token, 12, saved)).rejects.toThrow(/Private PR closed/);
-  await deleteRevision(token, 12, saved);
-  assert.equal(attempts, 2);
-});
-
-test('deletion rejects stale, merged, unrelated and forked revisions before any mutation', async () => {
-  for (const pull of [
-    { ...pr, head: { ...pr.head, sha: head } },
-    { ...pr, merged: true },
-    { ...pr, head: { ...pr.head, ref: 'main' } },
-    { ...pr, head: { ...pr.head, repo: { full_name: 'other/website-drafts' } } },
-  ]) {
-    mockGitHub(async (url, init) => {
-      assert.equal(init.method, 'GET');
-      if (url.endsWith('/pulls/12')) return Response.json({ ...pull, node_id: 'pull-id' });
-      return Response.json({ private: true, full_name: pr.head.repo.full_name, node_id: 'repo-id' });
-    });
-    await expect(deleteRevision(token, 12, saved)).rejects.toMatchObject({ status: expect.any(Number) });
-  }
+  await deleteRevision(token, path, saved);
 });

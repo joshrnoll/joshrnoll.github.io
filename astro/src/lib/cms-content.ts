@@ -10,10 +10,10 @@ import { parse, parseDocument, stringify } from 'yaml';
 
 export type Files = Record<string, string>;
 export interface Revision {
-  number: number;
+  path: string;
+  head: string;
+  text: string;
   title: string;
-  description: string;
-  url: string;
 }
 export interface Snapshot {
   uploads?: Files;
@@ -22,9 +22,10 @@ export interface Snapshot {
   revision: Revision | null;
 }
 export interface Draft {
+  localKey?: string;
   id: string;
   title: string;
-  description: string;
+  description?: string;
   base: Snapshot;
   changes: Files;
   images: Files;

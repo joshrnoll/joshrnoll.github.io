@@ -9,29 +9,28 @@ const raw = import.meta.glob<string>('../content/{blog/*.md,notes/*.md,site/*.ya
 const files = Object.fromEntries(
   Object.entries(raw).map(([key, value]) => [key.slice('../content/'.length), value]),
 );
-const key = 'cms-demo-snapshots';
+const key = 'cms-demo-documents';
 export async function simulate(path: string, draft?: Draft) {
   const snapshots: Record<string, Snapshot> = (await get(key)) ?? {};
   if (path === 'main') return { head: 'demo', files, revision: null };
   if (path === 'list') return Object.values(snapshots).map((item) => item.revision);
-  if (path === 'delete' && draft?.base.revision) {
-    const number = draft.base.revision.number;
-    if (snapshots[number]?.head !== draft.base.head) throw new Error('Demo revision changed.');
-    delete snapshots[number];
-    await set(key, snapshots);
-    return;
-  }
-  if (path === 'save' && draft) {
-    const number = draft.base.revision?.number ?? Math.max(0, ...Object.keys(snapshots).map(Number)) + 1;
-    if (draft.base.revision && snapshots[number]?.head !== draft.base.head)
+  if ((path === 'delete' || path === 'save') && draft) {
+    const id = draft.base.revision?.path ?? draft.id;
+    if (snapshots[id]?.head !== draft.base.revision?.head)
       throw new Error('A newer demo save exists.');
-    const revision = { number, title: draft.title, description: draft.description, url: '' };
+    if (path === 'delete') {
+      delete snapshots[id];
+      await set(key, snapshots);
+      return;
+    }
+    const head = crypto.randomUUID();
+    const text = draft.changes[id] ?? draft.base.files[id];
     const snapshot = {
-      revision,
-      head: crypto.randomUUID(),
-      files: { ...draft.base.files, ...draft.changes },
+      revision: { path: id, title: draft.title, text, head },
+      head,
+      files: { ...files, [id]: text },
     };
-    snapshots[number] = snapshot;
+    snapshots[id] = snapshot;
     await set(key, snapshots);
     return snapshot;
   }

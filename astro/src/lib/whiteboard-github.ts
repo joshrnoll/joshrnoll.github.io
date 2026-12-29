@@ -8,7 +8,6 @@ import {
   repository,
   sha,
   site,
-  templateHead,
   toBase64,
   uuid,
   type Pull,
@@ -277,7 +276,8 @@ export async function saveBoard(token: string, board: Board): Promise<Board> {
   const ref = await repository(token, '/git/ref/heads/' + branch, undefined, { missing: true });
   let head: string = ref?.object.sha;
   if (pr && pr.head.sha !== head) throw conflict();
-  const expected = board.head ?? (await templateHead(token));
+  // Start new boards at the last empty template so they never inherit private drafts.
+  const expected = board.head ?? 'ac8cd333847cd2d01d37278459ff688fa436bc03';
   if (!head) {
     if (pr) throw conflict();
     await repository(token, '/git/refs', { ref: 'refs/heads/' + branch, sha: expected });
