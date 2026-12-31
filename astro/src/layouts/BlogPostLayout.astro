@@ -44,6 +44,11 @@ const formattedDate = date.toLocaleDateString('en-US', {
           )}
         </div>
       </header>
+      {hasToc && (
+        <div class="post-toc-inline">
+          <TableOfContents headings={headings} collapsible />
+        </div>
+      )}
       <div class="prose article-prose" data-cms-note-body>
         <slot />
       </div>
@@ -61,6 +66,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
 }
 
 .post-toc { display: none; }
+.post-toc-inline { margin-bottom: 1.8rem; }
 .post-content { min-width: 0; }
 
 @media (min-width: 1080px) {
@@ -69,6 +75,7 @@ const formattedDate = date.toLocaleDateString('en-US', {
   }
 
   .post-toc { display: block; }
+  .post-toc-inline { display: none; }
 }
 
 .post-header {

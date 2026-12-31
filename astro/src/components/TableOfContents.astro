@@ -1,23 +1,34 @@
 ---
 import type { MarkdownHeading } from 'astro';
 
-interface Props { headings: MarkdownHeading[]; }
-const { headings } = Astro.props;
+interface Props {
+  headings: MarkdownHeading[];
+  collapsible?: boolean;
+}
+
+const { headings, collapsible = false } = Astro.props;
 const tocHeadings = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
+const Note = collapsible ? 'details' : 'div';
 ---
 {tocHeadings.length > 0 && (
-  <nav class="toc" aria-label="Table of contents">
-    <p class="toc-title">On this page</p>
-    <ul>
-      {tocHeadings.map(heading => (
-        <li class:list={['toc-item', `depth-${heading.depth}`]}>
-          <a href={`#${heading.slug}`} class="toc-link" data-heading={heading.slug}>
-            {heading.text}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
+  <Note class:list={['toc', { 'toc-collapsible': collapsible }]}>
+    {collapsible ? (
+      <summary class="toc-title">On this page</summary>
+    ) : (
+      <p class="toc-title">On this page</p>
+    )}
+    <nav aria-label="Table of contents">
+      <ul>
+        {tocHeadings.map(heading => (
+          <li class:list={['toc-item', `depth-${heading.depth}`]}>
+            <a href={`#${heading.slug}`} class="toc-link" data-heading={heading.slug}>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </Note>
 )}
 
 <script>
@@ -42,25 +53,45 @@ const tocHeadings = headings.filter(heading => heading.depth === 2 || heading.de
 
 <style>
 .toc {
+  --toc-ink: var(--board-ink, var(--blue));
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-top: 2px solid color-mix(in srgb, var(--toc-ink) 65%, var(--surface));
+  border-radius: 3px 9px 5px 7px;
+  background: var(--surface);
+}
+
+.toc:not(.toc-collapsible) {
   position: sticky;
   top: 6rem;
   max-height: calc(100dvh - 10rem);
   overflow-y: auto;
-  padding: 1rem 0.7rem 1rem 0.9rem;
-  border-left: 1px solid var(--line);
 }
 
-.toc-title { color: var(--blue); margin-bottom: 0.5rem; font: 700 1.15rem/1.2 var(--font-marker); }
+.toc-title { color: var(--toc-ink); font: 700 1.2rem/1.25 var(--font-marker); }
+.toc-collapsible { padding-block: 0; }
+.toc-collapsible summary { padding-block: 0.7rem; cursor: pointer; }
+.toc-collapsible nav { padding-bottom: 0.75rem; }
+.toc:not(.toc-collapsible) nav { margin-top: 0.4rem; }
 .toc ul { list-style: none; }
 .toc-item.depth-3 { padding-left: 0.75rem; }
 
 .toc-link {
   display: block;
-  padding-block: 0.28rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 4px;
   color: var(--comment);
+  overflow-wrap: anywhere;
   font-size: 0.83rem;
   line-height: 1.35;
 }
 
-.toc-link:hover, .toc-link.active { color: var(--blue); text-decoration: underline; text-underline-offset: 0.15em; }
+.toc-collapsible .toc-link { padding-block: 0.7rem; }
+
+.toc-link:is(:hover, :focus-visible, .active) {
+  color: var(--toc-ink);
+  background: var(--selected);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
 </style>
