@@ -54,25 +54,74 @@ const Note = collapsible ? 'details' : 'div';
 <style>
 .toc {
   --toc-ink: var(--board-ink, var(--blue));
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--line);
-  border-top: 2px solid color-mix(in srgb, var(--toc-ink) 65%, var(--surface));
-  border-radius: 3px 9px 5px 7px;
-  background: var(--surface);
+  --toc-paper: light-dark(#fff1b9, #473d2b);
+  --toc-paper-edge: light-dark(#f6dfa0, #514531);
+  --toc-tape: light-dark(#d7ac54d9, #c09950de);
+  --toc-shadow: light-dark(#4f391c30, #0008);
+  position: relative;
+  padding: 1.15rem 0.9rem 0.85rem;
+  border-radius: 1px 2px 8px 2px;
+  background: linear-gradient(155deg, var(--toc-paper-edge), var(--toc-paper) 42%);
+  box-shadow: 0 2px 3px var(--toc-shadow), 2px 8px 16px var(--toc-shadow);
+}
+
+.toc::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.55rem;
+  left: 50%;
+  width: 4.75rem;
+  height: 1.1rem;
+  background: repeating-linear-gradient(106deg, #fff3 0 1px, transparent 1px 4px), var(--toc-tape);
+  clip-path: polygon(0 8%, 100% 0, 95% 18%, 100% 36%, 96% 58%, 99% 79%, 96% 100%, 0 95%, 4% 77%, 0 56%, 4% 36%);
+  transform: translateX(-50%) rotate(6deg);
+  pointer-events: none;
 }
 
 .toc:not(.toc-collapsible) {
   position: sticky;
   top: 6rem;
+  margin-top: 0.45rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toc:not(.toc-collapsible) { transform: rotate(-2deg); }
+}
+
+.toc:not(.toc-collapsible) nav {
   max-height: calc(100dvh - 10rem);
   overflow-y: auto;
+  margin-top: 0.4rem;
+  padding: 0.3rem;
+  margin-inline: -0.3rem;
 }
 
 .toc-title { color: var(--toc-ink); font: 700 1.2rem/1.25 var(--font-marker); }
+.toc:not(.toc-collapsible) .toc-title::after {
+  content: '';
+  display: block;
+  width: 5.3rem;
+  height: 2px;
+  margin-top: 0.25rem;
+  background: currentColor;
+  border-radius: 50% 15% 45% 20%;
+  opacity: 0.65;
+  transform: rotate(-2deg);
+}
+
 .toc-collapsible { padding-block: 0; }
+.toc-collapsible::before {
+  left: auto;
+  right: 1.1rem;
+  width: 3.5rem;
+  height: 0.9rem;
+  top: -0.45rem;
+  transform: rotate(6deg);
+}
+
 .toc-collapsible summary { padding-block: 0.7rem; cursor: pointer; }
 .toc-collapsible nav { padding-bottom: 0.75rem; }
-.toc:not(.toc-collapsible) nav { margin-top: 0.4rem; }
 .toc ul { list-style: none; }
 .toc-item.depth-3 { padding-left: 0.75rem; }
 
@@ -90,7 +139,7 @@ const Note = collapsible ? 'details' : 'div';
 
 .toc-link:is(:hover, :focus-visible, .active) {
   color: var(--toc-ink);
-  background: var(--selected);
+  background: color-mix(in srgb, var(--toc-ink) 14%, var(--toc-paper));
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
