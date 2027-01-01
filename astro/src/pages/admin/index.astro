@@ -103,6 +103,8 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
     height: 100dvh;
     background: var(--surface);
   }
+  /* Excalidraw owns the controls inside the drawing area. */
+  @scope (:root) to (.board-drawing) {
   .toolbar, dialog {
     color: var(--fg);
     background: var(--surface);
@@ -191,5 +193,6 @@ const demo = import.meta.env.DEV && import.meta.env.PUBLIC_REVISION_DEMO === 'tr
     #picker { max-width: 28vw; }
     details { position: static; }
     .more { right: .4rem; }
+  }
   }
 </style>

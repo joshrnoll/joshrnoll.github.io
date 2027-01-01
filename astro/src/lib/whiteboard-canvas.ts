@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import '@excalidraw/excalidraw/index.css';
@@ -22,10 +22,18 @@ export async function mountCanvas(container: HTMLElement, scene: string, onChang
     return serializeAsJSON(api.getSceneElements(), { viewBackgroundColor }, api.getFiles(), 'local');
   }
 
+  const dark = window.matchMedia('(prefers-color-scheme: dark)');
+  function subscribe(notify: () => void) {
+    dark.addEventListener('change', notify);
+    return () => dark.removeEventListener('change', notify);
+  }
+
   await new Promise<void>((ready) => {
     let previous: string | undefined;
-    root.render(
-      createElement(Excalidraw, {
+    function Drawing() {
+      const isDark = useSyncExternalStore(subscribe, () => dark.matches);
+      return createElement(Excalidraw, {
+        theme: isDark ? 'dark' : 'light',
         initialData,
         autoFocus: true,
         validateEmbeddable: false,
@@ -45,8 +53,9 @@ export async function mountCanvas(container: HTMLElement, scene: string, onChang
           else onChange(snapshot());
           previous = key;
         },
-      }),
-    );
+      });
+    }
+    root.render(createElement(Drawing));
   });
 
   function exportPNG(): Promise<Image | null> {
