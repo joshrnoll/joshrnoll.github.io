@@ -202,6 +202,17 @@ try {
   await board.getByText(/Local edits/).waitFor();
   await board.locator('.board-drawing:not([inert])').waitFor();
   if (mobile) await context.setOffline(true);
+  // The CMS dialog must leave Excalidraw's icon buttons at their own size and color.
+  const drawing = board.locator('.board-drawing .excalidraw-container');
+  for (const colorScheme of mobile ? ['light', 'dark'] : ['dark', 'light']) {
+    await page.emulateMedia({ colorScheme });
+    const theme = colorScheme === 'dark' ? '.theme--dark' : ':not(.theme--dark)';
+    await board.locator('.excalidraw-container' + theme).waitFor();
+    for (const name of mobile ? ['More tools', 'Undo', 'Redo'] : ['More tools']) {
+      const button = drawing.getByRole('button', { name, exact: true });
+      assert.equal(await button.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+    }
+  }
   const bounds = await board.locator('.board-drawing').boundingBox();
   await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.keyboard.press('r');
